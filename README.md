@@ -6,7 +6,7 @@ knitting, and tracking progress while knitting from them.
 ## Status
 
 - Phase 0 (touch spike): done. See [spike/README.md](spike/README.md).
-- Phase 1 (foundation): steps 1.1 (app scaffold) and 1.2 (core data model) done.
+- Phase 1 (foundation): steps 1.1 to 1.3 (scaffold, core data model, core import logic) done.
 
 Live app (after the first deploy): https://michelleliiiii.github.io/knitgrid/
 

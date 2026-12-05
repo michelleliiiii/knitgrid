@@ -20,7 +20,7 @@ export type IssueCode =
   | 'notObject' | 'required' | 'type' | 'uuid' | 'date' | 'hex' | 'enum' | 'range' | 'integer'
   | 'emptyName' | 'cellsLength' | 'cellValue' | 'paletteSize' | 'paletteDkSize' | 'paletteDuplicateId'
   | 'paletteDuplicateHex' | 'backgroundNotInPalette' | 'tooManyObjects' | 'duplicateId'
-  | 'tagRange' | 'schemaVersion';
+  | 'tagRange' | 'schemaVersion' | 'hashMismatch';
 
 export interface ValidationIssue {
   /** Dotted path to the offending field, e.g. "palette.1.hex" or "cells.42". */

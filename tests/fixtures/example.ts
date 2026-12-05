@@ -29,3 +29,13 @@ export const ID = {
   c: '33333333-3333-4333-8333-333333333333',
 };
 export const NOW = '2026-12-05T10:00:00.000Z';
+
+/** Deterministic UUID v4-shaped ids for tests: uid(7) = "00000000-0000-4000-8000-000000000007". */
+export function uid(n: number): string {
+  return `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+}
+
+/** Timestamps a few minutes apart: at(0) < at(1) < ... */
+export function at(minute: number): string {
+  return new Date(Date.UTC(2026, 11, 5, 10, minute)).toISOString();
+}

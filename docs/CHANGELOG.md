@@ -2,6 +2,30 @@
 
 ## Phase 1: foundation (in progress)
 
+### Step 1.3: core import logic
+
+- `src/core/importexport`, all pure and synchronous:
+  - `sha256.ts`: SHA-256 and UTF-8 in plain TypeScript (checked against the
+    FIPS vectors and WebCrypto).
+  - `canonical.ts`: canonical JSON (sorted keys, no whitespace, bytes as base64).
+  - `references.ts`: rewriting yarn, gauge, folder and chart references.
+  - `fingerprint.ts`: `contentKey` (all content except id, createdAt,
+    updatedAt, lastOpenedAt) for same-id imports; the narrow §5.6 fingerprint
+    for different ids (projects without viewMode and lastOpenedAt); near-match
+    keys for possible duplicates (A-07).
+  - `mergeImport.ts`: the §5.6 algorithm. Returns a plan (records to write,
+    previous versions, id remap, report) that storage applies in one
+    transaction. lastOpenedAt is never compared; the later value is kept.
+  - `mergeDuplicate.ts`: the one-tap Merge for a possible duplicate.
+- Folder names are case-sensitive and must be unique: `core/model/folders.ts`
+  (`checkFolderName`) refuses creating or renaming a folder to a name that
+  already exists exactly (outer spaces ignored). On import (folders are not in
+  the §5.6 table) a folder with exactly the same name is the same folder;
+  "Scarf" and "scarf" stay separate.
+- References to entities that are in neither the zip nor the device are kept
+  as they are; the UI treats them as unlinked (like LIB-06).
+- 173 tests.
+
 ### Step 1.2: core data model
 
 - `src/core/model`: entity types from plan §5.2 plus the agreed
