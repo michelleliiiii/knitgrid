@@ -77,3 +77,12 @@ Make a Double-knitting chart of 170 × 800 (the scarf size) and a small 15 × 15
 | 9 | Fit, 100 % and + / − buttons work | |
 | 10 | The page never scrolls, bounces, zooms or selects text while touching the chart | |
 | 11 | Rotate the phone: the chart area resizes and stays usable | |
+
+## Step 2.4 review: guide color and freezes
+
+| # | Check | OK? |
+|---|---|---|
+| 1 | Navy + cream chart: guide lines are a single solid color (red), clearly visible | |
+| 2 | A chart with only light colors has black lines; only dark colors, white lines | |
+| 3 | Settings → Guide line thickness 1 and 6: the single line gets thinner / thicker | |
+| 4 | Freeze: use the app as before for a while (pinching, switching apps, notifications, opening and closing Chart settings). If it still freezes, note what you did just before and which screen it was | |

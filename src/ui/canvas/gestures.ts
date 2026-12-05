@@ -42,8 +42,23 @@ export function attachGestures(el: HTMLElement, o: GestureOptions): () => void {
     };
   };
 
+  /**
+   * Forget every touch. iOS sometimes never reports a lifted finger (an edge
+   * swipe, a notification, switching apps mid-touch); without this the canvas
+   * would wait for that finger forever and ignore all later touches.
+   */
+  const reset = () => {
+    if (mode === 'tool') o.tool.cancel();
+    pointers.clear();
+    mode = 'idle';
+    pinchStart = null;
+    last = null;
+  };
+
   const down = (e: PointerEvent) => {
     e.preventDefault();
+    // The first finger of a new touch while old ones are still "down": they were lost.
+    if (e.pointerType !== 'mouse' && e.isPrimary && pointers.size > 0) reset();
     try { el.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     const p = local(e);
     pointers.set(e.pointerId, p);
@@ -107,11 +122,15 @@ export function attachGestures(el: HTMLElement, o: GestureOptions): () => void {
   const stopGesture = (e: Event) => e.preventDefault();
   const onUp = (e: PointerEvent) => up(e, false);
   const onCancel = (e: PointerEvent) => up(e, true);
+  const onHidden = () => { if (document.visibilityState === 'hidden') reset(); };
 
   el.addEventListener('pointerdown', down);
   el.addEventListener('pointermove', move);
   el.addEventListener('pointerup', onUp);
   el.addEventListener('pointercancel', onCancel);
+  el.addEventListener('lostpointercapture', onCancel); // no-op after a normal lift
+  window.addEventListener('blur', reset);
+  document.addEventListener('visibilitychange', onHidden);
   el.addEventListener('wheel', wheel, { passive: false });
   el.addEventListener('gesturestart', stopGesture);
   el.addEventListener('gesturechange', stopGesture);
@@ -121,6 +140,9 @@ export function attachGestures(el: HTMLElement, o: GestureOptions): () => void {
     el.removeEventListener('pointermove', move);
     el.removeEventListener('pointerup', onUp);
     el.removeEventListener('pointercancel', onCancel);
+    el.removeEventListener('lostpointercapture', onCancel);
+    window.removeEventListener('blur', reset);
+    document.removeEventListener('visibilitychange', onHidden);
     el.removeEventListener('wheel', wheel);
     el.removeEventListener('gesturestart', stopGesture);
     el.removeEventListener('gesturechange', stopGesture);

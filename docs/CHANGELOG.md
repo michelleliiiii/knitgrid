@@ -22,6 +22,19 @@
   In this step one finger only selects a cell; drawing tools come in 2.5.
 - Checked in the browser on 170 × 800 and a shaped 21 × 12 chart. 371 tests.
 
+### Step 2.4 review (owner iPhone test passed)
+
+- Guide lines are one solid color (canvas and preview), chosen automatically
+  so they do not blend in: black or white when one is clearly different from
+  every color used in the chart, otherwise the clear color farthest from all
+  of them (e.g. red on navy + cream). `core/view/guideColor.ts`,
+  `core/view/chartColors.ts`. Thickness still from Settings.
+- Freeze fixes (the page sometimes stopped responding until the app was
+  restarted): the canvas forgets touches whose lift iOS never reported
+  (edge swipes, notifications, app switch), on a new first finger, on lost
+  pointer capture, and when the app is hidden; modal dialogs always close when
+  removed, so none can be left invisibly blocking taps. 379 tests.
+
 ### Step 2.3: new chart wizard and chart settings
 
 - Design tab: start screen with New chart and recent charts; Library → Open

@@ -28,6 +28,10 @@ export function Sheet({ open, title, onClose, onSubmit, submitLabel, submitDisab
     if (!open && d.open) d.close();
   }, [open]);
 
+  // Never leave an invisible modal dialog in front of the page: a dialog that
+  // is removed while open would otherwise keep blocking every tap.
+  useEffect(() => () => { if (ref.current?.open) ref.current.close(); }, []);
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!submitDisabled) onSubmit?.();

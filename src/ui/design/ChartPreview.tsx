@@ -3,6 +3,7 @@ import { cellAspect } from '../../core/gauge/aspect';
 import { NO_STITCH } from '../../core/model/constants';
 import type { Chart } from '../../core/model/types';
 import { guideLines } from '../../core/knit/guides';
+import { guideColorFor } from '../../core/view/chartColors';
 
 interface Props {
   chart: Pick<Chart, 'width' | 'height' | 'cells' | 'palette' | 'gauge' | 'guideInterval' | 'startSide'>;
@@ -76,7 +77,7 @@ export function ChartPreview({ chart, maxHeight = 360, label, guideThickness = 2
       ctx.stroke();
     }
     // Guide lines every N stitches and rows, from column 1 and row 1 (D-20, ED-19):
-    // a light line with a dark edge, so it stays visible over any color.
+    // one solid color chosen to stand out from the chart's colors (owner decision).
     const g = guideLines(chart.width, chart.height, chart.guideInterval, chart.startSide);
     if (g.xs.length || g.ys.length) {
       const path = () => {
@@ -86,11 +87,7 @@ export function ChartPreview({ chart, maxHeight = 360, label, guideThickness = 2
       };
       ctx.lineCap = 'butt';
       path();
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
-      ctx.lineWidth = guideThickness + 2;
-      ctx.stroke();
-      path();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.strokeStyle = guideColorFor(chart.palette, chart.cells);
       ctx.lineWidth = guideThickness;
       ctx.stroke();
     }

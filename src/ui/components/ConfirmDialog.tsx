@@ -23,6 +23,10 @@ export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel
     if (!open && d.open) d.close();
   }, [open]);
 
+  // Never leave an invisible modal dialog in front of the page: a dialog that
+  // is removed while open would otherwise keep blocking every tap.
+  useEffect(() => () => { if (ref.current?.open) ref.current.close(); }, []);
+
   return (
     <dialog ref={ref} className="kg-confirm" onCancel={(e) => { e.preventDefault(); onCancel(); }}>
       {open && (

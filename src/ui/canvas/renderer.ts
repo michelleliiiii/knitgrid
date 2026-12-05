@@ -9,6 +9,7 @@ import { guideLines } from '../../core/knit/guides';
 import { NO_STITCH } from '../../core/model/constants';
 import type { Chart } from '../../core/model/types';
 import { cellSize, visibleCells, visibleGuideInterval, type Viewport } from '../../core/view/viewport';
+import { guideColorFor } from '../../core/view/chartColors';
 
 export type RenderChart = Pick<Chart, 'width' | 'height' | 'cells' | 'palette' | 'startSide' | 'guideInterval'>;
 
@@ -16,7 +17,7 @@ export type RenderChart = Pick<Chart, 'width' | 'height' | 'cells' | 'palette' |
 export const TOP_BAND = 20;
 export const LEFT_BAND = 30;
 
-const MISSING_FILL: [number, number, number] = [217, 217, 217]; // NS-02: light gray, hatched when large enough
+const MISSING_FILL: [number, number, number] = [217, 217, 217]; // NS-02: light gray (#D9D9D9), hatched when large enough
 const GRID_MIN_PX = 8;
 const HATCH_MIN_PX = 6;
 
@@ -49,6 +50,8 @@ export class ChartRenderer {
   private bitmap: HTMLCanvasElement | null = null;
   private image: ImageData | null = null;
   private key = '';
+  /** One solid guide color that stands out from the chart's colors (owner decision). */
+  private guideColor = '#000000';
 
   /** Rebuilds the one-pixel-per-cell bitmap when the chart changed. */
   setChart(c: RenderChart): void {
@@ -69,6 +72,7 @@ export class ChartRenderer {
       d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = 255;
     }
     this.bitmap.getContext('2d')!.putImageData(this.image!, 0, 0);
+    this.guideColor = guideColorFor(c.palette, c.cells);
   }
 
   draw(
@@ -125,7 +129,7 @@ export class ChartRenderer {
         ctx.stroke();
       }
 
-      // Guide lines: light line with a dark edge, visible over any color (D-20).
+      // Guide lines: one solid color chosen to stand out from the chart (D-20, owner decision).
       const g = guideLines(c.width, c.height, visibleGuideInterval(c.guideInterval, Math.min(w, h)), c.startSide);
       const xs = g.xs.filter((x) => x >= vis.x0 && x <= vis.x1 + 1);
       const ys = g.ys.filter((y) => y >= vis.y0 && y <= vis.y1 + 1);
@@ -137,9 +141,10 @@ export class ChartRenderer {
           for (const x of xs) { const sx = v.offsetX + x * w; ctx.moveTo(sx, top); ctx.lineTo(sx, bottom); }
           for (const y of ys) { const sy = v.offsetY + y * h; ctx.moveTo(left, sy); ctx.lineTo(right, sy); }
         };
-        const t = Math.max(1, Math.min(opts.guideThickness, Math.min(w, h) / 2));
-        path(); ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)'; ctx.lineWidth = t + 2; ctx.stroke();
-        path(); ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)'; ctx.lineWidth = t; ctx.stroke();
+        path();
+        ctx.strokeStyle = this.guideColor;
+        ctx.lineWidth = Math.max(1, Math.min(opts.guideThickness, Math.min(w, h) / 2));
+        ctx.stroke();
       }
 
       // Chart outline.
