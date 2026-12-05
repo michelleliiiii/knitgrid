@@ -63,6 +63,15 @@ export interface ReportItem {
   name?: string;
 }
 
+/** Something in the backup that could not be read. `file` is its path in the zip, when known. */
+export interface UnreadableItem {
+  kind: EntityKind | 'asset' | 'file';
+  id?: string;
+  name?: string;
+  file?: string;
+  issues: ValidationIssue[];
+}
+
 export interface ImportReport {
   /** New entities created. */
   added: ReportItem[];
@@ -77,7 +86,7 @@ export interface ImportReport {
   /** Created, but looks like an existing entity; the UI offers a one-tap Merge. */
   possibleDuplicates: (ReportItem & { existingId: UUID })[];
   /** Could not be read; nothing was written for these. */
-  unreadable: { kind: EntityKind | 'asset'; id?: string; name?: string; issues: ValidationIssue[] }[];
+  unreadable: UnreadableItem[];
   assets: { added: number; skipped: number };
   /** Imported folders renamed because another folder already had that exact name. */
   renamed: { kind: 'folder'; id: UUID; from: string; to: string }[];
@@ -201,7 +210,7 @@ export function mergeImport(incoming: IncomingData, local: LocalData, opts: Impo
       const issues = VALIDATORS[kind](raw);
       if (issues.length) {
         const r = raw as { id?: unknown; name?: unknown } | null;
-        const entry: ImportReport['unreadable'][number] = { kind, issues };
+        const entry: UnreadableItem = { kind, issues };
         if (typeof r?.id === 'string') entry.id = r.id;
         if (typeof r?.name === 'string') entry.name = r.name;
         report.unreadable.push(entry);

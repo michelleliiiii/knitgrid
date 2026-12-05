@@ -2,6 +2,26 @@
 
 ## Phase 1: foundation (in progress)
 
+### Step 1.5: backup format
+
+- `src/core/importexport/backupFormat.ts` (pure): the plan §5.5 layout
+  (`manifest.json`, `yarns.json`, `gauges.json`, `folders.json`,
+  `charts/<id>.json`, `projects/<id>.json`, `assets/<hash>.png|jpg`), cells
+  as `cellsBase64`; file name `knitgrid-backup-YYYYMMDD-HHMM.zip` in local
+  time; "Selected charts" export with the yarns, gauges, folders and images
+  they use and optionally related projects (BKP-01); reading migrates older
+  data and refuses newer or foreign files with a code the UI will translate
+  (`notABackup`, `newerVersion`, `invalidVersion`, `damagedFile`); a single
+  chart file can be imported on its own.
+- Damaged parts (bad JSON, bad base64, wrong cell count) are listed in the
+  import report; the rest of the backup still imports.
+- `src/storage/backup.ts`: zip with fflate (JSON compressed, images stored),
+  export from the database, import of a picked zip or chart file through the
+  atomic importer.
+- Tested: export → wipe → import gives identical data; importing again adds
+  nothing (Phase 1 exit criterion, S4); 50 charts of 170 × 800 export and
+  import well under 10 s (plan §8). 220 tests.
+
 ### Step 1.4: storage
 
 - Dexie 4 (IndexedDB) with one table per entity type plus settings and
