@@ -6,6 +6,10 @@ import { attachGestures } from './gestures';
 import { ChartRenderer, LEFT_BAND, TOP_BAND, type RenderChart } from './renderer';
 
 export interface CanvasControls {
+  /** Shows cells that differ from the chart (live stroke or shape preview). */
+  showCells(cells: Uint8Array, changed?: ArrayLike<number>): void;
+  /** Shows the chart's own cells again (after a cancelled stroke). */
+  restore(): void;
   fit(): void;
   actual(): void;
   zoomIn(): void;
@@ -18,11 +22,20 @@ interface Props {
   guideThickness: number;
   /** The cell last touched (storage coordinates), or null. */
   onCell(cell: { x: number; y: number } | null): void;
+  /** The active tool, in chart cells (may be outside the chart). Without it, a touch only selects a cell. */
+  tool?: CellTool | undefined;
   onZoom(percent: number): void;
   label: string;
 }
 
 const STEP = 1.25;
+
+export interface CellTool {
+  start(cell: { x: number; y: number }): void;
+  move(cell: { x: number; y: number }): void;
+  end(cell: { x: number; y: number }): void;
+  cancel(): void;
+}
 
 /**
  * The zoomable chart (plan §4.5, §4.6; ED-16, ED-19). The viewport lives in a ref
@@ -31,7 +44,7 @@ const STEP = 1.25;
  * drawing tools arrive in step 2.5.
  */
 export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanvas(
-  { chart, aspect, guideThickness, onCell, onZoom, label }, ref,
+  { chart, aspect, guideThickness, onCell, onZoom, label, tool }, ref,
 ) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -41,8 +54,8 @@ export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanva
   const highlight = useRef<{ x: number; y: number } | null>(null);
   const frame = useRef(0);
   const space = useRef(false);
-  const latest = useRef({ chart, aspect, guideThickness, onCell, onZoom });
-  latest.current = { chart, aspect, guideThickness, onCell, onZoom };
+  const latest = useRef({ chart, aspect, guideThickness, onCell, onZoom, tool });
+  latest.current = { chart, aspect, guideThickness, onCell, onZoom, tool };
 
   const draw = useCallback(() => {
     frame.current = 0;
@@ -74,12 +87,14 @@ export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanva
   useImperativeHandle(ref, () => {
     const centre = () => ({ x: size.current.w / 2, y: size.current.h / 2 });
     return {
+      showCells: (cells, changed) => { renderer.current.showCells(latest.current.chart, cells, changed); requestDraw(); },
+      restore: () => { renderer.current.showCells(latest.current.chart, latest.current.chart.cells); requestDraw(); },
       fit: () => setView(fitView()),
       actual: () => view.current && setView(actualSize(view.current, size.current.w, size.current.h)),
       zoomIn: () => view.current && setView(zoomAt(view.current, STEP, centre().x, centre().y)),
       zoomOut: () => view.current && setView(zoomAt(view.current, 1 / STEP, centre().x, centre().y)),
     };
-  }, [setView, fitView]);
+  }, [setView, fitView, requestDraw]);
 
   // Size and pixel density; the first size fits the chart to the screen.
   useEffect(() => {
@@ -111,21 +126,28 @@ export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanva
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
+    /** The cell under (x, y), and whether it is on the chart. */
     const pick = (x: number, y: number) => {
       const v = view.current;
-      if (!v) return;
+      if (!v) return null;
       const cell = screenToCell(v, latest.current.aspect, x, y);
       const c = latest.current.chart;
       const inside = cell.x >= 0 && cell.y >= 0 && cell.x < c.width && cell.y < c.height && x > LEFT_BAND && y > TOP_BAND;
       highlight.current = inside ? cell : null;
       latest.current.onCell(highlight.current);
       requestDraw();
+      return cell;
     };
     return attachGestures(el, {
       getViewport: () => view.current!,
       setViewport: setView,
       spaceDown: () => space.current,
-      tool: { start: pick, move: pick, end: pick, cancel: () => {} },
+      tool: {
+        start: (x, y) => { const c = pick(x, y); if (c) latest.current.tool?.start(c); },
+        move: (x, y) => { const c = pick(x, y); if (c) latest.current.tool?.move(c); },
+        end: (x, y) => { const c = pick(x, y); if (c) latest.current.tool?.end(c); },
+        cancel: () => latest.current.tool?.cancel(),
+      },
     });
   }, [setView, requestDraw]);
 

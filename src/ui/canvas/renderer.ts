@@ -64,6 +64,7 @@ export class ChartRenderer {
       this.key = key;
     }
     const colors = new Map<number, [number, number, number]>(c.palette.map((p) => [p.id, hexToRgb(p.hex)]));
+    this.colors = colors;
     const d = this.image!.data;
     for (let i = 0; i < c.cells.length; i++) {
       const v = c.cells[i]!;
@@ -73,6 +74,38 @@ export class ChartRenderer {
     }
     this.bitmap.getContext('2d')!.putImageData(this.image!, 0, 0);
     this.guideColor = guideColorFor(c.palette, c.cells);
+  }
+
+  private colors = new Map<number, [number, number, number]>();
+
+  /**
+   * Live drawing: shows other cells (a stroke or shape preview in progress)
+   * without a full rebuild. With `changed`, only those cells are updated.
+   */
+  showCells(c: RenderChart, cells: Uint8Array, changed?: ArrayLike<number>): void {
+    if (!this.bitmap || !this.image) return;
+    const d = this.image.data;
+    const write = (i: number) => {
+      const v = cells[i]!;
+      const rgb = v === NO_STITCH ? MISSING_FILL : this.colors.get(v) ?? [255, 0, 255];
+      const o = i * 4;
+      d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = 255;
+    };
+    const ctx = this.bitmap.getContext('2d')!;
+    if (!changed) {
+      for (let i = 0; i < cells.length; i++) write(i);
+      ctx.putImageData(this.image, 0, 0);
+      return;
+    }
+    if (changed.length === 0) return;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+    for (let k = 0; k < changed.length; k++) {
+      const i = changed[k]!;
+      write(i);
+      const x = i % c.width, y = (i - x) / c.width;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    ctx.putImageData(this.image, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
   }
 
   draw(

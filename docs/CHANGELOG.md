@@ -2,6 +2,27 @@
 
 ## Phase 2: chart editor (in progress)
 
+### Step 2.5: drawing tools
+
+- Tools (ED-01–05): pen and eraser with square brush 1–9 (a stroke shows
+  live and is one undo step; a second finger cancels it), bucket fill,
+  eyedropper (background picks the eraser, a missing cell picks Missing),
+  shapes (rectangle, ellipse, triangle; outline or filled; square/circle
+  option) with a live preview while dragging.
+- Palette strip (ED-14, D-05, NS-03): one tap picks a pen color; the
+  background swatch is locked (tapping it picks the eraser); Simple charts
+  have a hatched Missing swatch. Palette panel: add a color from a yarn or a
+  hex value, edit a color, make an unused color the background, remove a
+  color with a replacement when used. Each change is one undo step.
+- Undo and redo buttons in the top bar; keys Ctrl/Cmd+Z, Ctrl+Y or
+  Ctrl/Cmd+Shift+Z, P E F I S for tools, [ ] for brush size (ED-17, §7.3).
+  Autosave status in the top bar (ED-18).
+- `core/chart/tools.ts` (pen and eyedropper rules), `state/toolStore.ts`,
+  `ui/design/cellTool.ts` (touch → edits), live cell updates in the renderer.
+- Checked in the browser: stroke, undo, redo, fill (105 cells exactly),
+  missing stitches, filled shape, eyedropper, palette add / background /
+  undo. 383 tests.
+
 ### Step 2.4: chart canvas
 
 - `core/view/viewport.ts`: zoom (cell height in px; 100 % = 24 px), pan, zoom

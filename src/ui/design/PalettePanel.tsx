@@ -1,0 +1,124 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { stateEdit } from '../../core/chart/edits';
+import { addColor, changeBackground, editColor, isColorUsed, removeColor } from '../../core/chart/palette';
+import type { OpResult } from '../../core/chart/result';
+import { isHexColor } from '../../core/model/color';
+import type { Chart, PaletteColor } from '../../core/model/types';
+import { useEditor } from '../../state/editorStore';
+import { useLibrary } from '../../state/libraryStore';
+import { ColorField, SelectField } from '../components/fields';
+import { Sheet } from '../components/Sheet';
+import { useToast } from '../components/Toast';
+
+type Mode = { kind: 'list' } | { kind: 'edit'; color: PaletteColor } | { kind: 'remove'; color: PaletteColor } | { kind: 'add' };
+const NO_YARN = '__none__';
+
+/**
+ * Palette panel (ED-14, plan §5.4): add a color (from a yarn or a hex value),
+ * edit a color, make a color the background, remove a color (with a
+ * replacement when cells use it). Each change is one undo step.
+ */
+export function PalettePanel({ chart, onClose }: { chart: Chart; onClose: () => void }) {
+  const { t } = useTranslation('design');
+  const yarns = useLibrary((s) => s.yarns);
+  const toast = useToast((s) => s.show);
+  const [mode, setMode] = useState<Mode>({ kind: 'list' });
+  const [hex, setHex] = useState('#2F8FD8');
+  const [yarnId, setYarnId] = useState(NO_YARN);
+  const [replacement, setReplacement] = useState('');
+  const dk = chart.type === 'double-knitting';
+
+  const apply = (r: OpResult) => {
+    if (!r.ok) { toast(t(`palette.errors.${r.error}`), 'error'); return false; }
+    useEditor.getState().perform(stateEdit(chart, r.content));
+    return true;
+  };
+
+  const yarn = yarns.find((y) => y.id === yarnId);
+  const link = yarn ? { yarnId: yarn.id, name: yarn.name } : {};
+  const chosenHex = yarn ? yarn.colorHex : hex;
+  const yarnOptions = [{ value: NO_YARN, label: t('palette.customColor') }, ...yarns.map((y) => ({ value: y.id, label: y.name }))];
+
+  if (mode.kind === 'edit' || mode.kind === 'add') {
+    const editing = mode.kind === 'edit';
+    return (
+      <Sheet open title={editing ? t('palette.editTitle') : t('palette.addTitle')} onClose={() => setMode({ kind: 'list' })}
+        submitDisabled={!yarn && !isHexColor(hex)}
+        onSubmit={() => {
+          const ok = editing ? apply(editColor(chart, mode.color.id, chosenHex, link)) : apply(addColor(chart, chosenHex, link));
+          if (ok) setMode({ kind: 'list' });
+        }}>
+        <SelectField label={t('palette.fromYarn')} value={yarnId} onChange={setYarnId} options={yarnOptions} />
+        {!yarn && <ColorField label={t('palette.hex')} value={hex} onChange={setHex} pickLabel={t('palette.pick')} />}
+        {editing && <p className="kg-note">{t('palette.editNote')}</p>}
+      </Sheet>
+    );
+  }
+
+  if (mode.kind === 'remove') {
+    const used = isColorUsed(chart, mode.color.id);
+    const others = chart.palette.filter((p) => p.id !== mode.color.id);
+    return (
+      <Sheet open title={t('palette.removeTitle')} onClose={() => setMode({ kind: 'list' })}
+        submitLabel={t('palette.remove')} submitDisabled={used && replacement === ''}
+        onSubmit={() => {
+          if (apply(removeColor(chart, mode.color.id, used ? Number(replacement) : undefined))) setMode({ kind: 'list' });
+        }}>
+        <p>{used ? t('palette.removeUsed') : t('palette.removeUnused')}</p>
+        {used && (
+          <SelectField label={t('palette.replaceWith')} value={replacement} onChange={setReplacement}
+            options={[{ value: '', label: t('palette.choose') }, ...others.map((p) => ({ value: String(p.id), label: p.name ?? p.hex }))]} />
+        )}
+      </Sheet>
+    );
+  }
+
+  return (
+    <Sheet open title={t('palette.title')} onClose={onClose}>
+      <ul className="kg-list">
+        {chart.palette.map((p) => {
+          const bg = p.id === chart.backgroundColorId;
+          const used = isColorUsed(chart, p.id);
+          return (
+            <li key={p.id} className="kg-row kg-row--static kg-palette-row">
+              <span className="kg-swatch" style={{ background: p.hex }} aria-hidden="true" />
+              <span className="kg-row__main">
+                <span className="kg-row__title">{p.name ?? p.hex}</span>
+                <span className="kg-row__sub">{[p.hex, bg ? t('palette.isBackground') : null].filter(Boolean).join(' · ')}</span>
+              </span>
+              <span className="kg-palette-row__actions">
+                <button type="button" className="kg-btn kg-btn--small"
+                  onClick={() => { setHex(p.hex); setYarnId(p.yarnId ?? NO_YARN); setMode({ kind: 'edit', color: p }); }}>
+                  {t('palette.edit')}
+                </button>
+                {!bg && (
+                  <button type="button" className="kg-btn kg-btn--small" disabled={used}
+                    title={used ? t('palette.backgroundNeedsUnused') : undefined}
+                    onClick={() => apply(changeBackground(chart, p.id))}>
+                    {t('palette.makeBackground')}
+                  </button>
+                )}
+                {!bg && !dk && (
+                  <button type="button" className="kg-btn kg-btn--small kg-btn--danger-plain"
+                    onClick={() => { setReplacement(''); setMode({ kind: 'remove', color: p }); }}>
+                    {t('palette.remove')}
+                  </button>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {dk ? (
+        <p className="kg-note">{t('palette.dkFixed')}</p>
+      ) : (
+        <button type="button" className="kg-btn kg-btn--primary kg-palette-add"
+          onClick={() => { setHex('#2F8FD8'); setYarnId(NO_YARN); setMode({ kind: 'add' }); }}>
+          {t('palette.add')}
+        </button>
+      )}
+      <p className="kg-note">{t('palette.backgroundRule')}</p>
+    </Sheet>
+  );
+}

@@ -31,7 +31,6 @@
       "saving": "Saving…",
       "error": "Not saved!"
     },
-    "settingsShort": "Settings",
     "cellInfo": "Row {{row}}, column {{col}} · {{stitches}} stitches{{change}}",
     "zoom": {
       "label": "Zoom",
@@ -39,7 +38,9 @@
       "in": "Zoom in",
       "fit": "Fit",
       "percent": "{{percent}} %"
-    }
+    },
+    "undo": "Undo",
+    "redo": "Redo"
   },
   "wizard": {
     "title": "New chart",
@@ -122,5 +123,70 @@
     "left": "Left",
     "startSideHint": "Columns are numbered from this side; row 1 is the bottom row.",
     "moreInEditor": "Type, colors and size are changed in the editor."
+  },
+  "tools": {
+    "label": "Tools",
+    "pen": "Pen",
+    "eraser": "Eraser",
+    "fill": "Fill",
+    "eyedropper": "Pick",
+    "shape": "Shapes",
+    "brush": "Brush",
+    "brushSmaller": "Smaller brush",
+    "brushLarger": "Larger brush",
+    "brushSize": "{{n}} × {{n}}",
+    "shapeKind": "Shape",
+    "rectangle": "Rectangle",
+    "ellipse": "Ellipse",
+    "triangle": "Triangle",
+    "filled": "Filled",
+    "square": "Square / circle",
+    "hint": {
+      "fill": "Tap an area to fill it with the pen color.",
+      "eyedropper": "Tap a cell to take its color. The background color picks the eraser."
+    }
+  },
+  "palette": {
+    "label": "Colors",
+    "background": "Background {{name}} (locked; tap for the eraser)",
+    "missing": "Missing stitch",
+    "edit": "Edit",
+    "title": "Colors",
+    "addTitle": "Add a color",
+    "editTitle": "Edit color",
+    "fromYarn": "Yarn",
+    "customColor": "Custom color",
+    "hex": "Color",
+    "pick": "Pick a color",
+    "editNote": "Every cell in this color changes with it.",
+    "removeTitle": "Remove color",
+    "remove": "Remove",
+    "removeUsed": "Some cells use this color. Choose the color they become.",
+    "removeUnused": "No cell uses this color.",
+    "replaceWith": "Cells become",
+    "choose": "Choose…",
+    "isBackground": "Background",
+    "makeBackground": "Make background",
+    "backgroundNeedsUnused": "Only a color that no cell uses yet can become the background.",
+    "dkFixed": "Double knitting always has exactly two colors. You can edit them, or switch the chart type in a later step.",
+    "add": "Add a color",
+    "backgroundRule": "The background is the eraser color and cannot be used as a pen color. Another color can become the background only if no cell uses it yet; the old background's cells then change to it.",
+    "errors": {
+      "tooLarge": "That would make the chart too large.",
+      "tooSmall": "That would leave the chart empty.",
+      "outOfRange": "That position is outside the chart.",
+      "paletteFull": "A chart can have at most 64 colors.",
+      "paletteTooSmall": "A chart needs at least two colors.",
+      "duplicateHex": "That color is already in the palette.",
+      "invalidHex": "Enter a color as #RRGGBB.",
+      "unknownColor": "That color is not in the palette.",
+      "isBackground": "The background color cannot be removed.",
+      "needsReplacement": "Choose the color that its cells become.",
+      "backgroundInUse": "Only a color that no cell uses yet can become the background.",
+      "doubleKnittingFixedPalette": "Double knitting always has exactly two colors.",
+      "missingInDoubleKnitting": "Double knitting cannot have missing stitches.",
+      "invalidMapping": "Choose how every color is kept or changed.",
+      "notAllowed": "That is not possible for this chart."
+    }
   }
 }

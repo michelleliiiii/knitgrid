@@ -1,21 +1,33 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { stitchChange, stitchesInRow } from '../../core/chart/stitches';
+import { keepValidPen, TOOLS, type Tool } from '../../core/chart/tools';
 import { cellAspect, physicalSizeCm } from '../../core/gauge/aspect';
 import { hasPhysicalSize, isEstimate } from '../../core/gauge/choice';
 import { columnNumber, rowNumber } from '../../core/knit/coords';
 import { useEditor } from '../../state/editorStore';
 import { useLibrary } from '../../state/libraryStore';
 import { useSettings } from '../../state/settingsStore';
-import { ChartCanvas, type CanvasControls } from '../canvas/ChartCanvas';
+import { useTools } from '../../state/toolStore';
+import { ChartCanvas } from '../canvas/ChartCanvas';
 import { Page } from '../components/Page';
 import { sizeIn } from '../format';
+import { editorCanvas, editorCellTool } from './cellTool';
 import { ChartSettingsSheet } from './ChartSettingsSheet';
 import { closeChartRoute } from './designRoute';
+import { PalettePanel } from './PalettePanel';
+import { PaletteStrip } from './PaletteStrip';
+import { GearIcon, RedoIcon, UndoIcon } from './toolIcons';
+import { Toolbar } from './Toolbar';
+import { ToolOptions } from './ToolOptions';
+
+/** Keyboard tool shortcuts (plan §7.3). */
+const TOOL_KEYS: Record<string, Tool> = { p: 'pen', e: 'eraser', f: 'fill', i: 'eyedropper', s: 'shape' };
 
 /**
- * The chart editor, full screen (plan §7.1, §7.2): top bar, zoomable chart,
- * information bar with zoom buttons (ED-16, ED-20). Drawing tools: step 2.5.
+ * The chart editor, full screen (plan §7.1, §7.2): top bar with undo/redo,
+ * zoomable chart, then information, tool options, palette and tools at the
+ * bottom in the thumb zone (ED-01 to ED-06, ED-14, ED-16 to ED-20).
  */
 export function EditorScreen({ chartId }: { chartId: string }) {
   const { t, i18n } = useTranslation('design');
@@ -23,16 +35,46 @@ export function EditorScreen({ chartId }: { chartId: string }) {
   const exists = useLibrary((s) => s.charts.some((c) => c.id === chartId));
   const chart = useEditor((s) => (s.chart?.id === chartId ? s.chart : null));
   const status = useEditor((s) => s.saveStatus);
+  const canUndo = useEditor((s) => s.history.past.length > 0);
+  const canRedo = useEditor((s) => s.history.future.length > 0);
   const unit = useSettings((s) => s.settings?.lengthUnit ?? 'cm');
   const guideThickness = useSettings((s) => s.settings?.guideThickness ?? 2);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [cell, setCell] = useState<{ x: number; y: number } | null>(null);
   const [zoom, setZoom] = useState(100);
-  const controls = useRef<CanvasControls>(null);
 
   useEffect(() => {
     if (exists) useEditor.getState().open(chartId);
   }, [chartId, exists]);
+
+  // Keep the pen usable when colors or the chart type change (D-05, NS-03).
+  useEffect(() => {
+    if (!chart) return;
+    const { pen, setPen } = useTools.getState();
+    const valid = keepValidPen(chart, pen);
+    if (valid !== pen) setPen(valid);
+  }, [chart]);
+
+  // Undo/redo and tool keys (plan §7.3).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (document.querySelector('dialog[open]')) return;
+      const mod = e.ctrlKey || e.metaKey;
+      const key = e.key.toLowerCase();
+      const editor = useEditor.getState();
+      if (mod && key === 'z' && !e.shiftKey) { e.preventDefault(); editor.undo(); return; }
+      if (mod && (key === 'y' || (key === 'z' && e.shiftKey))) { e.preventDefault(); editor.redo(); return; }
+      if (mod || e.altKey) return;
+      const tools = useTools.getState();
+      if (TOOL_KEYS[key] && TOOLS.includes(TOOL_KEYS[key])) tools.setTool(TOOL_KEYS[key]);
+      else if (key === '[') tools.setBrush(tools.brush - 1);
+      else if (key === ']') tools.setBrush(tools.brush + 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const back = () => { void useEditor.getState().close(); closeChartRoute(); };
 
@@ -72,30 +114,38 @@ export function EditorScreen({ chartId }: { chartId: string }) {
         <button type="button" className="kg-btn kg-btn--plain" onClick={back}>{t('editor.back')}</button>
         <h1 className="kg-editor__title">{chart.name}</h1>
         <span className={`kg-save kg-save--${status}`} role="status">{t(`editor.save.${status}`)}</span>
-        <button type="button" className="kg-btn" onClick={() => setSettingsOpen(true)} aria-label={t('editor.settings')}>
-          {t('editor.settingsShort')}
-        </button>
+        <button type="button" className="kg-icon-btn" disabled={!canUndo} onClick={() => useEditor.getState().undo()}
+          aria-label={t('editor.undo')} title={t('editor.undo')}><UndoIcon /></button>
+        <button type="button" className="kg-icon-btn" disabled={!canRedo} onClick={() => useEditor.getState().redo()}
+          aria-label={t('editor.redo')} title={t('editor.redo')}><RedoIcon /></button>
+        <button type="button" className="kg-icon-btn" onClick={() => setSettingsOpen(true)}
+          aria-label={t('editor.settings')} title={t('editor.settings')}><GearIcon /></button>
       </header>
 
-      <ChartCanvas
-        ref={controls} chart={chart} aspect={cellAspect(chart.gauge)} guideThickness={guideThickness}
-        onCell={setCell} onZoom={setZoom} label={t('editor.previewLabel', { name: chart.name })}
-      />
+      <div className="kg-editor__stage">
+        <ChartCanvas
+          ref={(c) => { editorCanvas.current = c; }} chart={chart} aspect={cellAspect(chart.gauge)} guideThickness={guideThickness}
+          onCell={setCell} onZoom={setZoom} tool={editorCellTool} label={t('editor.previewLabel', { name: chart.name })}
+        />
+        <div className="kg-zoom kg-zoom--floating" role="group" aria-label={t('editor.zoom.label')}>
+          <button type="button" className="kg-btn kg-btn--small" onClick={() => editorCanvas.current?.zoomOut()} aria-label={t('editor.zoom.out')}>−</button>
+          <button type="button" className="kg-btn kg-btn--small" onClick={() => editorCanvas.current?.fit()}>{t('editor.zoom.fit')}</button>
+          <button type="button" className="kg-btn kg-btn--small" onClick={() => editorCanvas.current?.actual()}>{t('editor.zoom.percent', { percent: zoom })}</button>
+          <button type="button" className="kg-btn kg-btn--small" onClick={() => editorCanvas.current?.zoomIn()} aria-label={t('editor.zoom.in')}>+</button>
+        </div>
+      </div>
 
       <footer className="kg-editor__bottom">
         <p className="kg-editor__info" aria-live="polite">
-          <span>{t('editor.cells', { width: chart.width, height: chart.height })} · {physical}</span>
-          {cellInfo && <span className="kg-editor__cell">{cellInfo}</span>}
+          {cellInfo ?? `${t('editor.cells', { width: chart.width, height: chart.height })} · ${physical}`}
         </p>
-        <div className="kg-zoom" role="group" aria-label={t('editor.zoom.label')}>
-          <button type="button" className="kg-btn" onClick={() => controls.current?.zoomOut()} aria-label={t('editor.zoom.out')}>−</button>
-          <button type="button" className="kg-btn" onClick={() => controls.current?.fit()}>{t('editor.zoom.fit')}</button>
-          <button type="button" className="kg-btn" onClick={() => controls.current?.actual()}>{t('editor.zoom.percent', { percent: zoom })}</button>
-          <button type="button" className="kg-btn" onClick={() => controls.current?.zoomIn()} aria-label={t('editor.zoom.in')}>+</button>
-        </div>
+        <ToolOptions />
+        <PaletteStrip chart={chart} onEdit={() => setPaletteOpen(true)} />
+        <Toolbar />
       </footer>
 
       {settingsOpen && <ChartSettingsSheet chart={chart} onClose={() => setSettingsOpen(false)} />}
+      {paletteOpen && <PalettePanel chart={chart} onClose={() => setPaletteOpen(false)} />}
     </section>
   );
 }

@@ -31,7 +31,6 @@
       "saving": "正在保存…",
       "error": "未保存！"
     },
-    "settingsShort": "设置",
     "cellInfo": "第 {{row}} 行，第 {{col}} 列 · {{stitches}} 针{{change}}",
     "zoom": {
       "label": "缩放",
@@ -39,7 +38,9 @@
       "in": "放大",
       "fit": "适合屏幕",
       "percent": "{{percent}}%"
-    }
+    },
+    "undo": "撤销",
+    "redo": "重做"
   },
   "wizard": {
     "title": "新建图解",
@@ -122,5 +123,70 @@
     "left": "左侧",
     "startSideHint": "从这一侧开始给列编号；第 1 行是最下面一行。",
     "moreInEditor": "类型、颜色和尺寸在编辑器中更改。"
+  },
+  "tools": {
+    "label": "工具",
+    "pen": "画笔",
+    "eraser": "橡皮",
+    "fill": "填充",
+    "eyedropper": "取色",
+    "shape": "形状",
+    "brush": "笔刷",
+    "brushSmaller": "缩小笔刷",
+    "brushLarger": "放大笔刷",
+    "brushSize": "{{n}} × {{n}}",
+    "shapeKind": "形状",
+    "rectangle": "矩形",
+    "ellipse": "椭圆",
+    "triangle": "三角形",
+    "filled": "实心",
+    "square": "正方形 / 圆形",
+    "hint": {
+      "fill": "点击一个区域，用画笔颜色填充。",
+      "eyedropper": "点击格子取它的颜色。点到背景色会切换到橡皮。"
+    }
+  },
+  "palette": {
+    "label": "颜色",
+    "background": "背景色 {{name}}（已锁定；点击使用橡皮）",
+    "missing": "无针格",
+    "edit": "编辑",
+    "title": "颜色",
+    "addTitle": "添加颜色",
+    "editTitle": "编辑颜色",
+    "fromYarn": "毛线",
+    "customColor": "自定义颜色",
+    "hex": "颜色",
+    "pick": "选择颜色",
+    "editNote": "使用这个颜色的所有格子都会一起改变。",
+    "removeTitle": "移除颜色",
+    "remove": "移除",
+    "removeUsed": "有格子使用这个颜色。请选择它们改成的颜色。",
+    "removeUnused": "没有格子使用这个颜色。",
+    "replaceWith": "格子改为",
+    "choose": "请选择…",
+    "isBackground": "背景色",
+    "makeBackground": "设为背景",
+    "backgroundNeedsUnused": "只有还没有格子使用的颜色才能设为背景色。",
+    "dkFixed": "双面编织总是正好两种颜色。你可以编辑它们，或在之后的步骤中更改图解类型。",
+    "add": "添加颜色",
+    "backgroundRule": "背景色是橡皮的颜色，不能用作画笔颜色。只有还没有格子使用的颜色才能设为背景色；原背景色的格子会随之改成新背景色。",
+    "errors": {
+      "tooLarge": "这样图解会太大。",
+      "tooSmall": "这样图解会变成空的。",
+      "outOfRange": "这个位置在图解之外。",
+      "paletteFull": "一个图解最多 64 种颜色。",
+      "paletteTooSmall": "一个图解至少需要两种颜色。",
+      "duplicateHex": "调色板中已有这个颜色。",
+      "invalidHex": "请按 #RRGGBB 格式输入颜色。",
+      "unknownColor": "调色板中没有这个颜色。",
+      "isBackground": "不能移除背景色。",
+      "needsReplacement": "请选择这些格子改成的颜色。",
+      "backgroundInUse": "只有还没有格子使用的颜色才能设为背景色。",
+      "doubleKnittingFixedPalette": "双面编织总是正好两种颜色。",
+      "missingInDoubleKnitting": "双面编织不能有无针格。",
+      "invalidMapping": "请为每种颜色选择保留或改成哪种颜色。",
+      "notAllowed": "这个图解不能这样做。"
+    }
   }
 }

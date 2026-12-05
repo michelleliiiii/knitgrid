@@ -233,3 +233,53 @@
 .kg-editor__cell { color: var(--kg-text); font-weight: 600; }
 .kg-zoom { display: flex; gap: var(--kg-space-1); }
 .kg-zoom .kg-btn { min-width: var(--kg-touch); padding: 0 var(--kg-space-2); }
+
+/* ---------- Editor tools (step 2.5) ---------- */
+.kg-editor__stage { flex: 1; min-height: 0; position: relative; display: flex; }
+.kg-editor__stage .kg-canvas { flex: 1; }
+.kg-zoom--floating {
+  position: absolute; right: calc(env(safe-area-inset-right) + var(--kg-space-2)); bottom: var(--kg-space-2);
+  padding: 4px; border-radius: var(--kg-radius); background: var(--kg-surface); box-shadow: var(--kg-shadow);
+}
+.kg-btn--small { min-height: 36px; padding: 0 var(--kg-space-2); font-size: 14px; }
+.kg-icon-btn {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--kg-touch); height: var(--kg-touch); border: 0; border-radius: var(--kg-radius);
+  background: transparent; color: var(--kg-text); cursor: pointer;
+}
+.kg-icon-btn:disabled { opacity: 0.35; cursor: default; }
+.kg-icon-btn:not(:disabled):hover { background: var(--kg-surface-2); }
+.kg-editor__bottom { flex-direction: column; align-items: stretch; gap: var(--kg-space-1); }
+.kg-editor__info { flex: none; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 18px; }
+
+.kg-tool-options { display: flex; align-items: center; gap: var(--kg-space-2); min-height: 40px; flex-wrap: wrap; }
+.kg-tool-options .kg-field { margin: 0; }
+.kg-tool-options__label { font-size: 14px; color: var(--kg-text-muted); }
+.kg-tool-options__value { min-width: 3.5em; text-align: center; font-weight: 600; }
+.kg-tool-options--hint { font-size: 13px; color: var(--kg-text-muted); }
+.kg-check--small { min-height: 36px; font-size: 14px; }
+
+.kg-palette { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
+.kg-palette::-webkit-scrollbar { display: none; }
+.kg-palette__swatch {
+  position: relative; flex: none; width: 40px; height: 40px; border-radius: 8px;
+  border: 1px solid var(--kg-border); cursor: pointer; padding: 0;
+}
+.kg-palette__swatch[aria-checked="true"] { outline: 3px solid var(--kg-accent); outline-offset: 2px; }
+.kg-palette__lock {
+  position: absolute; right: -4px; bottom: -4px; display: inline-flex; padding: 2px; border-radius: 50%;
+  background: var(--kg-surface); color: var(--kg-text); box-shadow: var(--kg-shadow);
+}
+/* Missing stitch: hatched gray (NS-02), the same look as on the chart. */
+.kg-palette__swatch--missing { background: repeating-linear-gradient(135deg, #d9d9d9 0 5px, #8c8c8c 5px 6px); }
+.kg-palette__edit { flex: none; min-height: 40px; padding: 0 var(--kg-space-3); border: 1px dashed var(--kg-border); border-radius: 8px; background: transparent; color: var(--kg-text); cursor: pointer; }
+
+.kg-toolbar-tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.kg-tool {
+  min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  border: 0; border-radius: var(--kg-radius); background: transparent; color: var(--kg-text-muted); font-size: 11px; cursor: pointer;
+}
+.kg-tool[aria-pressed="true"] { background: var(--kg-accent-soft); color: var(--kg-accent); font-weight: 600; }
+.kg-palette-row { flex-wrap: wrap; }
+.kg-palette-row__actions { display: flex; flex-wrap: wrap; gap: var(--kg-space-1); }
+.kg-palette-add { margin-top: var(--kg-space-3); }

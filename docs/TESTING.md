@@ -86,3 +86,23 @@ Make a Double-knitting chart of 170 × 800 (the scarf size) and a small 15 × 15
 | 2 | A chart with only light colors has black lines; only dark colors, white lines | |
 | 3 | Settings → Guide line thickness 1 and 6: the single line gets thinner / thicker | |
 | 4 | Freeze: use the app as before for a while (pinching, switching apps, notifications, opening and closing Chart settings). If it still freezes, note what you did just before and which screen it was | |
+
+## Step 2.5: drawing tools
+
+Use a Simple 15 × 15 chart with three colors, and a Double-knitting 45 × 45 chart.
+
+| # | Check | OK? |
+|---|---|---|
+| 1 | Pen: one finger draws; a fast drag leaves no gaps; the line appears while drawing | |
+| 2 | Brush − / +: sizes 1 to 9; a big brush paints a square | |
+| 3 | A second finger during a stroke cancels it (nothing is painted) and pinches instead | |
+| 4 | Eraser paints the background; tapping the locked background swatch also picks the eraser | |
+| 5 | Fill: tap an area, it fills up to its edges (not through diagonal gaps) | |
+| 6 | Pick: tap a colored cell → pen with that color; tap a background cell → eraser | |
+| 7 | Shapes: rectangle, ellipse, triangle; outline and filled; Square / circle keeps it square; you see it while dragging | |
+| 8 | Simple chart: the hatched Missing swatch paints hatched cells; the bottom line shows the row's stitch count change | |
+| 9 | Undo / Redo buttons step back and forward; one stroke = one step | |
+| 10 | Edit (palette): add a color, edit a color (its cells change), make an unused color the background, remove a used color with a replacement; Undo reverses each | |
+| 11 | Double knitting: no Missing swatch, no Add/Remove (exactly two colors) | |
+| 12 | "Saved" appears shortly after drawing; close the app completely and reopen: the drawing is there | |
+| 13 | Drawing on 170 × 800 still feels smooth | |
