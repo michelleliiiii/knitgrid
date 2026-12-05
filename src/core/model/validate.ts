@@ -12,7 +12,7 @@ import {
 import { isHexColor } from './color';
 import { isAssetId, isIsoDate, isUuid } from './ids';
 import {
-  CHART_TYPES, CONSTRUCTIONS, LANGUAGES, LENGTH_UNITS, START_SIDES, STITCH_TYPES, THEMES, VIEW_MODES,
+  CHART_TYPES, CONSTRUCTIONS, LANGUAGES, LENGTH_UNITS, SKEIN_LENGTH_UNITS, START_SIDES, STITCH_TYPES, THEMES, VIEW_MODES,
   type AppSettings, type Chart, type ChartType, type Folder, type Gauge, type KnitProject, type Yarn,
 } from './types';
 
@@ -20,7 +20,7 @@ export type IssueCode =
   | 'notObject' | 'required' | 'type' | 'uuid' | 'date' | 'hex' | 'enum' | 'range' | 'integer'
   | 'emptyName' | 'cellsLength' | 'cellValue' | 'paletteSize' | 'paletteDkSize' | 'paletteDuplicateId'
   | 'paletteDuplicateHex' | 'backgroundNotInPalette' | 'tooManyObjects' | 'duplicateId'
-  | 'tagRange' | 'schemaVersion' | 'hashMismatch' | 'invalidJson' | 'base64';
+  | 'tagRange' | 'schemaVersion' | 'hashMismatch' | 'invalidJson' | 'base64' | 'incomplete';
 
 export interface ValidationIssue {
   /** Dotted path to the offending field, e.g. "palette.1.hex" or "cells.42". */
@@ -184,6 +184,14 @@ export function validateYarn(v: unknown): ValidationIssue[] {
   c.hex(v, 'colorHex', '');
   c.string(v, 'colorName', '', { optional: true });
   c.string(v, 'notes', '', { optional: true });
+  // Skein length and weight: all three or none.
+  const skein = [v.skeinLength, v.skeinLengthUnit, v.skeinGrams].filter((x) => x !== undefined).length;
+  if (skein > 0 && skein < 3) c.add('skeinLength', 'incomplete');
+  if (skein === 3) {
+    c.number(v, 'skeinLength', '', { min: 0, exclusiveMin: true });
+    c.enumValue(v, 'skeinLengthUnit', '', SKEIN_LENGTH_UNITS);
+    c.number(v, 'skeinGrams', '', { min: 0, exclusiveMin: true });
+  }
   return c.issues;
 }
 

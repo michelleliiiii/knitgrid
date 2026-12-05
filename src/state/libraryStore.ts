@@ -4,7 +4,7 @@
 
 import { create } from 'zustand';
 import { duplicateChart as duplicateChartCore, renameChart as renameChartCore } from '../core/library/charts';
-import type { Chart, Folder, Gauge, KnitProject, StitchType, UUID, Yarn } from '../core/model/types';
+import type { Chart, Folder, Gauge, KnitProject, SkeinLengthUnit, StitchType, UUID, Yarn } from '../core/model/types';
 import { listEntities, putEntity } from '../storage/repositories';
 import { deleteChart, deleteGaugeAndUnlink, deleteYarnAndUnlink } from '../storage/library';
 import { getDb } from './db';
@@ -16,6 +16,8 @@ export interface YarnDraft {
   colorHex: string;
   colorName: string;
   notes: string;
+  /** Length and weight from the label, or null when not given. */
+  skein: { length: number; unit: SkeinLengthUnit; grams: number } | null;
 }
 
 export interface GaugeDraft {
@@ -90,6 +92,7 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
       colorHex: draft.colorHex.toUpperCase(),
       ...optional('colorName', draft.colorName),
       ...optional('notes', draft.notes),
+      ...(draft.skein ? { skeinLength: draft.skein.length, skeinLengthUnit: draft.skein.unit, skeinGrams: draft.skein.grams } : {}),
     };
     await putEntity(getDb(), 'yarn', yarn);
     set({ yarns: upsert(get().yarns, yarn) });

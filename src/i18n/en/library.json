@@ -12,7 +12,22 @@
     "newTitle": "New yarn",
     "editTitle": "Edit yarn",
     "name": "Name",
-    "weight": "Weight",
+    "skein": "Length per weight (from the label, optional)",
+    "skeinLength": "Length",
+    "skeinUnit": "Length unit",
+    "skeinUnits": {
+      "m": "m",
+      "yd": "yd"
+    },
+    "skeinGrams": "Grams",
+    "skeinHint": "For example 380 m / 100 g. The yarn weight below is then filled in for you.",
+    "skeinResult": "{{perHundred}} {{unit}} per 100 g → {{weight}}",
+    "skeinSummary": "{{length}} {{unit}} / {{grams}} g",
+    "mismatchTitle": "Yarn weight does not match the label",
+    "mismatchText": "{{label}} is {{weight}} yarn by the standard yarn-weight table. Use a different weight anyway?",
+    "mismatchUse": "Use {{weight}}",
+    "mismatchKeep": "Keep {{weight}}",
+    "weight": "Yarn weight",
     "weightOther": "Other…",
     "weightCustom": "Weight (your own words)",
     "color": "Color",
@@ -27,7 +42,8 @@
     "inUseKeep": "They keep their colors and numbers; only the link to this yarn is removed.",
     "errors": {
       "nameRequired": "Enter a name.",
-      "hex": "Enter a color as #RRGGBB, for example #2F8FD8."
+      "hex": "Enter a color as #RRGGBB, for example #2F8FD8.",
+      "skein": "Enter both the length and the weight (greater than 0), or leave both empty."
     },
     "weights": {
       "lace": "Lace",
@@ -72,7 +88,8 @@
     "deleteTitle": "Delete this gauge?",
     "deleteText": "Charts and projects that use it keep their numbers; only the link is removed.",
     "errors": {
-      "positive": "Enter a number greater than 0."
+      "count": "Enter a number greater than 0, with at most 1 decimal (e.g. 21.5).",
+      "needle": "Enter the size in millimetres, with at most 2 decimals (e.g. 3.25)."
     }
   },
   "charts": {

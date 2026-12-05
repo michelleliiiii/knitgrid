@@ -35,9 +35,14 @@ interface TextProps {
   maxLength?: number | undefined;
   inputMode?: 'text' | 'decimal' | undefined;
   autoFocus?: boolean | undefined;
+  /** Text shown after the box, e.g. "mm". */
+  suffix?: string | undefined;
+  /** Cleans typed or pasted text before it is stored (e.g. removes letters). */
+  normalize?: ((text: string) => string) | undefined;
 }
 
-export function TextField({ label, value, onChange, hint, error, placeholder, multiline, maxLength = 200, inputMode, autoFocus }: TextProps) {
+export function TextField({ label, value, onChange, hint, error, placeholder, multiline, maxLength = 200, inputMode, autoFocus, suffix, normalize }: TextProps) {
+  const change = (text: string) => onChange(normalize ? normalize(text) : text);
   return (
     <Field label={label} hint={hint} error={error ?? null}>
       {(id, describedBy) => multiline ? (
@@ -47,12 +52,15 @@ export function TextField({ label, value, onChange, hint, error, placeholder, mu
           onChange={(e) => onChange(e.target.value)}
         />
       ) : (
-        <input
-          id={id} className="kg-input" type="text" value={value} placeholder={placeholder} maxLength={maxLength}
-          inputMode={inputMode} autoComplete="off" autoFocus={autoFocus}
-          aria-describedby={describedBy} aria-invalid={!!error}
-          onChange={(e) => onChange(e.target.value)}
-        />
+        <div className="kg-input-wrap">
+          <input
+            id={id} className="kg-input" type="text" value={value} placeholder={placeholder} maxLength={maxLength}
+            inputMode={inputMode} autoComplete="off" autoFocus={autoFocus}
+            aria-describedby={describedBy} aria-invalid={!!error}
+            onChange={(e) => change(e.target.value)}
+          />
+          {suffix && <span className="kg-input-suffix" aria-hidden="true">{suffix}</span>}
+        </div>
       )}
     </Field>
   );

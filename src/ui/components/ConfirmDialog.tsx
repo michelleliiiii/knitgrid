@@ -6,13 +6,14 @@ interface Props {
   title: string;
   children?: ReactNode | undefined;
   confirmLabel: string;
+  cancelLabel?: string | undefined;
   /** Destructive actions get the danger style (plan §7.4: always confirm). */
   danger?: boolean | undefined;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-export function ConfirmDialog({ open, title, children, confirmLabel, danger, onConfirm, onCancel }: Props) {
+export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel, danger, onConfirm, onCancel }: Props) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -29,7 +30,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, danger, onC
           <h2 className="kg-confirm__title">{title}</h2>
           {children && <div className="kg-confirm__text">{children}</div>}
           <div className="kg-confirm__actions">
-            <button type="button" className="kg-btn" onClick={onCancel} autoFocus>{t('action.cancel')}</button>
+            <button type="button" className="kg-btn" onClick={onCancel} autoFocus>{cancelLabel ?? t('action.cancel')}</button>
             <button type="button" className={`kg-btn ${danger ? 'kg-btn--danger' : 'kg-btn--primary'}`} onClick={onConfirm}>
               {confirmLabel}
             </button>

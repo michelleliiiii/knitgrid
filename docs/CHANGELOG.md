@@ -25,7 +25,20 @@
   message if storage cannot be opened.
 - New ids fall back to `crypto.getRandomValues` where `crypto.randomUUID`
   is missing (plain-http testing on the LAN).
-- 236 tests. iPhone checklist in `docs/TESTING.md`.
+- Gauge number entry (owner review): needle size is typed as a number of
+  millimetres with at most 2 decimals; "mm" is shown after the box and added
+  by the app (stored as "3.5 mm"). Stitch and row counts take at most 1
+  decimal and are stored per 10 cm rounded to 1 decimal. Letters, spaces and
+  extra decimals are removed while typing or pasting; a comma works as the
+  decimal point. Rules in `core/library/gaugeInput.ts`.
+- Yarn label length and weight (owner review): optional "length / grams"
+  fields (metres or yards) stored on the yarn as `skeinLength`,
+  `skeinLengthUnit`, `skeinGrams` (all three or none). Entering them fills
+  in the yarn weight from the standard yarn-weight table
+  (`core/library/yarnWeight.ts`); picking a different weight afterwards asks
+  for confirmation. The yarn list shows e.g. "380 m / 100 g".
+- Chinese weight names show the English name too, e.g. "Fingering 极细线".
+- 265 tests. iPhone checklist in `docs/TESTING.md`.
 
 ### Step 1.5: backup format
 

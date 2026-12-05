@@ -113,3 +113,21 @@
 .kg-toast .kg-btn--plain { color: inherit; font-weight: 600; }
 .kg-toast__text { flex: 1; }
 @media (min-width: 720px) { .kg-toast { bottom: var(--kg-space-5); } }
+
+/* Text box with a unit after it ("mm"). */
+.kg-input-wrap { display: flex; align-items: center; gap: var(--kg-space-2); }
+.kg-input-wrap .kg-input { flex: 1; min-width: 0; }
+.kg-input-suffix { flex: none; color: var(--kg-text-muted); }
+
+/* Group of fields with one label (yarn label length / weight). */
+.kg-fieldset { margin: 0 0 var(--kg-space-4); padding: 0; border: 0; min-width: 0; }
+.kg-fieldset > legend { padding: 0; margin-bottom: var(--kg-space-1); }
+.kg-skein {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
+  align-items: end; gap: var(--kg-space-2);
+}
+.kg-skein .kg-field { margin-bottom: 0; }
+.kg-skein .kg-field__label { font-weight: 400; font-size: 13px; color: var(--kg-text-muted); }
+.kg-skein .kg-segmented__item { min-height: 40px; padding: 0 var(--kg-space-2); }
+.kg-skein__per { padding-bottom: 10px; color: var(--kg-text-muted); }
+.kg-fieldset .kg-field__hint, .kg-fieldset .kg-field__error { margin-top: var(--kg-space-1); }

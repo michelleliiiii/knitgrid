@@ -19,7 +19,17 @@ export interface Yarn extends Base {
   colorHex: string;
   colorName?: string;
   notes?: string;
+  /**
+   * Length and weight from the yarn label, e.g. 380 m per 100 g (owner addition,
+   * optional). Either all three fields are present or none.
+   */
+  skeinLength?: number;
+  skeinLengthUnit?: SkeinLengthUnit;
+  skeinGrams?: number;
 }
+
+export const SKEIN_LENGTH_UNITS = ['m', 'yd'] as const;
+export type SkeinLengthUnit = (typeof SKEIN_LENGTH_UNITS)[number];
 
 export const STITCH_TYPES = ['stockinette', 'double-knitting', 'other'] as const;
 export type StitchType = (typeof STITCH_TYPES)[number];

@@ -9,7 +9,7 @@ import { sampleLibrary } from '../fixtures/library';
 import { uid } from '../fixtures/example';
 import type { KnitGridDb } from '../../src/storage/db';
 
-const yarnDraft: YarnDraft = { name: ' Merino ', weight: 'dk', colorHex: '#2f8fd8', colorName: '', notes: ' soft ' };
+const yarnDraft: YarnDraft = { name: ' Merino ', weight: 'dk', colorHex: '#2f8fd8', colorName: '', notes: ' soft ', skein: null };
 const gaugeDraft = (yarnId: string | null): GaugeDraft => ({
   yarnId, stitchType: 'double-knitting', stitchTypeLabel: 'ignored', needleSize: ' 3.5 mm ', stitchesPer10cm: 22, rowsPer10cm: 30,
 });
@@ -81,5 +81,14 @@ describe('settings store', () => {
     await useSettings.getState().update({ lengthUnit: 'in' });
     useSettings.setState({ settings: null });
     expect((await useSettings.getState().load()).lengthUnit).toBe('in');
+  });
+});
+
+describe('yarn skein fields', () => {
+  it('stores length and weight when given', async () => {
+    const y = await useLibrary.getState().saveYarn({ ...yarnDraft, skein: { length: 380, unit: 'm', grams: 100 } });
+    expect(y).toMatchObject({ skeinLength: 380, skeinLengthUnit: 'm', skeinGrams: 100 });
+    const cleared = await useLibrary.getState().saveYarn({ ...yarnDraft, skein: null }, y.id);
+    expect('skeinLength' in cleared).toBe(false);
   });
 });

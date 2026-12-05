@@ -30,7 +30,13 @@ export function YarnsView() {
                 <span className="kg-row__main">
                   <span className="kg-row__title kg-selectable">{y.name}</span>
                   <span className="kg-row__sub">
-                    {[weightLabel(y.weight, t), y.colorName, y.colorHex].filter(Boolean).join(' · ')}
+                    {[
+                      weightLabel(y.weight, t),
+                      y.skeinLength !== undefined && y.skeinLengthUnit && y.skeinGrams !== undefined
+                        ? t('yarns.skeinSummary', { length: y.skeinLength, unit: t(`yarns.skeinUnits.${y.skeinLengthUnit}`), grams: y.skeinGrams })
+                        : null,
+                      y.colorName, y.colorHex,
+                    ].filter(Boolean).join(' · ')}
                   </span>
                 </span>
               </button>
