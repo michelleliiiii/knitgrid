@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>KnitGrid touch spike</title>
+<!--
+  Phase 0 spike (design plan section 11). Throwaway code: it only proves the
+  touch model. Nothing here is saved, and none of it is reused as production code.
+-->
+<style>
+  :root { --panel:#ffffff; --ink:#1d1f23; --muted:#676c76; --line:#d9dbe0; --stage:#e9e9ee; --accent:#6a4fd8; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; }
+  body {
+    position:fixed; inset:0; display:flex; flex-direction:column;
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color:var(--ink); background:var(--panel);
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+  }
+  header, footer { flex:none; display:flex; gap:8px; align-items:center; padding:8px; background:var(--panel); }
+  header { overflow-x:auto; border-bottom:1px solid var(--line); padding-top:calc(8px + env(safe-area-inset-top)); }
+  footer { flex-direction:column; align-items:stretch; border-top:1px solid var(--line); padding-bottom:calc(8px + env(safe-area-inset-bottom)); }
+  .row { display:flex; gap:8px; align-items:center; overflow-x:auto; }
+  button, select, .custom {
+    flex:none; min-height:44px; min-width:44px; padding:0 10px; font:inherit; color:var(--ink);
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; touch-action:manipulation;
+  }
+  button[aria-pressed="true"] { border:2px solid var(--accent); }
+  button:disabled { opacity:.4; }
+  .swatch { flex:none; width:44px; padding:0; position:relative; }
+  .swatch.bg::after { content:"bg"; position:absolute; right:3px; bottom:1px; font-size:11px; color:var(--muted); }
+  .custom { flex:none; display:flex; align-items:center; position:relative; }
+  .custom input { position:absolute; inset:0; opacity:0; width:100%; height:100%; }
+  #status { flex:none; height:36px; overflow:hidden; padding:2px 8px; font-size:12px; line-height:16px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  #stage { flex:1; position:relative; min-height:0; background:var(--stage); overflow:hidden; }
+  canvas#view { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+</style>
+</head>
+<body>
+<header class="row">
+  <select id="size" aria-label="Chart size">
+    <option value="15x15">15 × 15</option>
+    <option value="45x45">45 × 45</option>
+    <option value="170x800" selected>170 × 800</option>
+  </select>
+  <select id="ratio" aria-label="Cell shape (width : height)">
+    <option value="1">cell 1.00</option>
+    <option value="1.25" selected>cell 1.25</option>
+    <option value="1.364">cell 1.36</option>
+  </select>
+  <button id="pattern">Pattern</button>
+  <button id="fit">Fit</button>
+</header>
+
+<div id="status"></div>
+<div id="stage"><canvas id="view"></canvas></div>
+
+<footer>
+  <div class="row" id="palette"></div>
+  <div class="row">
+    <button id="pen" aria-pressed="true">Pen</button>
+    <button id="eraser" aria-pressed="false">Eraser</button>
+    <button id="undo">Undo</button>
+    <button id="redo">Redo</button>
+  </div>
+</footer>
+
+<script>
+'use strict';
+const BACKGROUND = 0;
+const MAX_UNDO = 200;
+const MAX_ZOOM = 80;
+const GUIDE = 5;
+
+const palette = ['#FFFFFF', '#2F8FD8', '#1F2A5C', '#C8372D', '#2E8B57', '#F2C230'];
+let penId = 1;
+let tool = 'pen';
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('view');
+const ctx = canvas.getContext('2d');
+const stage = $('stage');
+
+const docs = new Map();           // one in-memory chart per size
+let doc;                          // current chart
+let aspect = 1.25;                // cell width / cell height
+const view = { zoom: 10, x: 0, y: 0, w: 0, h: 0, dpr: 1 };  // zoom = cell height in CSS px
+
+// ---------- chart data ----------
+function rgba32(hex) {            // little-endian ABGR
+  const n = parseInt(hex.slice(1), 16);
+  return (0xFF000000 | ((n & 0xFF) << 16) | (n & 0xFF00) | (n >>> 16)) >>> 0;
+}
+
+function createDoc(width, height) {
+  const off = document.createElement('canvas');
+  off.width = width; off.height = height;
+  const octx = off.getContext('2d');
+  const img = octx.createImageData(width, height);
+  const px = new Uint32Array(img.data.buffer);
+  px.fill(rgba32(palette[BACKGROUND]));
+  octx.putImageData(img, 0, 0);
+  return { width, height, cells: new Uint8Array(width * height), off, octx, img, px,
+           dirty: null, undo: [], redo: [], view: null };
+}
+
+function setCell(i, id) {
+  doc.cells[i] = id;
+  doc.px[i] = rgba32(palette[id]);
+  const x = i % doc.width, y = (i / doc.width) | 0;
+  const d = doc.dirty;
+  if (!d) doc.dirty = { x0: x, y0: y, x1: x, y1: y };
+  else { d.x0 = Math.min(d.x0, x); d.y0 = Math.min(d.y0, y); d.x1 = Math.max(d.x1, x); d.y1 = Math.max(d.y1, y); }
+}
+
+function flushBitmap() {
+  const d = doc.dirty;
+  if (!d) return;
+  doc.octx.putImageData(doc.img, 0, 0, d.x0, d.y0, d.x1 - d.x0 + 1, d.y1 - d.y0 + 1);
+  doc.dirty = null;
+}
+
+// ---------- strokes and undo (one stroke = one step, stored as cell diffs) ----------
+let stroke = null;
+
+function paintValue() { return tool === 'eraser' ? BACKGROUND : penId; }
+
+function paintCell(x, y) {
+  if (x < 0 || y < 0 || x >= doc.width || y >= doc.height) return;
+  const i = y * doc.width + x;
+  const value = stroke.value;
+  if (doc.cells[i] === value) return;
+  if (!stroke.before.has(i)) stroke.before.set(i, doc.cells[i]);
+  setCell(i, value);
+}
+
+function paintLine(x0, y0, x1, y1) {     // Bresenham: no gaps between pointer samples
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0);
+  const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  for (;;) {
+    paintCell(x0, y0);
+    if (x0 === x1 && y0 === y1) return;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+}
+
+function beginStroke(cell) {
+  stroke = { value: paintValue(), before: new Map(), last: cell };
+  paintCell(cell.x, cell.y);
+}
+
+function extendStroke(cell) {
+  paintLine(stroke.last.x, stroke.last.y, cell.x, cell.y);
+  stroke.last = cell;
+}
+
+function pushStep(before) {
+  if (before.size === 0) return;
+  const index = Int32Array.from(before.keys());
+  const old = Uint8Array.from(before.values());
+  const next = Uint8Array.from(index, (i) => doc.cells[i]);
+  doc.undo.push({ index, old, next });
+  if (doc.undo.length > MAX_UNDO) doc.undo.shift();
+  doc.redo.length = 0;
+}
+
+function commitStroke() { if (stroke) { pushStep(stroke.before); stroke = null; updateButtons(); } }
+
+function cancelStroke() {
+  if (!stroke) return;
+  for (const [i, old] of stroke.before) setCell(i, old);
+  stroke = null;
+}
+
+function applyStep(step, values) { for (let k = 0; k < step.index.length; k++) setCell(step.index[k], values[k]); }
+
+function undo() {
+  if (stroke) return;
+  const step = doc.undo.pop();
+  if (!step) return;
+  applyStep(step, step.old); doc.redo.push(step); updateButtons(); requestRender();
+}
+
+function redo() {
+  if (stroke) return;
+  const step = doc.redo.pop();
+  if (!step) return;
+  applyStep(step, step.next); doc.undo.push(step); updateButtons(); requestRender();
+}
+
+function testPattern() {
+  if (stroke) return;
+  const before = new Map();
+  for (let y = 0; y < doc.height; y++) {
+    for (let x = 0; x < doc.width; x++) {
+      const d = Math.abs((x % 20) - 10) + Math.abs((y % 20) - 10);
+      const id = d <= 3 ? 3 : d <= 7 ? 1 : d === 10 ? 2 : BACKGROUND;
+      const i = y * doc.width + x;
+      if (doc.cells[i] !== id) { before.set(i, doc.cells[i]); setCell(i, id); }
+    }
+  }
+  pushStep(before); updateButtons(); requestRender();
+}
+
+// ---------- viewport ----------
+function fitZoom() {
+  const margin = 12;
+  return Math.max(0.05, Math.min((view.w - 2 * margin) / (doc.width * aspect), (view.h - 2 * margin) / doc.height));
+}
+
+function fit() {
+  view.zoom = Math.min(MAX_ZOOM, fitZoom());
+  view.x = (view.w - doc.width * view.zoom * aspect) / 2;
+  view.y = (view.h - doc.height * view.zoom) / 2;
+  requestRender();
+}
+
+function clampView() {            // keep part of the chart on screen
+  const keep = 48, cw = doc.width * view.zoom * aspect, ch = doc.height * view.zoom;
+  view.x = Math.min(view.w - Math.min(keep, cw), Math.max(Math.min(keep, cw) - cw, view.x));
+  view.y = Math.min(view.h - Math.min(keep, ch), Math.max(Math.min(keep, ch) - ch, view.y));
+}
+
+function zoomAbout(factor, from, to = from) {  // chart point under `from` ends up under `to`
+  const zoom = Math.min(MAX_ZOOM, Math.max(fitZoom() * 0.5, view.zoom * factor));
+  const k = zoom / view.zoom;
+  view.x = to.x - (from.x - view.x) * k;
+  view.y = to.y - (from.y - view.y) * k;
+  view.zoom = zoom;
+  clampView(); requestRender();
+}
+
+function screenToCell(p) {
+  return { x: Math.floor((p.x - view.x) / (view.zoom * aspect)), y: Math.floor((p.y - view.y) / view.zoom) };
+}
+
+// ---------- rendering ----------
+let renderQueued = false;
+const perf = { running: false, draw: 0, text: '' };
+let cursorText = '';
+
+function requestRender() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(render);
+}
+
+function render() {
+  renderQueued = false;
+  const t0 = performance.now();
+  flushBitmap();
+  const { dpr, w, h, zoom } = view;
+  const cw = zoom * aspect, ch = zoom;
+  const snap = (v) => Math.round(v * dpr) / dpr;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const x0 = Math.max(0, Math.floor(-view.x / cw)), x1 = Math.min(doc.width, Math.ceil((w - view.x) / cw));
+  const y0 = Math.max(0, Math.floor(-view.y / ch)), y1 = Math.min(doc.height, Math.ceil((h - view.y) / ch));
+  if (x1 > x0 && y1 > y0) {
+    const left = view.x + x0 * cw, right = view.x + x1 * cw, top = view.y + y0 * ch, bottom = view.y + y1 * ch;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(doc.off, x0, y0, x1 - x0, y1 - y0, left, top, right - left, bottom - top);
+
+    if (cw >= 8 && ch >= 8) {                       // thin cell grid
+      ctx.beginPath();
+      for (let x = x0; x <= x1; x++) { const sx = snap(view.x + x * cw) + 0.5 / dpr; ctx.moveTo(sx, top); ctx.lineTo(sx, bottom); }
+      for (let y = y0; y <= y1; y++) { const sy = snap(view.y + y * ch) + 0.5 / dpr; ctx.moveTo(left, sy); ctx.lineTo(right, sy); }
+      ctx.lineWidth = 1 / dpr; ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.stroke();
+    }
+
+    if (GUIDE * Math.min(cw, ch) >= 14) {           // two-tone guides, counted from the right and bottom
+      ctx.beginPath();
+      for (let x = doc.width - GUIDE; x > 0; x -= GUIDE) {
+        if (x < x0 || x > x1) continue;
+        const sx = snap(view.x + x * cw); ctx.moveTo(sx, top); ctx.lineTo(sx, bottom);
+      }
+      for (let y = doc.height - GUIDE; y > 0; y -= GUIDE) {
+        if (y < y0 || y > y1) continue;
+        const sy = snap(view.y + y * ch); ctx.moveTo(left, sy); ctx.lineTo(right, sy);
+      }
+      ctx.lineWidth = 3; ctx.strokeStyle = '#17181c'; ctx.stroke();
+      ctx.lineWidth = 1; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    }
+  }
+  ctx.lineWidth = 1; ctx.strokeStyle = '#6b6f78';
+  ctx.strokeRect(view.x, view.y, doc.width * cw, doc.height * ch);
+
+  perf.draw = Math.max(perf.draw, performance.now() - t0);
+  updateStatus();
+}
+
+function startMeter() {            // samples display frames while a finger or button is down
+  if (perf.running) return;
+  perf.running = true; perf.draw = 0;
+  const gaps = [];
+  let last = 0;
+  const tick = (now) => {
+    if (last) gaps.push(now - last);
+    last = now;
+    if (pointers.size > 0) { requestAnimationFrame(tick); return; }
+    perf.running = false;
+    if (gaps.length < 10) return;  // too short to say anything (a tap)
+    const avg = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+    perf.text = `last gesture ${Math.round(1000 / avg)} fps, slowest frame ${Math.round(Math.max(...gaps))} ms, draw ${perf.draw.toFixed(1)} ms`;
+    updateStatus();
+  };
+  requestAnimationFrame(tick);
+}
+
+function updateStatus() {
+  const zoomPct = view.zoom >= 1 ? `${view.zoom.toFixed(1)} px/row` : `${view.zoom.toFixed(2)} px/row`;
+  $('status').textContent = [`${doc.width} × ${doc.height}`, cursorText, zoomPct, perf.text].filter(Boolean).join(' · ');
+}
+
+function resize() {
+  const r = stage.getBoundingClientRect();
+  const first = view.w === 0;
+  const cx = view.w / 2, cy = view.h / 2;
+  view.w = r.width; view.h = r.height; view.dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(view.w * view.dpr);
+  canvas.height = Math.round(view.h * view.dpr);
+  if (first) fit();
+  else { view.x += view.w / 2 - cx; view.y += view.h / 2 - cy; clampView(); }
+  requestRender();
+}
+
+// ---------- input: one pointer uses the tool, two pointers always pan and zoom ----------
+const pointers = new Map();
+let mode = 'idle';                 // idle | draw | pan | pinch | wait (until every finger lifts)
+let pinch = null;
+let spaceDown = false;
+
+function local(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+
+function pinchState() {
+  const [a, b] = [...pointers.values()];
+  return { mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
+}
+
+function showCursor(cell) {        // knitting numbers: row 1 at the bottom, column 1 at the right
+  if (cell.x < 0 || cell.y < 0 || cell.x >= doc.width || cell.y >= doc.height) return;
+  cursorText = `row ${doc.height - cell.y}, col ${doc.width - cell.x}`;
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* pointer already gone */ }
+  const p = local(e);
+  pointers.set(e.pointerId, p);
+  startMeter();
+  if (pointers.size >= 2) {
+    cancelStroke();                // a second finger cancels the stroke without committing it
+    mode = 'pinch'; pinch = pinchState();
+  } else if (mode === 'idle') {
+    if (e.pointerType === 'mouse' && (e.button === 1 || (e.button === 0 && spaceDown))) mode = 'pan';
+    else if (e.pointerType !== 'mouse' || e.button === 0) {
+      mode = 'draw';
+      const cell = screenToCell(p); showCursor(cell); beginStroke(cell);
+    }
+  }
+  requestRender();
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  const prev = pointers.get(e.pointerId);
+  const p = local(e);
+  if (!prev) { if (e.pointerType === 'mouse') { showCursor(screenToCell(p)); requestRender(); } return; }
+  pointers.set(e.pointerId, p);
+  if (mode === 'draw') {
+    const cell = screenToCell(p); showCursor(cell); extendStroke(cell); requestRender();
+  } else if (mode === 'pan') {
+    view.x += p.x - prev.x; view.y += p.y - prev.y; clampView(); requestRender();
+  } else if (mode === 'pinch' && pointers.size >= 2) {
+    const next = pinchState();
+    zoomAbout(next.dist / pinch.dist, pinch.mid, next.mid);
+    pinch = next;
+  }
+});
+
+function endPointer(e, cancelled) {
+  if (!pointers.delete(e.pointerId)) return;
+  if (mode === 'draw') { if (cancelled) cancelStroke(); else commitStroke(); }
+  if (pointers.size === 0) mode = 'idle';
+  else if (mode === 'pinch' && pointers.size >= 2) pinch = pinchState();
+  else mode = 'wait';              // a finger left over from a pinch must not draw
+  requestRender();
+}
+canvas.addEventListener('pointerup', (e) => endPointer(e, false));
+canvas.addEventListener('pointercancel', (e) => endPointer(e, true));
+canvas.addEventListener('lostpointercapture', (e) => endPointer(e, true));
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// iOS Safari: block page scrolling, rubber-banding and page zoom.
+document.addEventListener('touchmove', (e) => { if (!e.target.closest('.row')) e.preventDefault(); }, { passive: false });
+for (const type of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const unit = e.deltaMode === 1 ? 16 : 1;
+  if (e.ctrlKey || e.metaKey) zoomAbout(Math.exp(-e.deltaY * unit * 0.005), local(e));
+  else {
+    view.x -= (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * unit;
+    view.y -= (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * unit;
+    clampView(); requestRender();
+  }
+}, { passive: false });
+
+window.addEventListener('keydown', (e) => {
+  const key = e.key.toLowerCase();
+  const center = { x: view.w / 2, y: view.h / 2 };
+  if (e.code === 'Space') { spaceDown = true; e.preventDefault(); }
+  else if ((e.ctrlKey || e.metaKey) && key === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+  else if ((e.ctrlKey || e.metaKey) && key === 'y') { e.preventDefault(); redo(); }
+  else if (e.ctrlKey || e.metaKey) return;
+  else if (key === 'p') setTool('pen');
+  else if (key === 'e') setTool('eraser');
+  else if (key === '0') fit();
+  else if (key === '+' || key === '=') zoomAbout(1.25, center);
+  else if (key === '-') zoomAbout(0.8, center);
+});
+window.addEventListener('keyup', (e) => { if (e.code === 'Space') spaceDown = false; });
+window.addEventListener('blur', () => { spaceDown = false; });
+
+// ---------- controls ----------
+function setTool(next) {
+  tool = next;
+  $('pen').setAttribute('aria-pressed', tool === 'pen');
+  $('eraser').setAttribute('aria-pressed', tool === 'eraser');
+  renderPalette();
+}
+
+function updateButtons() { $('undo').disabled = doc.undo.length === 0; $('redo').disabled = doc.redo.length === 0; }
+
+function renderPalette() {
+  const row = $('palette');
+  row.textContent = '';
+  palette.forEach((hex, id) => {
+    const b = document.createElement('button');
+    b.className = 'swatch' + (id === BACKGROUND ? ' bg' : '');
+    b.style.background = hex;
+    b.setAttribute('aria-label', id === BACKGROUND ? `Background ${hex} (eraser)` : `Color ${hex}`);
+    b.setAttribute('aria-pressed', id === BACKGROUND ? tool === 'eraser' : tool === 'pen' && id === penId);
+    b.onclick = () => { if (id === BACKGROUND) setTool('eraser'); else { penId = id; setTool('pen'); } };
+    row.appendChild(b);
+  });
+  const custom = document.createElement('label');
+  custom.className = 'custom';
+  custom.textContent = '+ Color';
+  const input = document.createElement('input');
+  input.type = 'color'; input.value = '#8844aa';
+  input.onchange = () => {
+    const hex = input.value.toUpperCase();
+    let id = palette.indexOf(hex);
+    if (id < 0 && palette.length < 64) { id = palette.length; palette.push(hex); }
+    if (id > BACKGROUND) { penId = id; setTool('pen'); }
+  };
+  custom.appendChild(input);
+  row.appendChild(custom);
+}
+
+function openDoc(key) {
+  cancelStroke(); pointers.clear(); mode = 'idle';
+  if (doc) doc.view = { zoom: view.zoom, x: view.x, y: view.y };
+  if (!docs.has(key)) { const [w, h] = key.split('x').map(Number); docs.set(key, createDoc(w, h)); }
+  doc = docs.get(key);
+  cursorText = ''; perf.text = '';
+  if (view.w) { if (doc.view) Object.assign(view, doc.view); else fit(); }
+  updateButtons(); requestRender();
+}
+
+$('size').onchange = (e) => openDoc(e.target.value);
+$('ratio').onchange = (e) => { aspect = Number(e.target.value); fit(); };
+$('pattern').onclick = testPattern;
+$('fit').onclick = fit;
+$('pen').onclick = () => setTool('pen');
+$('eraser').onclick = () => setTool('eraser');
+$('undo').onclick = undo;
+$('redo').onclick = redo;
+
+openDoc($('size').value);
+aspect = Number($('ratio').value);
+renderPalette();
+new ResizeObserver(resize).observe(stage);
+
+window.__spike = { get doc() { return doc; }, view, screenToCell };  // used by automated checks
+</script>
+</body>
+</html>
