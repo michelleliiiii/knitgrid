@@ -1,0 +1,22 @@
+{
+  "app": {
+    "name": "KnitGrid"
+  },
+  "nav": {
+    "library": "资料库",
+    "design": "设计",
+    "knit": "编织",
+    "settings": "设置",
+    "mainLabel": "主导航"
+  },
+  "pwa": {
+    "updateAvailable": "KnitGrid 新版本已就绪。",
+    "reload": "立即更新",
+    "later": "稍后",
+    "offlineReady": "KnitGrid 现在可以离线使用。",
+    "dismiss": "好"
+  },
+  "placeholder": {
+    "comingSoon": "将在第 {{phase}} 阶段推出。"
+  }
+}

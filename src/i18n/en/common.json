@@ -1,0 +1,22 @@
+{
+  "app": {
+    "name": "KnitGrid"
+  },
+  "nav": {
+    "library": "Library",
+    "design": "Design",
+    "knit": "Knit",
+    "settings": "Settings",
+    "mainLabel": "Main navigation"
+  },
+  "pwa": {
+    "updateAvailable": "A new version of KnitGrid is ready.",
+    "reload": "Update now",
+    "later": "Later",
+    "offlineReady": "KnitGrid now works offline.",
+    "dismiss": "OK"
+  },
+  "placeholder": {
+    "comingSoon": "Coming in phase {{phase}}."
+  }
+}

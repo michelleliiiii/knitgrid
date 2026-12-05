@@ -1,0 +1,78 @@
+/*
+ * Theme tokens (DM-01). Every UI color comes from these variables; only chart
+ * cell colors are literal. Light is the default set; dark applies when the
+ * system prefers dark, or when <html data-theme="dark"> is set (Phase 6, DM-02).
+ * Text/background pairs are chosen for at least 4.5:1 contrast (DM-04).
+ */
+:root {
+  color-scheme: light;
+  --kg-bg: #f6f4f1;
+  --kg-surface: #ffffff;
+  --kg-surface-2: #ece8e2;
+  --kg-border: #d6d0c7;
+  --kg-text: #1f1d1a;
+  --kg-text-muted: #5c574f;
+  --kg-accent: #2f5d62;
+  --kg-accent-contrast: #ffffff;
+  --kg-accent-soft: #dbe8e8;
+  --kg-danger: #b3261e;
+  --kg-focus: #1a73e8;
+  --kg-nav-bg: #ffffff;
+  --kg-nav-text: #5c574f;
+  --kg-nav-active: #2f5d62;
+  --kg-backdrop: #e3ded6; /* area behind a chart */
+  --kg-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+
+  --kg-font: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --kg-touch: 44px; /* minimum touch target (plan 4.6, 7.4) */
+  --kg-radius: 10px;
+  --kg-space-1: 4px;
+  --kg-space-2: 8px;
+  --kg-space-3: 12px;
+  --kg-space-4: 16px;
+  --kg-space-5: 24px;
+  --kg-nav-height: 56px;
+  --kg-sidebar-width: 200px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --kg-bg: #161514;
+    --kg-surface: #201f1d;
+    --kg-surface-2: #2b2926;
+    --kg-border: #3d3a36;
+    --kg-text: #f1eee9;
+    --kg-text-muted: #b5afa6;
+    --kg-accent: #7fb8bd;
+    --kg-accent-contrast: #0f2426;
+    --kg-accent-soft: #233a3c;
+    --kg-danger: #f2b8b5;
+    --kg-focus: #8ab4f8;
+    --kg-nav-bg: #201f1d;
+    --kg-nav-text: #b5afa6;
+    --kg-nav-active: #7fb8bd;
+    --kg-backdrop: #0e0d0c;
+    --kg-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --kg-bg: #161514;
+  --kg-surface: #201f1d;
+  --kg-surface-2: #2b2926;
+  --kg-border: #3d3a36;
+  --kg-text: #f1eee9;
+  --kg-text-muted: #b5afa6;
+  --kg-accent: #7fb8bd;
+  --kg-accent-contrast: #0f2426;
+  --kg-accent-soft: #233a3c;
+  --kg-danger: #f2b8b5;
+  --kg-focus: #8ab4f8;
+  --kg-nav-bg: #201f1d;
+  --kg-nav-text: #b5afa6;
+  --kg-nav-active: #7fb8bd;
+  --kg-backdrop: #0e0d0c;
+  --kg-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+}

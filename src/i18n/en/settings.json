@@ -1,0 +1,9 @@
+{
+  "page": {
+    "title": "Settings",
+    "intro": "Language, units, backups and storage settings will appear here."
+  },
+  "about": {
+    "version": "Version {{version}}"
+  }
+}
