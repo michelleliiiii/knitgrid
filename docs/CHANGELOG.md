@@ -2,6 +2,26 @@
 
 ## Phase 2: chart editor (in progress)
 
+### Step 2.2: core chart operations
+
+- `src/core/chart`, pure with tests:
+  - `transform.ts`: rotate 90° either way, 180°, flip horizontal/vertical for
+    the whole chart (placed objects move with it) and for single objects
+    around their centre (ED-10, CMP-06, D-12).
+  - `structure.ts`: insert/delete rows and columns, resize/crop to a window
+    with anchors, clear; new cells are background or, in Simple charts,
+    missing stitches on request; size limits enforced (ED-11–13, A-20, D-09).
+  - `palette.ts`: add, remove (replacement required when used), edit hex,
+    change background (only to an unused color), replace color (also with
+    Missing), convert missing to background, double-knitting swap
+    (§5.4, ED-09, ED-14, NS-04).
+  - `chartType.ts`: Simple ↔ Double knitting with a keep-two-and-map plan, a
+    suggested plan, and the missing-stitch rule (ED-15, NS-05, A-19).
+  - `selection.ts`: copy, cut, paste, move, fill, erase, rotate/flip in place;
+    background transparent while moving/pasting by default (ED-07, A-17).
+  - Refused operations return a stable error code for translated messages.
+- 339 tests.
+
 ### Step 2.1: core drawing
 
 - `src/core/chart`, pure with tests:
