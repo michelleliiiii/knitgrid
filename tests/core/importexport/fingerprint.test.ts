@@ -64,7 +64,7 @@ describe('fingerprint: narrow, for different ids (plan §5.6 table)', () => {
     const fp = fingerprint('chart', c);
     expect(fingerprint('chart', { ...c, name: 'Example motif copy' })).not.toBe(fp);
     expect(fingerprint('chart', { ...c, folderId: uid(3), derivedFromId: uid(4) })).toBe(fp);
-    const withImage = { ...c, referenceImage: { assetId: 'a'.repeat(64), x: 0, y: 0, scale: 1, opacity: 0.4, visible: true } };
+    const withImage = { ...c, referenceImage: { assetId: 'a'.repeat(64), pixelWidth: 40, pixelHeight: 30, x: 0, y: 0, scale: 1, opacity: 0.4, visible: true } };
     expect(fingerprint('chart', { ...withImage, referenceImage: { ...withImage.referenceImage, opacity: 0.9, visible: false } }))
       .toBe(fingerprint('chart', withImage));
     expect(fingerprint('chart', { ...withImage, referenceImage: { ...withImage.referenceImage, x: 2 } }))

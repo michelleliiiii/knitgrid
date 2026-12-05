@@ -3,7 +3,9 @@
 // their cells (NS-04). Pure: always returns new arrays.
 
 import type { PlacedChart } from '../model/types';
+import { cellAspect } from '../gauge/aspect';
 import type { ChartContent } from './edits';
+import { transformImageWithChart } from './referenceImage';
 
 export type Transform = 'rotateCW' | 'rotateCCW' | 'rotate180' | 'flipH' | 'flipV';
 
@@ -52,13 +54,17 @@ function transformObjectOnHost(o: PlacedChart, t: Transform, hostW: number, host
   return { ...o, ...g, x: Math.min(a.x, b.x), y: Math.min(a.y, b.y) };
 }
 
-/** Transforms a whole chart: its cells and its placed objects (ED-10). */
+/**
+ * Transforms a whole chart (ED-10): its cells, its placed objects, and its
+ * reference image, which turns with the chart (owner decision).
+ */
 export function transformChart(c: ChartContent, t: Transform): ChartContent {
   const g = transformGrid(c, t);
   return {
     ...c,
     ...g,
     objects: c.objects.map((o) => transformObjectOnHost(o, t, c.width, c.height)),
+    referenceImage: c.referenceImage && transformImageWithChart(c.referenceImage, t, c.width, c.height, cellAspect(c.gauge)),
   };
 }
 

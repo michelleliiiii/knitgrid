@@ -2,5 +2,117 @@
   "page": {
     "title": "Design",
     "intro": "The chart editor will open here."
+  },
+  "types": {
+    "simple": "Simple",
+    "double-knitting": "Double knitting"
+  },
+  "home": {
+    "newChart": "New chart",
+    "recent": "Recent charts",
+    "empty": "No charts yet. Tap New chart to start one."
+  },
+  "editor": {
+    "back": "Back",
+    "settings": "Chart settings",
+    "notFound": "This chart no longer exists.",
+    "previewLabel": "Chart {{name}}",
+    "type": "Type",
+    "size": "Size",
+    "cells": "{{width}} × {{height}} cells",
+    "physical": "{{w}} × {{h}} {{unit}}",
+    "noGaugeRatio": "no real size (cell shape only)",
+    "noGaugeEstimate": "no real size (estimated cell shape)",
+    "cellShape": "Cell shape",
+    "ratio": "{{ratio}} wide for 1 tall",
+    "colors": "Colors",
+    "toolsSoon": "Drawing on the chart comes in the next steps.",
+    "save": {
+      "saved": "Saved",
+      "saving": "Saving…",
+      "error": "Not saved!"
+    }
+  },
+  "wizard": {
+    "title": "New chart",
+    "next": "Next",
+    "back": "Back",
+    "create": "Create",
+    "stepOf": "Step {{step}} of {{total}}",
+    "name": {
+      "title": "Name",
+      "label": "Chart name",
+      "required": "Enter a name."
+    },
+    "type": {
+      "title": "Chart type",
+      "label": "Chart type",
+      "double-knitting": "Double knitting: exactly two colors, one stitch pair per cell. You can change the type later.",
+      "simple": "Simple: any number of colors (2 to 64), and cells can be marked as missing stitches for shaped pieces. You can change the type later."
+    },
+    "colors": {
+      "title": "Colors",
+      "helpDk": "Choose exactly two colors: from your yarns or a custom color.",
+      "helpSimple": "Choose all the colors you need (2 to 64): from your yarns or custom colors.",
+      "fromYarns": "From your yarns",
+      "custom": "Custom color",
+      "pick": "Pick a color",
+      "add": "Add color",
+      "remove": "Remove {{color}}",
+      "duplicate": "That color is already chosen.",
+      "needTwo": "Double knitting needs exactly two colors.",
+      "needMore": "Choose at least two colors."
+    },
+    "background": {
+      "title": "Background color",
+      "help": "Every cell starts in the background color. The eraser paints it, and it cannot be chosen as a pen color."
+    },
+    "gauge": {
+      "title": "Gauge",
+      "incomplete": "Complete the gauge, or choose Skip."
+    },
+    "size": {
+      "title": "Size",
+      "by": "Size by",
+      "cells": "Cells",
+      "physical": "Size in {{unit}}",
+      "width": "Width (stitches)",
+      "widthPairs": "Width (stitch pairs)",
+      "height": "Height (rows)",
+      "physWidth": "Width ({{unit}})",
+      "physHeight": "Height ({{unit}})",
+      "result": "{{w}} × {{h}} cells",
+      "enter": "Enter a width and a height.",
+      "noPhysical": "real size unknown without a gauge",
+      "limits": "Up to {{w}} × {{h}} cells.",
+      "tooLarge": "Too large: at most {{w}} × {{h}} cells."
+    }
+  },
+  "gauge": {
+    "how": "Cell shape from",
+    "modes": {
+      "saved": "Saved gauge",
+      "counts": "Stitches & rows",
+      "ratio": "Ratio",
+      "skip": "Skip"
+    },
+    "saved": "Gauge",
+    "choose": "Choose a gauge…",
+    "ratio": "Cell width ÷ height",
+    "ratioHint": "For example 1.36 when a cell is a bit wider than tall.",
+    "skipNote": "KnitGrid will use cells 1.25 wide for 1 tall. This is an estimate; you can set the gauge later in Chart settings."
+  },
+  "settings": {
+    "title": "Chart settings",
+    "gauge": "Gauge",
+    "changeGauge": "Change",
+    "interval": "Guide lines every",
+    "intervalHint": "Thick lines every this many stitches and rows (2 to 50).",
+    "intervalRange": "Enter a number from {{min}} to {{max}}.",
+    "startSide": "Row 1 starts on the",
+    "right": "Right",
+    "left": "Left",
+    "startSideHint": "Columns are numbered from this side; row 1 is the bottom row.",
+    "moreInEditor": "Type, colors and size are changed in the editor."
   }
 }

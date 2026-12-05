@@ -99,7 +99,7 @@ export function ChartsView() {
       <Sheet open={dialog?.kind === 'actions'} title={dialog?.chart.name ?? ''} onClose={() => setDialog(null)}>
         {dialog?.kind === 'actions' && (
           <div className="kg-actions">
-            <button type="button" className="kg-btn kg-btn--block" onClick={() => { setDialog(null); window.location.hash = tabHash('design'); }}>
+            <button type="button" className="kg-btn kg-btn--block" onClick={() => { setDialog(null); window.location.hash = `${tabHash('design')}/${dialog.chart.id}`; }}>
               {t('charts.open')}
             </button>
             <button type="button" className="kg-btn kg-btn--block" onClick={() => { setNewName(dialog.chart.name); setDialog({ kind: 'rename', chart: dialog.chart }); }}>

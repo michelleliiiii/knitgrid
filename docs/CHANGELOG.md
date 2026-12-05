@@ -2,6 +2,27 @@
 
 ## Phase 2: chart editor (in progress)
 
+### Step 2.3: new chart wizard and chart settings
+
+- Design tab: start screen with New chart and recent charts; Library → Open
+  opens a chart in Design (`#/design/<id>`).
+- New chart wizard in six steps (CR-01–05): name; Simple or Double knitting;
+  colors from yarns or custom (exactly 2 for double knitting, 2–64 for
+  Simple, no repeats); background (the lightest color is suggested); gauge
+  from a saved gauge, typed stitches and rows, a typed cell ratio, or Skip
+  (1.25, marked as an estimate; A-11); size in cells or in cm/in, showing
+  both, up to 500 × 2000. Persistent storage is requested after the first
+  chart (BKP-05).
+- Chart screen: still preview with true cell proportions, type, size, cell
+  shape, colors, and a Saved / Saving… / Not saved! status. Drawing comes in
+  steps 2.4 and 2.5.
+- Chart settings (CR-06): name (not undoable), gauge, guide-line interval
+  (2–50) and row-1 side (one undo step).
+- `core/gauge/choice.ts` (gauge choices), `state/editorStore.ts` (open chart,
+  undo/redo, autosave 500 ms and on page hide).
+- Checked in the browser: wizard to a 22 × 15 chart from 10 × 5 cm with a
+  22 × 30 gauge; settings changes survive a reload. 357 tests.
+
 ### Step 2.2: core chart operations
 
 - `src/core/chart`, pure with tests:
@@ -21,6 +42,14 @@
     background transparent while moving/pasting by default (ED-07, A-17).
   - Refused operations return a stable error code for translated messages.
 - 339 tests.
+
+### Reference image transforms (owner decision)
+
+- `ReferenceImage` gains its pixel size and an orientation (quarter-turn
+  rotation and mirror). `core/chart/referenceImage.ts`: move, scale around the
+  centre, rotate and flip around the centre — image only, the drawing is never
+  touched; whole-chart rotate/flip turns the image too so it stays over the
+  same part of the design. 350 tests.
 
 ### Step 2.1: core drawing
 

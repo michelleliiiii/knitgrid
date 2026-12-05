@@ -34,7 +34,7 @@ export function sampleLibrary(): BackupData {
         id: uid(30),
         palette: [{ id: 0, hex: '#FFFFFF', yarnId: uid(1) }, { id: 1, hex: '#2F8FD8', yarnId: uid(2) }],
         gauge: { stitchesPer10cm: 22, rowsPer10cm: 30, sourceGaugeId: uid(10) },
-        referenceImage: { assetId, x: 1, y: 1, scale: 0.5, opacity: 0.4, visible: true },
+        referenceImage: { assetId, pixelWidth: 4, pixelHeight: 3, x: 1, y: 1, scale: 0.5, opacity: 0.4, visible: true },
         objects: [{
           id: uid(32), name: 'Dot', x: 3, y: -1, width: 2, height: 2,
           cells: Uint8Array.from([1, TRANSPARENT, TRANSPARENT, 1]), visible: true, locked: false, sourceChartId: uid(31),

@@ -110,7 +110,7 @@ describe('validateChart', () => {
   });
 
   it('checks the reference image', () => {
-    const ok = { assetId: 'a'.repeat(64), x: 0, y: 0, scale: 1, opacity: 0.4, visible: true };
+    const ok = { assetId: 'a'.repeat(64), pixelWidth: 40, pixelHeight: 30, x: 0, y: 0, scale: 1, opacity: 0.4, visible: true };
     expect(validateChart({ ...exampleChart(), referenceImage: ok })).toEqual([]);
     expect(codes(validateChart({ ...exampleChart(), referenceImage: { ...ok, opacity: 2, scale: 0 } }))).toEqual([
       'referenceImage.scale:range', 'referenceImage.opacity:range',

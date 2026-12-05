@@ -2,5 +2,117 @@
   "page": {
     "title": "设计",
     "intro": "图解编辑器将在这里打开。"
+  },
+  "types": {
+    "simple": "普通",
+    "double-knitting": "双面编织"
+  },
+  "home": {
+    "newChart": "新建图解",
+    "recent": "最近的图解",
+    "empty": "还没有图解。点击“新建图解”开始。"
+  },
+  "editor": {
+    "back": "返回",
+    "settings": "图解设置",
+    "notFound": "这个图解已不存在。",
+    "previewLabel": "图解 {{name}}",
+    "type": "类型",
+    "size": "尺寸",
+    "cells": "{{width}} × {{height}} 格",
+    "physical": "{{w}} × {{h}} {{unit}}",
+    "noGaugeRatio": "无实际尺寸（仅格子形状）",
+    "noGaugeEstimate": "无实际尺寸（估计的格子形状）",
+    "cellShape": "格子形状",
+    "ratio": "宽 {{ratio}}，高 1",
+    "colors": "颜色",
+    "toolsSoon": "在图解上绘制的功能将在接下来的步骤中加入。",
+    "save": {
+      "saved": "已保存",
+      "saving": "正在保存…",
+      "error": "未保存！"
+    }
+  },
+  "wizard": {
+    "title": "新建图解",
+    "next": "下一步",
+    "back": "上一步",
+    "create": "创建",
+    "stepOf": "第 {{step}} 步，共 {{total}} 步",
+    "name": {
+      "title": "名称",
+      "label": "图解名称",
+      "required": "请输入名称。"
+    },
+    "type": {
+      "title": "图解类型",
+      "label": "图解类型",
+      "double-knitting": "双面编织：正好两种颜色，每格是一对针。以后可以更改类型。",
+      "simple": "普通：任意数量的颜色（2 到 64 种），可以把格子标记为无针格，用于有加减针的形状。以后可以更改类型。"
+    },
+    "colors": {
+      "title": "颜色",
+      "helpDk": "请正好选择两种颜色：来自你的毛线或自定义颜色。",
+      "helpSimple": "选择需要的所有颜色（2 到 64 种）：来自你的毛线或自定义颜色。",
+      "fromYarns": "来自你的毛线",
+      "custom": "自定义颜色",
+      "pick": "选择颜色",
+      "add": "添加颜色",
+      "remove": "移除 {{color}}",
+      "duplicate": "这个颜色已经选过了。",
+      "needTwo": "双面编织需要正好两种颜色。",
+      "needMore": "请至少选择两种颜色。"
+    },
+    "background": {
+      "title": "背景色",
+      "help": "所有格子一开始都是背景色。橡皮会画上背景色，背景色不能作为画笔颜色。"
+    },
+    "gauge": {
+      "title": "密度",
+      "incomplete": "请填完密度，或选择“跳过”。"
+    },
+    "size": {
+      "title": "尺寸",
+      "by": "尺寸方式",
+      "cells": "格数",
+      "physical": "以{{unit}}为单位",
+      "width": "宽（针数）",
+      "widthPairs": "宽（针对数）",
+      "height": "高（行数）",
+      "physWidth": "宽（{{unit}}）",
+      "physHeight": "高（{{unit}}）",
+      "result": "{{w}} × {{h}} 格",
+      "enter": "请输入宽和高。",
+      "noPhysical": "没有密度时无法得知实际尺寸",
+      "limits": "最大 {{w}} × {{h}} 格。",
+      "tooLarge": "太大了：最多 {{w}} × {{h}} 格。"
+    }
+  },
+  "gauge": {
+    "how": "格子形状来自",
+    "modes": {
+      "saved": "已存密度",
+      "counts": "针数和行数",
+      "ratio": "比例",
+      "skip": "跳过"
+    },
+    "saved": "密度",
+    "choose": "选择密度…",
+    "ratio": "格子宽 ÷ 高",
+    "ratioHint": "例如格子略宽于高时填 1.36。",
+    "skipNote": "KnitGrid 会使用宽 1.25、高 1 的格子。这是估计值，以后可以在图解设置中设置密度。"
+  },
+  "settings": {
+    "title": "图解设置",
+    "gauge": "密度",
+    "changeGauge": "更改",
+    "interval": "辅助线间隔",
+    "intervalHint": "每隔这么多针和行画一条粗线（2 到 50）。",
+    "intervalRange": "请输入 {{min}} 到 {{max}} 之间的数字。",
+    "startSide": "第 1 行起始于",
+    "right": "右侧",
+    "left": "左侧",
+    "startSideHint": "从这一侧开始给列编号；第 1 行是最下面一行。",
+    "moreInEditor": "类型、颜色和尺寸在编辑器中更改。"
   }
 }

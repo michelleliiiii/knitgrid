@@ -42,3 +42,19 @@ Start in the Home Screen app. Have at least one yarn and one gauge.
 | 9 | Open the app in a normal Safari tab (not the Home Screen icon): a banner suggests adding it to the Home Screen; "Not now" hides it for good | |
 | 10 | Backup reminder: cannot be forced on the phone quickly; it was checked in the browser (appears 7 days after the last backup when data changed since) | |
 | 11 | Airplane mode: the app still opens and backups still work | |
+
+## Step 2.3: new chart wizard
+
+Have at least two yarns and one double-knitting gauge in the Library.
+
+| # | Check | OK? |
+|---|---|---|
+| 1 | Design → **New chart**: six steps with Back and Next; Next stays off until a step is complete | |
+| 2 | Name "Test"; Double knitting; tap two yarns as colors; a third cannot be added | |
+| 3 | Background: the lighter color is pre-selected; you can pick the other one | |
+| 4 | Gauge: choose your saved gauge; the cell shape preview matches it | |
+| 5 | Size: 15 × 15 cells shows the size in cm; switch to "Size in cm", type 10 × 5: the cell count updates | |
+| 6 | Create: the chart opens with a preview of rectangular cells in the background color, and shows "Saved" | |
+| 7 | Chart settings: rename, guide lines every 10, row 1 on the Left, Save; close the app completely and reopen: still changed | |
+| 8 | Library → Charts → the chart → Open: it opens in Design | |
+| 9 | New chart with Simple, three custom colors, and gauge "Skip": the chart says "no real size (estimated cell shape)" | |

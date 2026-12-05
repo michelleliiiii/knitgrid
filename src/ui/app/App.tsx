@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UpdatePrompt } from '../../pwa/UpdatePrompt';
+import { flushOnPageHide } from '../../state/autosave';
+import { autosaver } from '../../state/editorStore';
 import { useSettings } from '../../state/settingsStore';
 import { startApp } from '../../state/startup';
 import { Toast } from '../components/Toast';
@@ -34,6 +36,9 @@ export function App() {
       (e: unknown) => { console.error(e); setBoot('error'); },
     );
   }, []);
+
+  // Plan §4.8: save immediately when the page is hidden (iOS may suspend the app).
+  useEffect(() => flushOnPageHide(autosaver), []);
 
   // SET-01: the saved language wins over the browser language after start-up.
   useEffect(() => {

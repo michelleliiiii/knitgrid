@@ -86,6 +86,7 @@ function chartFields(c: Chart) {
     })),
     referenceImage: c.referenceImage && {
       assetId: c.referenceImage.assetId, x: c.referenceImage.x, y: c.referenceImage.y, scale: c.referenceImage.scale,
+      rotation: c.referenceImage.rotation ?? 0, mirrored: c.referenceImage.mirrored ?? false,
     },
   };
 }

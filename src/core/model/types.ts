@@ -75,11 +75,18 @@ export interface GaugeSnapshot {
 export interface ReferenceImage {
   /** Content hash of the image bytes (= Asset.id). */
   assetId: string;
-  /** Position in cell units (top-left). */
+  /** Size of the stored image in pixels (after the 2048 px downscale, REF-01). */
+  pixelWidth: number;
+  pixelHeight: number;
+  /** Top-left of the image as shown (after its rotation), in cell units (fractions allowed). */
   x: number;
   y: number;
   /** 1 = one image pixel equals one cell width. */
   scale: number;
+  /** Quarter turns clockwise, applied after the mirror (owner addition). Absent = 0. */
+  rotation?: 0 | 90 | 180 | 270;
+  /** Mirrored left-right before rotating (owner addition). Absent = false. */
+  mirrored?: boolean;
   /** 0..1 */
   opacity: number;
   visible: boolean;

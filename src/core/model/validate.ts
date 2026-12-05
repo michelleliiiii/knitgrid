@@ -243,6 +243,10 @@ export function validateChart(v: unknown): ValidationIssue[] {
     const r = v.referenceImage;
     if (c.object(r, 'referenceImage')) {
       if (!isAssetId(r.assetId)) c.add('referenceImage.assetId', r.assetId === undefined ? 'required' : 'type');
+      c.number(r, 'pixelWidth', 'referenceImage', { min: 1, integer: true });
+      c.number(r, 'pixelHeight', 'referenceImage', { min: 1, integer: true });
+      if (r.rotation !== undefined && ![0, 90, 180, 270].includes(r.rotation as number)) c.add('referenceImage.rotation', 'enum');
+      if (r.mirrored !== undefined && typeof r.mirrored !== 'boolean') c.add('referenceImage.mirrored', 'type');
       c.number(r, 'x', 'referenceImage');
       c.number(r, 'y', 'referenceImage');
       c.number(r, 'scale', 'referenceImage', { min: 0, exclusiveMin: true });

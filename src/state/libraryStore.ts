@@ -4,6 +4,8 @@
 
 import { create } from 'zustand';
 import { duplicateChart as duplicateChartCore, renameChart as renameChartCore } from '../core/library/charts';
+import { createChart as createChartCore, type NewChartParams } from '../core/model/factories';
+import { requestPersistentStorage } from '../storage/persistence';
 import type { Chart, Folder, Gauge, KnitProject, SkeinLengthUnit, StitchType, UUID, Yarn } from '../core/model/types';
 import { listEntities, putEntity } from '../storage/repositories';
 import { deleteChart, deleteGaugeAndUnlink, deleteYarnAndUnlink } from '../storage/library';
@@ -48,6 +50,10 @@ interface LibraryState {
   renameChart: (id: UUID, name: string) => Promise<void>;
   duplicateChart: (id: UUID, name: string) => Promise<Chart>;
   deleteChart: (id: UUID) => Promise<void>;
+  /** Creates and saves a new chart (CR-01); asks for persistent storage after the first one (BKP-05). */
+  createChart: (params: NewChartParams) => Promise<Chart>;
+  /** Keeps the list in step with the open editor (the editor saves the chart itself). */
+  replaceChartInMemory: (chart: Chart) => void;
 }
 
 /** Optional text fields are left out when empty. */
@@ -153,6 +159,20 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     set({ charts: [...get().charts, copy] });
     await changed();
     return copy;
+  },
+
+  async createChart(params) {
+    const firstChart = get().charts.length === 0;
+    const chart = createChartCore({ id: newId(), now: nowIso() }, params);
+    await putEntity(getDb(), 'chart', chart);
+    set({ charts: [...get().charts, chart] });
+    await changed();
+    if (firstChart && typeof navigator !== 'undefined') void requestPersistentStorage(navigator.storage);
+    return chart;
+  },
+
+  replaceChartInMemory(chart) {
+    set({ charts: upsert(get().charts, chart) });
   },
 
   async deleteChart(id) {
