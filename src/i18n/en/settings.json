@@ -1,9 +1,73 @@
 {
   "page": {
-    "title": "Settings",
-    "intro": "Language, units, backups and storage settings will appear here."
+    "title": "Settings"
+  },
+  "general": {
+    "title": "General",
+    "language": "Language",
+    "languages": {
+      "en": "English",
+      "zh-CN": "简体中文"
+    },
+    "lengthUnit": "Units for sizes",
+    "cm": "Centimetres",
+    "in": "Inches",
+    "guideThickness": "Guide line thickness",
+    "guideThicknessHint": "The thick lines drawn every few stitches on charts.",
+    "px_one": "{{count}} pixel",
+    "px_other": "{{count}} pixels",
+    "keepAwake": "Keep the screen on while knitting",
+    "keepAwakeHint": "Used by the row tracker (phase 4). Needs iOS 18.4 or later for the Home Screen app."
+  },
+  "backup": {
+    "title": "Backups",
+    "reminder": {
+      "text": "Your data has changed since your last backup.",
+      "never": "You have not made a backup yet.",
+      "now": "Back up now",
+      "later": "Later"
+    },
+    "off": "Off",
+    "everyDays_one": "After {{count}} day",
+    "everyDays_other": "After {{count}} days",
+    "open": "Back up and restore…",
+    "reminderLabel": "Backup reminder"
+  },
+  "storage": {
+    "title": "Storage on this device",
+    "protected": "Storage is protected: the browser will not clear it to save space.",
+    "notProtected": "Storage is not protected: the browser may clear it when space runs low. Back up regularly.",
+    "unknown": "This browser does not say whether storage is protected. Back up regularly.",
+    "usage": "Using {{used}} MB of about {{quota}} MB.",
+    "protect": "Ask to protect storage",
+    "protectedNow": "Storage is now protected.",
+    "notGranted": "The browser did not allow it. Backups are your safety net.",
+    "explain": "All your data stays on this device. A backup file is the only copy elsewhere."
+  },
+  "install": {
+    "title": "Install on iPhone",
+    "step1": "Open KnitGrid in Safari.",
+    "step2": "Tap the Share button, then “Add to Home Screen”.",
+    "step3": "From now on, open KnitGrid from its Home Screen icon.",
+    "why": "In a normal Safari tab, iPhone may delete the app’s data after a week without use. The Home Screen app keeps it, and has its own storage, separate from Safari: use the same one every time.",
+    "banner": "Add KnitGrid to your Home Screen to keep your data safe.",
+    "how": "How",
+    "notNow": "Not now"
   },
   "about": {
+    "title": "About",
     "version": "Version {{version}}"
+  },
+  "danger": {
+    "title": "Danger zone",
+    "explain": "Deletes every chart, yarn, gauge, folder and project on this device. Your settings stay.",
+    "deleteAll": "Delete all data",
+    "step1Title": "Back up first?",
+    "step1Text": "Deleting cannot be undone. Make a backup first if you might want this data again.",
+    "backupFirst": "Back up first",
+    "continue": "Continue",
+    "step2Title": "Delete everything?",
+    "step2Text": "All charts, yarns, gauges, folders and projects on this device will be deleted for good.",
+    "done": "All data was deleted."
   }
 }

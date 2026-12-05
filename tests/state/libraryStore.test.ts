@@ -92,3 +92,14 @@ describe('yarn skein fields', () => {
     expect('skeinLength' in cleared).toBe(false);
   });
 });
+
+describe('change tracking for the backup reminder (BKP-04)', () => {
+  it('records firstRunAt on load and lastChangeAt after a change', async () => {
+    useSettings.setState({ settings: null });
+    const s = await useSettings.getState().load();
+    expect(s.firstRunAt).toBeDefined();
+    expect(s.lastChangeAt).toBeUndefined();
+    await useLibrary.getState().saveYarn(yarnDraft);
+    expect(useSettings.getState().settings!.lastChangeAt).toBeDefined();
+  });
+});

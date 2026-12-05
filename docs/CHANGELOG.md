@@ -2,6 +2,32 @@
 
 ## Phase 1: foundation (in progress)
 
+### Step 1.7: backup screens and settings (Phase 1 complete, in testing)
+
+- Library → Backup (LIB-08): back up everything or selected charts (with
+  related projects); the iPhone Share sheet saves the zip to Files or
+  iCloud Drive, other browsers download it (BKP-01). If iOS refuses the
+  Share sheet because preparing took too long, a "Your backup is ready /
+  Save" box asks for one more tap.
+- Import a backup zip or a chart file; report of added, updated, kept,
+  merged, skipped, renamed and unreadable items; one-tap Merge for possible
+  duplicates (BKP-02). Clear messages for foreign, newer or damaged files.
+- Charts: "Restore previous version" when an import kept one (BKP-03).
+- Backup reminder banner with "Back up now" and "Later" (BKP-04): shows when
+  data changed since the last full backup and the chosen interval (default
+  7 days) has passed, counted from the last backup, "Later" or first run.
+  New settings fields `firstRunAt`, `backupReminderDismissedAt`.
+- "Add to Home Screen" banner in iOS Safari (BKP-06).
+- Settings: language (switches at once, remembered), units cm/in,
+  guide-line thickness, keep screen awake, backup reminder interval,
+  storage protection and usage with "Ask to protect storage" (BKP-05),
+  install help, version, and Delete all data with two confirmations, the
+  first offering a backup (SET-01, SET-03 to SET-05).
+- i18n: plural forms (`_one`/`_other`) supported; the parity test compares
+  base keys.
+- Checked in the browser: back up → delete all → import → import again
+  ("3 already here"), Chinese switch, reminder banner. 264 tests.
+
 ### Step 1.6: Library screens
 
 - Library tab with three sections: Charts, Yarns, Gauges (section kept in
@@ -33,12 +59,11 @@
   decimal point. Rules in `core/library/gaugeInput.ts`.
 - Yarn label length and weight (owner review): optional "length / grams"
   fields (metres or yards) stored on the yarn as `skeinLength`,
-  `skeinLengthUnit`, `skeinGrams` (all three or none). Entering them fills
-  in the yarn weight from the standard yarn-weight table
-  (`core/library/yarnWeight.ts`); picking a different weight afterwards asks
-  for confirmation. The yarn list shows e.g. "380 m / 100 g".
+  `skeinLengthUnit`, `skeinGrams` (all three or none), for reference only.
+  The yarn list shows e.g. "380 m / 100 g". (An automatic yarn-weight guess
+  from these numbers was tried and removed: standards differ too much.)
 - Chinese weight names show the English name too, e.g. "Fingering 极细线".
-- 265 tests. iPhone checklist in `docs/TESTING.md`.
+- 253 tests. iPhone checklist in `docs/TESTING.md`.
 
 ### Step 1.5: backup format
 

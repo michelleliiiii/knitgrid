@@ -346,6 +346,8 @@ export function validateSettings(v: unknown): ValidationIssue[] {
   c.number(v, 'backupReminderDays', '', { min: 0, max: 365, integer: true });
   c.date(v, 'lastBackupAt', '', { optional: true });
   c.date(v, 'lastChangeAt', '', { optional: true });
+  c.date(v, 'firstRunAt', '', { optional: true });
+  c.date(v, 'backupReminderDismissedAt', '', { optional: true });
   c.boolean(v, 'screenLockEnabled', '');
   c.boolean(v, 'autoAdvance', '');
   return c.issues;

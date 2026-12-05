@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parseLimitedDecimal, sanitizeDecimal } from '../../core/library/gaugeInput';
-import { weightFromSkein } from '../../core/library/yarnWeight';
 import { isWeightCode, isYarnUsed, YARN_WEIGHTS, yarnUsage } from '../../core/library/yarns';
 import { isHexColor } from '../../core/model/color';
 import type { SkeinLengthUnit, Yarn } from '../../core/model/types';
@@ -10,8 +9,6 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ColorField, Segmented, SelectField, TextField } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
-import { formatNumber } from '../format';
-import { weightLabel } from './weights';
 
 const OTHER = '__other__';
 /** Label numbers: up to 4 digits and 1 decimal (e.g. 1250.5 m, 100 g). */
@@ -27,11 +24,10 @@ interface Props {
 
 /**
  * Create or edit a yarn (LIB-01); delete with a warning when it is in use (LIB-06).
- * Optional label length and weight (e.g. 380 m / 100 g) fill in the yarn weight
- * automatically; choosing a different weight afterwards asks for confirmation.
+ * Optional label length and grams (e.g. 380 m / 100 g) are stored for reference only.
  */
 export function YarnForm({ yarn, onClose }: Props) {
-  const { t, i18n } = useTranslation('library');
+  const { t } = useTranslation('library');
   const { t: tc } = useTranslation('common');
   const { saveYarn, deleteYarn, gauges, charts, projects } = useLibrary();
   const toast = useToast((s) => s.show);
@@ -48,37 +44,18 @@ export function YarnForm({ yarn, onClose }: Props) {
   const [notes, setNotes] = useState(yarn?.notes ?? '');
   const [tried, setTried] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [pendingWeight, setPendingWeight] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const usage = useMemo(() => (yarn ? yarnUsage(yarn.id, { gauges, charts, projects }) : null), [yarn, gauges, charts, projects]);
 
   const lengthNum = parseSkein(skeinLength);
   const gramsNum = parseSkein(skeinGrams);
-  const autoWeight = lengthNum !== null && gramsNum !== null ? weightFromSkein(lengthNum, skeinUnit, gramsNum) : null;
   const skeinStarted = skeinLength.trim() !== '' || skeinGrams.trim() !== '';
-  const skeinError = skeinStarted && autoWeight === null ? t('yarns.errors.skein') : null;
+  const skeinError = skeinStarted && (lengthNum === null || gramsNum === null) ? t('yarns.errors.skein') : null;
 
   const nameError = name.trim() === '' ? t('yarns.errors.nameRequired') : null;
   const colorError = isHexColor(colorHex) ? null : t('yarns.errors.hex');
   const weight = weightChoice === OTHER ? weightText : weightChoice;
-
-  /** New label numbers set the matching weight. */
-  const updateSkein = (length: string, unit: SkeinLengthUnit, grams: string) => {
-    setSkeinLength(length);
-    setSkeinUnit(unit);
-    setSkeinGrams(grams);
-    const l = parseSkein(length);
-    const g = parseSkein(grams);
-    const auto = l !== null && g !== null ? weightFromSkein(l, unit, g) : null;
-    if (auto) setWeightChoice(auto);
-  };
-
-  /** Choosing a weight that does not match the label numbers asks first. */
-  const chooseWeight = (next: string) => {
-    if (autoWeight && next !== autoWeight) setPendingWeight(next);
-    else setWeightChoice(next);
-  };
 
   const save = async () => {
     setTried(true);
@@ -108,14 +85,6 @@ export function YarnForm({ yarn, onClose }: Props) {
     }
   };
 
-  const choiceLabel = (choice: string) => (choice === OTHER ? t('yarns.weightOther') : weightLabel(choice, t));
-  const labelText = lengthNum !== null && gramsNum !== null
-    ? t('yarns.skeinSummary', {
-        length: formatNumber(lengthNum, i18n.language), unit: t(`yarns.skeinUnits.${skeinUnit}`),
-        grams: formatNumber(gramsNum, i18n.language),
-      })
-    : '';
-
   return (
     <>
       <Sheet
@@ -134,36 +103,28 @@ export function YarnForm({ yarn, onClose }: Props) {
           <div className="kg-skein">
             <TextField
               label={t('yarns.skeinLength')} value={skeinLength} inputMode="decimal" maxLength={6} placeholder="380"
-              normalize={cleanSkein} onChange={(v) => updateSkein(v, skeinUnit, skeinGrams)}
+              normalize={cleanSkein} onChange={setSkeinLength}
             />
             <Segmented
               label={t('yarns.skeinUnit')} hideLabel value={skeinUnit}
-              onChange={(u) => updateSkein(skeinLength, u, skeinGrams)}
+              onChange={setSkeinUnit}
               options={[{ value: 'm', label: t('yarns.skeinUnits.m') }, { value: 'yd', label: t('yarns.skeinUnits.yd') }]}
             />
             <span className="kg-skein__per" aria-hidden="true">/</span>
             <TextField
               label={t('yarns.skeinGrams')} value={skeinGrams} inputMode="decimal" maxLength={6} placeholder="100" suffix="g"
-              normalize={cleanSkein} onChange={(v) => updateSkein(skeinLength, skeinUnit, v)}
+              normalize={cleanSkein} onChange={setSkeinGrams}
             />
           </div>
-          {skeinError && (tried || (skeinLength && skeinGrams)) ? (
+          {skeinError && tried ? (
             <p className="kg-field__error" role="alert">{skeinError}</p>
-          ) : autoWeight && lengthNum !== null && gramsNum !== null ? (
-            <p className="kg-field__hint">
-              {t('yarns.skeinResult', {
-                perHundred: formatNumber((lengthNum * 100) / gramsNum, i18n.language, 0),
-                unit: t(`yarns.skeinUnits.${skeinUnit}`),
-                weight: weightLabel(autoWeight, t),
-              })}
-            </p>
           ) : (
             <p className="kg-field__hint">{t('yarns.skeinHint')}</p>
           )}
         </fieldset>
 
         <SelectField
-          label={t('yarns.weight')} value={weightChoice} onChange={chooseWeight}
+          label={t('yarns.weight')} value={weightChoice} onChange={setWeightChoice}
           options={[
             ...YARN_WEIGHTS.map((w) => ({ value: w as string, label: t(`yarns.weights.${w}`) })),
             { value: OTHER, label: t('yarns.weightOther') },
@@ -179,17 +140,6 @@ export function YarnForm({ yarn, onClose }: Props) {
         <TextField label={t('yarns.colorName')} value={colorName} onChange={setColorName} hint={t('yarns.optional')} maxLength={60} />
         <TextField label={t('yarns.notes')} value={notes} onChange={setNotes} hint={t('yarns.optional')} multiline />
       </Sheet>
-
-      <ConfirmDialog
-        open={pendingWeight !== null && autoWeight !== null}
-        title={t('yarns.mismatchTitle')}
-        confirmLabel={t('yarns.mismatchUse', { weight: choiceLabel(pendingWeight ?? '') })}
-        cancelLabel={t('yarns.mismatchKeep', { weight: weightLabel(autoWeight ?? '', t) })}
-        onCancel={() => setPendingWeight(null)}
-        onConfirm={() => { if (pendingWeight) setWeightChoice(pendingWeight); setPendingWeight(null); }}
-      >
-        <p>{t('yarns.mismatchText', { label: labelText, weight: weightLabel(autoWeight ?? '', t) })}</p>
-      </ConfirmDialog>
 
       <ConfirmDialog
         open={confirmDelete} danger title={t('yarns.deleteTitle', { name: yarn?.name ?? '' })}

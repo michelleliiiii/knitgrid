@@ -1,9 +1,71 @@
 {
   "page": {
-    "title": "设置",
-    "intro": "语言、单位、备份和存储设置会显示在这里。"
+    "title": "设置"
+  },
+  "general": {
+    "title": "通用",
+    "language": "语言",
+    "languages": {
+      "en": "English",
+      "zh-CN": "简体中文"
+    },
+    "lengthUnit": "尺寸单位",
+    "cm": "厘米",
+    "in": "英寸",
+    "guideThickness": "辅助线粗细",
+    "guideThicknessHint": "图解上每隔几针画出的粗线。",
+    "px_other": "{{count}} 像素",
+    "keepAwake": "编织时保持屏幕常亮",
+    "keepAwakeHint": "用于行计数器（第 4 阶段）。主屏幕应用需要 iOS 18.4 或更高版本。"
+  },
+  "backup": {
+    "title": "备份",
+    "reminder": {
+      "text": "自上次备份以来，你的数据已有更改。",
+      "never": "你还没有做过备份。",
+      "now": "立即备份",
+      "later": "稍后"
+    },
+    "off": "关闭",
+    "everyDays_other": "{{count}} 天后",
+    "open": "备份与恢复…",
+    "reminderLabel": "备份提醒"
+  },
+  "storage": {
+    "title": "本设备上的存储",
+    "protected": "存储已受保护：浏览器不会为节省空间而清除它。",
+    "notProtected": "存储未受保护：空间不足时浏览器可能会清除它。请定期备份。",
+    "unknown": "此浏览器无法告知存储是否受保护。请定期备份。",
+    "usage": "已使用 {{used}} MB，约 {{quota}} MB 可用。",
+    "protect": "请求保护存储",
+    "protectedNow": "存储现已受保护。",
+    "notGranted": "浏览器未允许。备份是你的安全保障。",
+    "explain": "你的所有数据都保存在本设备上。备份文件是唯一的另一份副本。"
+  },
+  "install": {
+    "title": "在 iPhone 上安装",
+    "step1": "在 Safari 中打开 KnitGrid。",
+    "step2": "点击“分享”按钮，然后选择“添加到主屏幕”。",
+    "step3": "以后请从主屏幕图标打开 KnitGrid。",
+    "why": "在普通 Safari 标签页中，如果一周不使用，iPhone 可能会删除应用数据。主屏幕应用会保留数据，并且它的存储与 Safari 分开：请每次都使用同一个。",
+    "banner": "把 KnitGrid 添加到主屏幕，让数据更安全。",
+    "how": "怎么做",
+    "notNow": "以后再说"
   },
   "about": {
+    "title": "关于",
     "version": "版本 {{version}}"
+  },
+  "danger": {
+    "title": "危险操作",
+    "explain": "删除本设备上的所有图解、毛线、密度、文件夹和项目。设置会保留。",
+    "deleteAll": "删除所有数据",
+    "step1Title": "先备份吗？",
+    "step1Text": "删除后无法撤销。如果以后可能还需要这些数据，请先备份。",
+    "backupFirst": "先备份",
+    "continue": "继续",
+    "step2Title": "删除全部内容？",
+    "step2Text": "本设备上的所有图解、毛线、密度、文件夹和项目都将被永久删除。",
+    "done": "所有数据已删除。"
   }
 }

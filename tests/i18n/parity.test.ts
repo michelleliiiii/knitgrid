@@ -18,13 +18,17 @@ function placeholders(s: string): string[] {
   return [...s.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1] ?? '').sort();
 }
 
+/** i18next plural forms: "key_one", "key_other"... Languages need different forms, so compare the base key. */
+const PLURAL = /_(zero|one|two|few|many|other)$/;
+const baseKeys = (m: Map<string, string>) => [...new Set([...m.keys()].map((k) => k.replace(PLURAL, '')))].sort();
+
 describe('i18n key parity (I18N-05)', () => {
   for (const ns of NAMESPACES) {
     const en = flatten(resources.en[ns] as Tree);
     const zh = flatten(resources['zh-CN'][ns] as Tree);
 
     it(`${ns}: same keys in en and zh-CN`, () => {
-      expect([...zh.keys()].sort()).toEqual([...en.keys()].sort());
+      expect(baseKeys(zh)).toEqual(baseKeys(en));
     });
 
     it(`${ns}: no empty translations`, () => {
@@ -35,7 +39,14 @@ describe('i18n key parity (I18N-05)', () => {
 
     it(`${ns}: same {{placeholders}} in both languages`, () => {
       for (const [key, value] of en) {
-        expect(placeholders(zh.get(key) ?? ''), `${ns}:${key}`).toEqual(placeholders(value));
+        const other = zh.get(key) ?? zh.get(key.replace(PLURAL, '_other')) ?? '';
+        expect(placeholders(other), `${ns}:${key}`).toEqual(placeholders(value));
+      }
+    });
+
+    it(`${ns}: every plural key has an "_other" form`, () => {
+      for (const m of [en, zh]) {
+        for (const key of m.keys()) if (PLURAL.test(key)) expect(m.has(key.replace(PLURAL, '_other')), `${ns}:${key}`).toBe(true);
       }
     });
   }

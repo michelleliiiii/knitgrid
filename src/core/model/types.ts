@@ -228,6 +228,10 @@ export interface AppSettings {
   backupReminderDays: number;
   lastBackupAt?: IsoDate;
   lastChangeAt?: IsoDate;
+  /** When the app first ran on this device; the backup reminder counts from here until the first backup. */
+  firstRunAt?: IsoDate;
+  /** "Later" on the backup reminder; it counts from here again (BKP-04). */
+  backupReminderDismissedAt?: IsoDate;
   screenLockEnabled: boolean;
   /** Tracker: go to the next row automatically when all units are done (KNT-09). Default off. */
   autoAdvance: boolean;

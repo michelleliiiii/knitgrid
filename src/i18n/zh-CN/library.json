@@ -4,7 +4,8 @@
     "sections": "资料库分类",
     "charts": "图解",
     "yarns": "毛线",
-    "gauges": "密度"
+    "gauges": "密度",
+    "backup": "备份"
   },
   "yarns": {
     "add": "添加毛线",
@@ -20,13 +21,8 @@
       "yd": "码"
     },
     "skeinGrams": "克重",
-    "skeinHint": "例如 380 米 / 100 克。下方的毛线粗细会自动填写。",
-    "skeinResult": "每 100 克 {{perHundred}} {{unit}} → {{weight}}",
+    "skeinHint": "例如 380 米 / 100 克，仅供参考。",
     "skeinSummary": "{{length}} {{unit}} / {{grams}} 克",
-    "mismatchTitle": "粗细与标签不符",
-    "mismatchText": "按照标准毛线粗细表，{{label}} 属于 {{weight}}。仍要使用其他粗细吗？",
-    "mismatchUse": "使用 {{weight}}",
-    "mismatchKeep": "保留 {{weight}}",
     "weight": "毛线粗细",
     "weightOther": "其他…",
     "weightCustom": "毛线粗细（自定义）",
@@ -115,6 +111,63 @@
     "copyName": "{{name}} 副本",
     "delete": "删除",
     "deleteTitle": "删除“{{name}}”？",
-    "deleteText": "此操作无法撤销。放置在其他图解中的副本和由它创建的编织项目不受影响。"
+    "deleteText": "此操作无法撤销。放置在其他图解中的副本和由它创建的编织项目不受影响。",
+    "restore": "恢复上一个版本",
+    "restored": "已恢复上一个版本。再次恢复可切换回来。"
+  },
+  "backup": {
+    "exportTitle": "备份",
+    "last": "上次完整备份：{{date}}",
+    "never": "还没有完整备份。",
+    "exportHelp": "把所有图解、毛线、密度和项目打包成一个 zip 文件。在 iPhone 上，请在分享菜单中选择“存储到文件”（或 iCloud 云盘）。",
+    "exportAll": "备份全部",
+    "exportSelected": "备份选定的图解…",
+    "pickTitle": "选择图解",
+    "exportPicked": "备份 {{count}} 个",
+    "withProjects": "同时包含由这些图解创建的编织项目",
+    "saved": "备份已就绪：{{file}}",
+    "exportFailed": "无法生成备份，请重试。",
+    "importTitle": "恢复或导入",
+    "importHelp": "选择 KnitGrid 备份（.zip）或单个图解文件（.json）。不会产生重复：相同的内容会被跳过；同一内容在两台设备上都被修改时，较新的版本保留，另一版本存为上一个版本。",
+    "importButton": "选择备份文件…",
+    "working": "处理中…",
+    "readyTitle": "备份已就绪",
+    "readyText": "点击“保存”选择 {{file}} 的保存位置。",
+    "readySave": "保存",
+    "errors": {
+      "notABackup": "这个文件不是 KnitGrid 备份。",
+      "newerVersion": "这个备份来自更新版本的 KnitGrid。请先更新应用，再重新导入。",
+      "invalidVersion": "这个备份的版本未知，无法读取。",
+      "damagedFile": "文件已损坏，无法打开。",
+      "importFailed": "导入失败，没有任何更改。"
+    },
+    "kinds": {
+      "yarn": "毛线",
+      "gauge": "密度",
+      "folder": "文件夹",
+      "chart": "图解",
+      "project": "项目",
+      "asset": "图片",
+      "file": "文件"
+    },
+    "report": {
+      "title": "导入报告",
+      "empty": "文件中没有可导入的内容。",
+      "added_other": "新增 {{count}} 项",
+      "updated_other": "更新 {{count}} 项（较新版本）",
+      "keptLocal_other": "{{count}} 项保留本设备版本（本设备较新）",
+      "merged_other": "{{count}} 项已以其他名称或编号存在（已合并）",
+      "skipped_other": "{{count}} 项已存在（已跳过）",
+      "renamed_other": "{{count}} 个文件夹已重命名以避免重名",
+      "renamedItem": "“{{from}}” → “{{to}}”",
+      "images": "图片：新增 {{added}} 张，已存在 {{skipped}} 张",
+      "duplicatesTitle": "可能的重复项",
+      "duplicatesHelp": "这些内容看起来与已有内容相同。“合并”会保留已有的一项，并把所有关联移到它上面。",
+      "looksLike": "看起来与“{{name}}”相同",
+      "merge": "合并",
+      "mergedDone": "已合并",
+      "unreadable_other": "{{count}} 项无法读取",
+      "unreadableReason": "“{{field}}”有问题（{{code}}）"
+    }
   }
 }

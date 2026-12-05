@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { physicalSizeCm } from '../../core/gauge/aspect';
 import { filterAndSortCharts, type ChartSort } from '../../core/library/charts';
 import type { Chart } from '../../core/model/types';
+import { hasPrevious, restorePrevious } from '../../state/backupActions';
 import { useLibrary } from '../../state/libraryStore';
 import { useSettings } from '../../state/settingsStore';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -29,6 +30,17 @@ export function ChartsView() {
   const [sort, setSort] = useState<ChartSort>('date');
   const [dialog, setDialog] = useState<Dialog>(null);
   const [newName, setNewName] = useState('');
+  /** Id of the chart known to have a previous version (BKP-03). */
+  const [restorableId, setRestorableId] = useState<string | null>(null);
+  const actionsFor = dialog?.kind === 'actions' ? dialog.chart.id : null;
+  const canRestore = actionsFor !== null && restorableId === actionsFor;
+
+  // BKP-03: offer "Restore previous version" when an import kept one for this chart.
+  useEffect(() => {
+    let live = true;
+    if (actionsFor) void hasPrevious('chart', actionsFor).then((v) => { if (live) setRestorableId(v ? actionsFor : null); });
+    return () => { live = false; };
+  }, [actionsFor]);
   const lang = i18n.language;
 
   const list = useMemo(() => {
@@ -97,6 +109,12 @@ export function ChartsView() {
               onClick={() => void run(() => duplicateChart(dialog.chart.id, t('charts.copyName', { name: dialog.chart.name })))}>
               {t('charts.duplicate')}
             </button>
+            {canRestore && (
+              <button type="button" className="kg-btn kg-btn--block"
+                onClick={() => void run(async () => { await restorePrevious('chart', dialog.chart.id); toast(t('charts.restored')); })}>
+                {t('charts.restore')}
+              </button>
+            )}
             <button type="button" className="kg-btn kg-btn--block kg-btn--danger-plain" onClick={() => setDialog({ kind: 'delete', chart: dialog.chart })}>
               {t('charts.delete')}
             </button>

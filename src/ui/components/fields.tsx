@@ -153,3 +153,25 @@ export function Segmented<T extends string>({ label, value, options, onChange, h
     </div>
   );
 }
+
+interface ToggleProps {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  hint?: string | undefined;
+}
+
+/** On/off switch built on a native checkbox (keyboard and screen-reader friendly). */
+export function Toggle({ label, checked, onChange, hint }: ToggleProps) {
+  const id = useId();
+  return (
+    <div className="kg-field">
+      <label className="kg-toggle" htmlFor={id}>
+        <span className="kg-toggle__label">{label}</span>
+        <input id={id} type="checkbox" role="switch" className="kg-toggle__input" checked={checked}
+          onChange={(e) => onChange(e.target.checked)} aria-describedby={hint ? `${id}-hint` : undefined} />
+      </label>
+      {hint && <p id={`${id}-hint`} className="kg-field__hint">{hint}</p>}
+    </div>
+  );
+}

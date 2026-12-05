@@ -4,7 +4,8 @@
     "sections": "Library sections",
     "charts": "Charts",
     "yarns": "Yarns",
-    "gauges": "Gauges"
+    "gauges": "Gauges",
+    "backup": "Backup"
   },
   "yarns": {
     "add": "Add yarn",
@@ -20,13 +21,8 @@
       "yd": "yd"
     },
     "skeinGrams": "Grams",
-    "skeinHint": "For example 380 m / 100 g. The yarn weight below is then filled in for you.",
-    "skeinResult": "{{perHundred}} {{unit}} per 100 g → {{weight}}",
+    "skeinHint": "For example 380 m / 100 g. Kept for your reference.",
     "skeinSummary": "{{length}} {{unit}} / {{grams}} g",
-    "mismatchTitle": "Yarn weight does not match the label",
-    "mismatchText": "{{label}} is {{weight}} yarn by the standard yarn-weight table. Use a different weight anyway?",
-    "mismatchUse": "Use {{weight}}",
-    "mismatchKeep": "Keep {{weight}}",
     "weight": "Yarn weight",
     "weightOther": "Other…",
     "weightCustom": "Weight (your own words)",
@@ -115,6 +111,70 @@
     "copyName": "{{name}} copy",
     "delete": "Delete",
     "deleteTitle": "Delete “{{name}}”?",
-    "deleteText": "This cannot be undone. Copies placed in other charts and knitting projects made from it are not affected."
+    "deleteText": "This cannot be undone. Copies placed in other charts and knitting projects made from it are not affected.",
+    "restore": "Restore previous version",
+    "restored": "The previous version is back. Restoring again switches back."
+  },
+  "backup": {
+    "exportTitle": "Back up",
+    "last": "Last full backup: {{date}}",
+    "never": "No full backup yet.",
+    "exportHelp": "Makes one zip file with all your charts, yarns, gauges and projects. On iPhone, choose “Save to Files” (or iCloud Drive) in the Share sheet.",
+    "exportAll": "Back up everything",
+    "exportSelected": "Back up selected charts…",
+    "pickTitle": "Choose charts",
+    "exportPicked": "Back up {{count}}",
+    "withProjects": "Also include knitting projects made from these charts",
+    "saved": "Backup ready: {{file}}",
+    "exportFailed": "The backup could not be made. Please try again.",
+    "importTitle": "Restore or import",
+    "importHelp": "Pick a KnitGrid backup (.zip) or a single chart file (.json). Nothing is duplicated: identical items are skipped, and when the same item was changed on two devices the newer one wins and the other is kept as a previous version.",
+    "importButton": "Choose a backup file…",
+    "working": "Working…",
+    "readyTitle": "Your backup is ready",
+    "readyText": "Tap Save to choose where to keep {{file}}.",
+    "readySave": "Save",
+    "errors": {
+      "notABackup": "This file is not a KnitGrid backup.",
+      "newerVersion": "This backup was made by a newer version of KnitGrid. Update the app, then import it again.",
+      "invalidVersion": "This backup has an unknown version and cannot be read.",
+      "damagedFile": "The file is damaged and cannot be opened.",
+      "importFailed": "The import failed. Nothing was changed."
+    },
+    "kinds": {
+      "yarn": "yarn",
+      "gauge": "gauge",
+      "folder": "folder",
+      "chart": "chart",
+      "project": "project",
+      "asset": "image",
+      "file": "file"
+    },
+    "report": {
+      "title": "Import report",
+      "empty": "The file contained nothing to import.",
+      "added_one": "{{count}} added",
+      "added_other": "{{count}} added",
+      "updated_one": "{{count}} updated (newer version)",
+      "updated_other": "{{count}} updated (newer version)",
+      "keptLocal_one": "{{count}} kept as on this device (yours was newer)",
+      "keptLocal_other": "{{count}} kept as on this device (yours were newer)",
+      "merged_one": "{{count}} already here under another name or id (merged)",
+      "merged_other": "{{count}} already here under another name or id (merged)",
+      "skipped_one": "{{count}} already here (skipped)",
+      "skipped_other": "{{count}} already here (skipped)",
+      "renamed_one": "{{count}} folder renamed to avoid a duplicate name",
+      "renamed_other": "{{count}} folders renamed to avoid duplicate names",
+      "renamedItem": "“{{from}}” → “{{to}}”",
+      "images": "Images: {{added}} added, {{skipped}} already here",
+      "duplicatesTitle": "Possible duplicates",
+      "duplicatesHelp": "These look like something you already have. Merge keeps your existing one and moves everything over to it.",
+      "looksLike": "Looks like “{{name}}”",
+      "merge": "Merge",
+      "mergedDone": "Merged",
+      "unreadable_one": "{{count}} item could not be read",
+      "unreadable_other": "{{count}} items could not be read",
+      "unreadableReason": "problem in “{{field}}” ({{code}})"
+    }
   }
 }

@@ -9,6 +9,10 @@ import { listEntities, putEntity } from '../storage/repositories';
 import { deleteChart, deleteGaugeAndUnlink, deleteYarnAndUnlink } from '../storage/library';
 import { getDb } from './db';
 import { newId, nowIso } from './ids';
+import { useSettings } from './settingsStore';
+
+/** Every successful change counts for the backup reminder. */
+const changed = () => useSettings.getState().settings && useSettings.getState().markChanged();
 
 export interface YarnDraft {
   name: string;
@@ -96,11 +100,13 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     };
     await putEntity(getDb(), 'yarn', yarn);
     set({ yarns: upsert(get().yarns, yarn) });
+    await changed();
     return yarn;
   },
 
   async deleteYarn(id) {
     await deleteYarnAndUnlink(getDb(), id, nowIso());
+    await changed();
     await get().load(); // gauges, charts and projects may have changed
   },
 
@@ -120,11 +126,13 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     };
     await putEntity(getDb(), 'gauge', gauge);
     set({ gauges: upsert(get().gauges, gauge) });
+    await changed();
     return gauge;
   },
 
   async deleteGauge(id) {
     await deleteGaugeAndUnlink(getDb(), id, nowIso());
+    await changed();
     await get().load();
   },
 
@@ -134,6 +142,7 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     const renamed = renameChartCore(chart, name, nowIso());
     await putEntity(getDb(), 'chart', renamed);
     set({ charts: upsert(get().charts, renamed) });
+    await changed();
   },
 
   async duplicateChart(id, name) {
@@ -142,11 +151,13 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     const copy = duplicateChartCore(chart, { id: newId(), now: nowIso() }, name, newId);
     await putEntity(getDb(), 'chart', copy);
     set({ charts: [...get().charts, copy] });
+    await changed();
     return copy;
   },
 
   async deleteChart(id) {
     await deleteChart(getDb(), id);
     set({ charts: get().charts.filter((c) => c.id !== id) });
+    await changed();
   },
 }));

@@ -1,12 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UpdatePrompt } from '../../pwa/UpdatePrompt';
+import { useSettings } from '../../state/settingsStore';
 import { startApp } from '../../state/startup';
 import { Toast } from '../components/Toast';
 import { DesignPage } from '../design/DesignPage';
 import { KnitPage } from '../knit/KnitPage';
 import { LibraryPage } from '../library/LibraryPage';
 import { SettingsPage } from '../settings/SettingsPage';
+import { Banners } from './Banners';
 import { NavBar } from './NavBar';
 import type { Tab } from './routes';
 import { useTab } from './useTab';
@@ -21,7 +23,8 @@ const PAGES: Record<Tab, () => ReactNode> = {
 type Boot = 'loading' | 'ready' | 'error';
 
 export function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = useSettings((s) => s.settings?.language);
   const [tab, setTab] = useTab();
   const [boot, setBoot] = useState<Boot>('loading');
 
@@ -31,6 +34,11 @@ export function App() {
       (e: unknown) => { console.error(e); setBoot('error'); },
     );
   }, []);
+
+  // SET-01: the saved language wins over the browser language after start-up.
+  useEffect(() => {
+    if (language && i18n.language !== language) void i18n.changeLanguage(language);
+  }, [language, i18n]);
 
   const CurrentPage = PAGES[tab];
   return (
@@ -46,6 +54,7 @@ export function App() {
         )}
       </main>
       <NavBar current={tab} onSelect={setTab} />
+      {boot === 'ready' && <Banners />}
       <UpdatePrompt />
       <Toast dismissLabel={t('pwa.dismiss')} />
     </div>
