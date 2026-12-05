@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { cellAspect } from '../../core/gauge/aspect';
 import { NO_STITCH } from '../../core/model/constants';
 import type { Chart } from '../../core/model/types';
+import { guideLines } from '../../core/knit/guides';
 
 interface Props {
-  chart: Pick<Chart, 'width' | 'height' | 'cells' | 'palette' | 'gauge'>;
+  chart: Pick<Chart, 'width' | 'height' | 'cells' | 'palette' | 'gauge' | 'guideInterval' | 'startSide'>;
+  /** Guide-line thickness in CSS pixels (Settings, SET-04). */
+  guideThickness?: number;
   /** Largest height in CSS pixels. */
   maxHeight?: number;
   label: string;
@@ -14,7 +17,7 @@ interface Props {
  * A still picture of a chart with true cell proportions (D-08). Missing stitches
  * are hatched gray (NS-02). The interactive canvas comes in step 2.4.
  */
-export function ChartPreview({ chart, maxHeight = 360, label }: Props) {
+export function ChartPreview({ chart, maxHeight = 360, label, guideThickness = 2 }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
@@ -72,7 +75,26 @@ export function ChartPreview({ chart, maxHeight = 360, label }: Props) {
       for (let y = 0; y <= chart.height; y++) { ctx.moveTo(0, y * h); ctx.lineTo(cssW, y * h); }
       ctx.stroke();
     }
-  }, [chart, width, maxHeight]);
+    // Guide lines every N stitches and rows, from column 1 and row 1 (D-20, ED-19):
+    // a light line with a dark edge, so it stays visible over any color.
+    const g = guideLines(chart.width, chart.height, chart.guideInterval, chart.startSide);
+    if (g.xs.length || g.ys.length) {
+      const path = () => {
+        ctx.beginPath();
+        for (const x of g.xs) { ctx.moveTo(x * w, 0); ctx.lineTo(x * w, cssH); }
+        for (const y of g.ys) { ctx.moveTo(0, y * h); ctx.lineTo(cssW, y * h); }
+      };
+      ctx.lineCap = 'butt';
+      path();
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+      ctx.lineWidth = guideThickness + 2;
+      ctx.stroke();
+      path();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.lineWidth = guideThickness;
+      ctx.stroke();
+    }
+  }, [chart, width, maxHeight, guideThickness]);
 
   return (
     <div ref={wrap} className="kg-preview-chart">

@@ -12,7 +12,8 @@ import { LibraryPage } from '../library/LibraryPage';
 import { SettingsPage } from '../settings/SettingsPage';
 import { Banners } from './Banners';
 import { NavBar } from './NavBar';
-import type { Tab } from './routes';
+import { parseSub, type Tab } from './routes';
+import { useSyncExternalStore } from 'react';
 import { useTab } from './useTab';
 
 const PAGES: Record<Tab, () => ReactNode> = {
@@ -21,6 +22,11 @@ const PAGES: Record<Tab, () => ReactNode> = {
   knit: KnitPage,
   settings: SettingsPage,
 };
+
+function subscribeHash(onChange: () => void) {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+}
 
 type Boot = 'loading' | 'ready' | 'error';
 
@@ -45,9 +51,13 @@ export function App() {
     if (language && i18n.language !== language) void i18n.changeLanguage(language);
   }, [language, i18n]);
 
+  // The editor is full screen: the tab bar is hidden while a chart is open (plan §7.1).
+  const sub = useSyncExternalStore(subscribeHash, () => parseSub(window.location.hash));
+  const focus = tab === 'design' && sub !== '';
+
   const CurrentPage = PAGES[tab];
   return (
-    <div className="kg-shell">
+    <div className={`kg-shell${focus ? ' kg-shell--focus' : ''}`}>
       <main className="kg-main">
         {boot === 'ready' && <CurrentPage />}
         {boot === 'loading' && <p className="kg-boot" role="status">{t('app.loading')}</p>}
@@ -58,7 +68,7 @@ export function App() {
           </div>
         )}
       </main>
-      <NavBar current={tab} onSelect={setTab} />
+      {!focus && <NavBar current={tab} onSelect={setTab} />}
       {boot === 'ready' && <Banners />}
       <UpdatePrompt />
       <Toast dismissLabel={t('pwa.dismiss')} />

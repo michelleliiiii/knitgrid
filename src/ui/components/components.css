@@ -207,3 +207,29 @@
   border: 1px solid var(--kg-border); border-radius: var(--kg-radius); background: var(--kg-surface); cursor: pointer; text-align: left;
 }
 .kg-choice[aria-checked="true"] { border: 2px solid var(--kg-accent); background: var(--kg-accent-soft); font-weight: 600; }
+
+/* ---------- Full-screen editor (plan §7.1, §7.2) ---------- */
+.kg-shell--focus { grid-template-rows: minmax(0, 1fr); grid-template-areas: "main"; }
+@media (min-width: 720px) { .kg-shell--focus { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main"; } }
+.kg-editor { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.kg-editor__top {
+  display: flex; align-items: center; gap: var(--kg-space-2);
+  padding: calc(env(safe-area-inset-top) + var(--kg-space-1)) calc(env(safe-area-inset-right) + var(--kg-space-2)) var(--kg-space-1) calc(env(safe-area-inset-left) + var(--kg-space-2));
+  border-bottom: 1px solid var(--kg-border); background: var(--kg-surface);
+}
+.kg-editor__title { flex: 1; min-width: 0; margin: 0; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kg-canvas { flex: 1; min-height: 0; position: relative; overflow: hidden; background: var(--kg-backdrop); }
+.kg-canvas__el {
+  position: absolute; inset: 0; display: block;
+  touch-action: none; /* plan §4.6: the page never scrolls or zooms while drawing */
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.kg-editor__bottom {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--kg-space-2);
+  padding: var(--kg-space-1) calc(env(safe-area-inset-right) + var(--kg-space-2)) calc(env(safe-area-inset-bottom) + var(--kg-space-1)) calc(env(safe-area-inset-left) + var(--kg-space-2));
+  border-top: 1px solid var(--kg-border); background: var(--kg-surface);
+}
+.kg-editor__info { margin: 0; flex: 1 1 14em; min-width: 0; display: flex; flex-direction: column; font-size: 13px; color: var(--kg-text-muted); }
+.kg-editor__cell { color: var(--kg-text); font-weight: 600; }
+.kg-zoom { display: flex; gap: var(--kg-space-1); }
+.kg-zoom .kg-btn { min-width: var(--kg-touch); padding: 0 var(--kg-space-2); }

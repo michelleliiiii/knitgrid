@@ -26,11 +26,19 @@
     "cellShape": "Cell shape",
     "ratio": "{{ratio}} wide for 1 tall",
     "colors": "Colors",
-    "toolsSoon": "Drawing on the chart comes in the next steps.",
     "save": {
       "saved": "Saved",
       "saving": "Saving…",
       "error": "Not saved!"
+    },
+    "settingsShort": "Settings",
+    "cellInfo": "Row {{row}}, column {{col}} · {{stitches}} stitches{{change}}",
+    "zoom": {
+      "label": "Zoom",
+      "out": "Zoom out",
+      "in": "Zoom in",
+      "fit": "Fit",
+      "percent": "{{percent}} %"
     }
   },
   "wizard": {

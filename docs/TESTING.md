@@ -58,3 +58,22 @@ Have at least two yarns and one double-knitting gauge in the Library.
 | 7 | Chart settings: rename, guide lines every 10, row 1 on the Left, Save; close the app completely and reopen: still changed | |
 | 8 | Library → Charts → the chart → Open: it opens in Design | |
 | 9 | New chart with Simple, three custom colors, and gauge "Skip": the chart says "no real size (estimated cell shape)" | |
+| 10 | Guide lines: on a 22 × 15 chart, thick lines every 5 stitches counted from the right (2 columns left over on the left) and every 5 rows counted from the bottom; Chart settings → row 1 on the Left moves the leftover to the right; Settings → Guide line thickness changes them | |
+
+## Step 2.4: chart canvas (feel and speed)
+
+Make a Double-knitting chart of 170 × 800 (the scarf size) and a small 15 × 15 one.
+
+| # | Check | OK? |
+|---|---|---|
+| 1 | Opening a chart hides the tab bar; Back returns to Design and the tab bar is back | |
+| 2 | The whole chart fits the screen at first; cells are wider than tall (gauge shape) | |
+| 3 | Two-finger pinch zoom and pan on 170 × 800 are smooth (no stutter) | |
+| 4 | Zooming happens around your fingers; the chart cannot be lost off screen | |
+| 5 | Zoomed out, guide lines thin out (every 25, 50 …) instead of covering the chart | |
+| 6 | Zoomed in: thin grid, thick guide lines every 5 counted from the bottom right, numbers in the top and left margins | |
+| 7 | Tap a cell: it is outlined and the bottom bar shows "Row …, column … · … stitches" | |
+| 8 | Pinch with two fingers, lift one, move the other: nothing is selected or moved by the last finger | |
+| 9 | Fit, 100 % and + / − buttons work | |
+| 10 | The page never scrolls, bounces, zooms or selects text while touching the chart | |
+| 11 | Rotate the phone: the chart area resizes and stays usable | |

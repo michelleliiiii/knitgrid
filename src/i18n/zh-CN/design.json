@@ -26,11 +26,19 @@
     "cellShape": "格子形状",
     "ratio": "宽 {{ratio}}，高 1",
     "colors": "颜色",
-    "toolsSoon": "在图解上绘制的功能将在接下来的步骤中加入。",
     "save": {
       "saved": "已保存",
       "saving": "正在保存…",
       "error": "未保存！"
+    },
+    "settingsShort": "设置",
+    "cellInfo": "第 {{row}} 行，第 {{col}} 列 · {{stitches}} 针{{change}}",
+    "zoom": {
+      "label": "缩放",
+      "out": "缩小",
+      "in": "放大",
+      "fit": "适合屏幕",
+      "percent": "{{percent}}%"
     }
   },
   "wizard": {

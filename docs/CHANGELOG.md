@@ -2,6 +2,26 @@
 
 ## Phase 2: chart editor (in progress)
 
+### Step 2.4: chart canvas
+
+- `core/view/viewport.ts`: zoom (cell height in px; 100 % = 24 px), pan, zoom
+  around the pinch point, fit, hit test with rectangular cells, visible-cell
+  range for culling, keeping the chart on screen, and thinning guide lines
+  when zoomed out (multiples of the interval, so counts stay right).
+- `ui/canvas`: renderer with a one-pixel-per-cell bitmap drawn scaled
+  without smoothing, only the visible part; hatched missing stitches (NS-02);
+  thin grid from 8 px cells; two-tone guide lines; chart outline; row and
+  column numbers at guide lines and edges in fixed margin bands (ED-19).
+  Gestures: one finger = tool, two fingers = pan + pinch (a stroke in progress
+  is cancelled; after a pinch nothing happens until all fingers lift); mouse
+  wheel pans, Ctrl/Cmd + wheel zooms, middle button or Space + drag pans;
+  keys + − 0 1 (ED-16, plan §4.6, §7.3).
+- Editor is full screen (tab bar hidden): top bar, canvas, bottom bar with
+  size, physical size, the tapped cell's knitting row/column and that row's
+  stitch count with its change (ED-20, NS-06), and − / Fit / 100 % / +.
+  In this step one finger only selects a cell; drawing tools come in 2.5.
+- Checked in the browser on 170 × 800 and a shaped 21 × 12 chart. 371 tests.
+
 ### Step 2.3: new chart wizard and chart settings
 
 - Design tab: start screen with New chart and recent charts; Library → Open
@@ -22,6 +42,10 @@
   undo/redo, autosave 500 ms and on page hide).
 - Checked in the browser: wizard to a 22 × 15 chart from 10 × 5 cm with a
   22 × 30 gauge; settings changes survive a reload. 357 tests.
+- Owner review: the chart preview now draws the thick guide lines every N
+  stitches and rows (light line with a dark edge, thickness from Settings),
+  counted from column 1 on the start side and row 1 at the bottom
+  (`core/knit/guides.ts`, D-20, ED-19). 361 tests.
 
 ### Step 2.2: core chart operations
 

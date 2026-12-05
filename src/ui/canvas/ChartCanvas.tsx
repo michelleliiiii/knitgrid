@@ -1,0 +1,159 @@
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react';
+import {
+  actualSize, fitViewport, keepOnScreen, screenToCell, zoomAt, zoomPercent, type Viewport,
+} from '../../core/view/viewport';
+import { attachGestures } from './gestures';
+import { ChartRenderer, LEFT_BAND, TOP_BAND, type RenderChart } from './renderer';
+
+export interface CanvasControls {
+  fit(): void;
+  actual(): void;
+  zoomIn(): void;
+  zoomOut(): void;
+}
+
+interface Props {
+  chart: RenderChart;
+  aspect: number;
+  guideThickness: number;
+  /** The cell last touched (storage coordinates), or null. */
+  onCell(cell: { x: number; y: number } | null): void;
+  onZoom(percent: number): void;
+  label: string;
+}
+
+const STEP = 1.25;
+
+/**
+ * The zoomable chart (plan §4.5, §4.6; ED-16, ED-19). The viewport lives in a ref
+ * and drawing is scheduled with requestAnimationFrame, so pinching never waits
+ * for React. In step 2.4 one finger only selects a cell for the information bar;
+ * drawing tools arrive in step 2.5.
+ */
+export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanvas(
+  { chart, aspect, guideThickness, onCell, onZoom, label }, ref,
+) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const renderer = useRef(new ChartRenderer());
+  const view = useRef<Viewport | null>(null);
+  const size = useRef({ w: 0, h: 0 });
+  const highlight = useRef<{ x: number; y: number } | null>(null);
+  const frame = useRef(0);
+  const space = useRef(false);
+  const latest = useRef({ chart, aspect, guideThickness, onCell, onZoom });
+  latest.current = { chart, aspect, guideThickness, onCell, onZoom };
+
+  const draw = useCallback(() => {
+    frame.current = 0;
+    const cv = canvas.current;
+    const v = view.current;
+    if (!cv || !v || size.current.w === 0) return;
+    const { chart: c, aspect: a, guideThickness: t } = latest.current;
+    renderer.current.draw(cv, c, v, a, size.current.w, size.current.h, { guideThickness: t, highlight: highlight.current });
+  }, []);
+
+  const requestDraw = useCallback(() => {
+    if (!frame.current) frame.current = requestAnimationFrame(draw);
+  }, [draw]);
+
+  const fitView = useCallback((): Viewport => {
+    const { chart: c, aspect: a } = latest.current;
+    const f = fitViewport(c.width, c.height, a, size.current.w - LEFT_BAND, size.current.h - TOP_BAND, 12);
+    return { ...f, offsetX: f.offsetX + LEFT_BAND, offsetY: f.offsetY + TOP_BAND };
+  }, []);
+
+  const setView = useCallback((v: Viewport) => {
+    const { chart: c, aspect: a, onZoom: z } = latest.current;
+    const before = view.current?.zoom;
+    view.current = keepOnScreen(v, a, c.width, c.height, size.current.w, size.current.h);
+    if (before !== view.current.zoom) z(zoomPercent(view.current));
+    requestDraw();
+  }, [requestDraw]);
+
+  useImperativeHandle(ref, () => {
+    const centre = () => ({ x: size.current.w / 2, y: size.current.h / 2 });
+    return {
+      fit: () => setView(fitView()),
+      actual: () => view.current && setView(actualSize(view.current, size.current.w, size.current.h)),
+      zoomIn: () => view.current && setView(zoomAt(view.current, STEP, centre().x, centre().y)),
+      zoomOut: () => view.current && setView(zoomAt(view.current, 1 / STEP, centre().x, centre().y)),
+    };
+  }, [setView, fitView]);
+
+  // Size and pixel density; the first size fits the chart to the screen.
+  useEffect(() => {
+    const el = wrap.current, cv = canvas.current;
+    if (!el || !cv) return;
+    const ro = new ResizeObserver(([entry]) => {
+      const w = entry!.contentRect.width, h = entry!.contentRect.height;
+      if (w === 0 || h === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      size.current = { w, h };
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      cv.style.width = `${w}px`;
+      cv.style.height = `${h}px`;
+      setView(view.current ?? fitView());
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [setView, fitView]);
+
+  // New cells or colors: rebuild the bitmap and redraw.
+  useEffect(() => {
+    renderer.current.setChart(chart);
+    requestDraw();
+  }, [chart, requestDraw]);
+  useEffect(() => { requestDraw(); }, [aspect, guideThickness, requestDraw]);
+
+  // Touch and mouse.
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    const pick = (x: number, y: number) => {
+      const v = view.current;
+      if (!v) return;
+      const cell = screenToCell(v, latest.current.aspect, x, y);
+      const c = latest.current.chart;
+      const inside = cell.x >= 0 && cell.y >= 0 && cell.x < c.width && cell.y < c.height && x > LEFT_BAND && y > TOP_BAND;
+      highlight.current = inside ? cell : null;
+      latest.current.onCell(highlight.current);
+      requestDraw();
+    };
+    return attachGestures(el, {
+      getViewport: () => view.current!,
+      setViewport: setView,
+      spaceDown: () => space.current,
+      tool: { start: pick, move: pick, end: pick, cancel: () => {} },
+    });
+  }, [setView, requestDraw]);
+
+  // Keyboard (plan §7.3): + / − zoom, 0 fit, 1 = 100 %, Space + drag pans.
+  useEffect(() => {
+    const typing = (e: KeyboardEvent) => e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+    const onDown = (e: KeyboardEvent) => {
+      if (typing(e) || document.querySelector('dialog[open]')) return;
+      const v = view.current;
+      if (!v) return;
+      const cx = size.current.w / 2, cy = size.current.h / 2;
+      if (e.key === ' ') { space.current = true; e.preventDefault(); }
+      else if (e.key === '+' || e.key === '=') setView(zoomAt(v, STEP, cx, cy));
+      else if (e.key === '-' || e.key === '_') setView(zoomAt(v, 1 / STEP, cx, cy));
+      else if (e.key === '0') setView(fitView());
+      else if (e.key === '1') setView(actualSize(v, size.current.w, size.current.h));
+    };
+    const onUp = (e: KeyboardEvent) => { if (e.key === ' ') space.current = false; };
+    window.addEventListener('keydown', onDown);
+    window.addEventListener('keyup', onUp);
+    return () => { window.removeEventListener('keydown', onDown); window.removeEventListener('keyup', onUp); };
+  }, [setView, fitView]);
+
+  useEffect(() => () => { cancelAnimationFrame(frame.current); frame.current = 0; }, []);
+
+  return (
+    <div ref={wrap} className="kg-canvas">
+      <canvas ref={canvas} className="kg-canvas__el" role="img" aria-label={label} />
+    </div>
+  );
+});
