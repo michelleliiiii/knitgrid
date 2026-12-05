@@ -1,6 +1,7 @@
 {
   "app": {
-    "name": "KnitGrid"
+    "name": "KnitGrid",
+    "loading": "Loading…"
   },
   "nav": {
     "library": "Library",
@@ -8,6 +9,21 @@
     "knit": "Knit",
     "settings": "Settings",
     "mainLabel": "Main navigation"
+  },
+  "action": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete"
+  },
+  "unit": {
+    "cm": "cm",
+    "in": "in"
+  },
+  "errors": {
+    "saveFailed": "Could not save. Your change was not stored; please try again.",
+    "storageUnavailable": "KnitGrid cannot open its storage on this device.",
+    "storageUnavailableHint": "Private browsing or full storage can cause this. Try a normal Safari window, or the app installed on the Home Screen."
   },
   "pwa": {
     "updateAvailable": "A new version of KnitGrid is ready.",

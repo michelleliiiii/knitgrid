@@ -2,6 +2,31 @@
 
 ## Phase 1: foundation (in progress)
 
+### Step 1.6: Library screens
+
+- Library tab with three sections: Charts, Yarns, Gauges (section kept in
+  the URL, e.g. `#/library/yarns`).
+- Yarns (LIB-01): add, edit, delete; weight picker (stored as codes, shown
+  translated) or free text; color picker plus hex input; color name; notes.
+  Deleting warns with what links to the yarn; links are removed, colors and
+  numbers stay (LIB-06).
+- Gauges (LIB-02): add, edit, delete; stitch type (stockinette, double
+  knitting in "pairs", other with a name); optional yarn; needle size; counts
+  per 10 cm or per 4 inches, always stored per 10 cm; live cell-shape
+  preview. Deleting keeps the numbers on charts and projects.
+- Charts (LIB-03, LIB-04): list with type, size in cells and in cm/in, last
+  edited; search; sort by last edited or name; open, rename, duplicate
+  ("… copy", new id, derivedFromId), delete with confirmation (a reference
+  image is removed when no other chart uses it). Thumbnails come in Phase 5.
+- Shared parts: modal sheet (full screen on phones, centered on wide
+  screens), confirm dialog, form fields, toast for errors.
+- State with Zustand: settings and library stores load at startup; every
+  change is written to IndexedDB before the screen updates; a visible
+  message if storage cannot be opened.
+- New ids fall back to `crypto.getRandomValues` where `crypto.randomUUID`
+  is missing (plain-http testing on the LAN).
+- 236 tests. iPhone checklist in `docs/TESTING.md`.
+
 ### Step 1.5: backup format
 
 - `src/core/importexport/backupFormat.ts` (pure): the plan §5.5 layout

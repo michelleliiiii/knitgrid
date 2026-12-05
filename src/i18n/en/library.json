@@ -1,6 +1,103 @@
 {
   "page": {
     "title": "Library",
-    "intro": "Your charts, yarns and gauges will appear here."
+    "sections": "Library sections",
+    "charts": "Charts",
+    "yarns": "Yarns",
+    "gauges": "Gauges"
+  },
+  "yarns": {
+    "add": "Add yarn",
+    "empty": "No yarns yet. Add the yarns you knit with; each yarn has one color.",
+    "newTitle": "New yarn",
+    "editTitle": "Edit yarn",
+    "name": "Name",
+    "weight": "Weight",
+    "weightOther": "Other…",
+    "weightCustom": "Weight (your own words)",
+    "color": "Color",
+    "pickColor": "Pick a color",
+    "colorName": "Color name",
+    "notes": "Notes",
+    "optional": "Optional",
+    "delete": "Delete yarn",
+    "deleteTitle": "Delete “{{name}}”?",
+    "notUsed": "This yarn is not used anywhere.",
+    "inUse": "This yarn is linked to: gauges {{gauges}} · charts {{charts}} · projects {{projects}}.",
+    "inUseKeep": "They keep their colors and numbers; only the link to this yarn is removed.",
+    "errors": {
+      "nameRequired": "Enter a name.",
+      "hex": "Enter a color as #RRGGBB, for example #2F8FD8."
+    },
+    "weights": {
+      "lace": "Lace",
+      "fingering": "Fingering",
+      "sport": "Sport",
+      "dk": "DK",
+      "worsted": "Worsted",
+      "aran": "Aran",
+      "bulky": "Bulky",
+      "super-bulky": "Super bulky"
+    }
+  },
+  "gauges": {
+    "add": "Add gauge",
+    "empty": "No gauges yet. A gauge sets the shape of chart cells and the real size of a chart.",
+    "newTitle": "New gauge",
+    "editTitle": "Edit gauge",
+    "stitchType": "Stitch type",
+    "stitchTypeLabel": "Name of the stitch",
+    "types": {
+      "stockinette": "Stockinette",
+      "double-knitting": "Double knitting",
+      "other": "Other"
+    },
+    "yarn": "Yarn",
+    "noYarn": "No yarn",
+    "needle": "Needle size",
+    "measuredOver": "Measured over",
+    "over10cm": "10 cm",
+    "over4in": "4 inches",
+    "per10cm": "10 cm",
+    "per4in": "4 in",
+    "stitchesPer": "Stitches per {{per}}",
+    "pairsPer": "Stitch pairs per {{per}}",
+    "rowsPer": "Rows per {{per}}",
+    "pairsNote": "Double knitting: count stitch pairs (front and back together). One chart cell is one pair.",
+    "cellShape": "Cell shape: {{ratio}} wide for 1 tall",
+    "cellShapeUnknown": "Enter stitches and rows to see the cell shape.",
+    "summary": "{{stitches}} sts × {{rows}} rows / 10 cm",
+    "summaryPairs": "{{stitches}} pairs × {{rows}} rows / 10 cm",
+    "delete": "Delete gauge",
+    "deleteTitle": "Delete this gauge?",
+    "deleteText": "Charts and projects that use it keep their numbers; only the link is removed.",
+    "errors": {
+      "positive": "Enter a number greater than 0."
+    }
+  },
+  "charts": {
+    "empty": "No charts yet. Charts you create in Design (phase 2) or import from a backup will appear here.",
+    "noMatch": "No chart matches your search.",
+    "search": "Search by name",
+    "sort": "Sort by",
+    "sortDate": "Last edited",
+    "sortName": "Name",
+    "untitled": "Untitled",
+    "types": {
+      "simple": "Simple",
+      "double-knitting": "Double knitting"
+    },
+    "size": "{{width}} × {{height}} cells · {{w}} × {{h}} {{unit}}",
+    "edited": "Edited {{date}}",
+    "open": "Open",
+    "rename": "Rename",
+    "renameTitle": "Rename chart",
+    "name": "Name",
+    "nameRequired": "Enter a name.",
+    "duplicate": "Duplicate",
+    "copyName": "{{name}} copy",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteText": "This cannot be undone. Copies placed in other charts and knitting projects made from it are not affected."
   }
 }

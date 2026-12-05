@@ -22,6 +22,9 @@
   --kg-nav-active: #2f5d62;
   --kg-backdrop: #e3ded6; /* area behind a chart */
   --kg-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  --kg-input-bg: #ffffff;
+  --kg-overlay: rgb(20 18 16 / 0.45);
+  --kg-danger-contrast: #ffffff;
 
   --kg-font: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   --kg-touch: 44px; /* minimum touch target (plan 4.6, 7.4) */
@@ -54,6 +57,9 @@
     --kg-nav-active: #7fb8bd;
     --kg-backdrop: #0e0d0c;
     --kg-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+    --kg-input-bg: #2b2926;
+    --kg-overlay: rgb(0 0 0 / 0.6);
+    --kg-danger-contrast: #3a0b08;
   }
 }
 
@@ -75,4 +81,7 @@
   --kg-nav-active: #7fb8bd;
   --kg-backdrop: #0e0d0c;
   --kg-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+  --kg-input-bg: #2b2926;
+  --kg-overlay: rgb(0 0 0 / 0.6);
+  --kg-danger-contrast: #3a0b08;
 }

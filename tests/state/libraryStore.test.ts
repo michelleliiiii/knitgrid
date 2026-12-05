@@ -1,0 +1,85 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { setDbForTests } from '../../src/state/db';
+import { useLibrary, type GaugeDraft, type YarnDraft } from '../../src/state/libraryStore';
+import { useSettings } from '../../src/state/settingsStore';
+import { listEntities, putEntities } from '../../src/storage/repositories';
+import { isUuid } from '../../src/core/model/ids';
+import { freshDb } from '../storage/helpers';
+import { sampleLibrary } from '../fixtures/library';
+import { uid } from '../fixtures/example';
+import type { KnitGridDb } from '../../src/storage/db';
+
+const yarnDraft: YarnDraft = { name: ' Merino ', weight: 'dk', colorHex: '#2f8fd8', colorName: '', notes: ' soft ' };
+const gaugeDraft = (yarnId: string | null): GaugeDraft => ({
+  yarnId, stitchType: 'double-knitting', stitchTypeLabel: 'ignored', needleSize: ' 3.5 mm ', stitchesPer10cm: 22, rowsPer10cm: 30,
+});
+
+let db: KnitGridDb;
+beforeEach(async () => {
+  db = freshDb();
+  setDbForTests(db);
+  useLibrary.setState({ status: 'idle', yarns: [], gauges: [], folders: [], charts: [], projects: [] });
+  await useLibrary.getState().load();
+});
+
+describe('library store', () => {
+  it('creates a yarn: trimmed, hex upper case, empty optional fields left out, saved to the database', async () => {
+    const y = await useLibrary.getState().saveYarn(yarnDraft);
+    expect(isUuid(y.id)).toBe(true);
+    expect(y).toMatchObject({ name: 'Merino', weight: 'dk', colorHex: '#2F8FD8', notes: 'soft' });
+    expect('colorName' in y).toBe(false);
+    expect(await listEntities(db, 'yarn')).toEqual([y]);
+    expect(useLibrary.getState().yarns).toEqual([y]);
+  });
+
+  it('edits keep id and createdAt', async () => {
+    const y = await useLibrary.getState().saveYarn(yarnDraft);
+    const edited = await useLibrary.getState().saveYarn({ ...yarnDraft, name: 'Merino 2' }, y.id);
+    expect(edited).toMatchObject({ id: y.id, createdAt: y.createdAt, name: 'Merino 2' });
+    expect(useLibrary.getState().yarns).toHaveLength(1);
+  });
+
+  it('refuses an invalid yarn and keeps memory unchanged', async () => {
+    await expect(useLibrary.getState().saveYarn({ ...yarnDraft, name: ' ' })).rejects.toThrow();
+    expect(useLibrary.getState().yarns).toEqual([]);
+  });
+
+  it('creates a gauge (label only for "other") and deleting its yarn unlinks it (LIB-06)', async () => {
+    const y = await useLibrary.getState().saveYarn(yarnDraft);
+    const g = await useLibrary.getState().saveGauge(gaugeDraft(y.id));
+    expect(g).toMatchObject({ yarnId: y.id, needleSize: '3.5 mm' });
+    expect('stitchTypeLabel' in g).toBe(false);
+    await useLibrary.getState().deleteYarn(y.id);
+    expect(useLibrary.getState().yarns).toEqual([]);
+    expect(useLibrary.getState().gauges[0]!.yarnId).toBeNull();
+  });
+
+  it('chart actions: rename, duplicate, delete', async () => {
+    const lib = sampleLibrary();
+    await putEntities(db, 'chart', lib.charts);
+    await db.assets.bulkPut(lib.assets);
+    await useLibrary.getState().load();
+    await useLibrary.getState().renameChart(uid(31), ' Shaped 2 ');
+    expect(useLibrary.getState().charts.find((c) => c.id === uid(31))!.name).toBe('Shaped 2');
+    const copy = await useLibrary.getState().duplicateChart(uid(30), 'Example motif copy');
+    expect(copy.derivedFromId).toBe(uid(30));
+    expect(await db.charts.count()).toBe(3);
+    // The copy shares the reference image, so deleting the original keeps it.
+    await useLibrary.getState().deleteChart(uid(30));
+    expect(await db.assets.count()).toBe(1);
+    await useLibrary.getState().deleteChart(copy.id);
+    expect(await db.assets.count()).toBe(0);
+    expect(useLibrary.getState().charts.map((c) => c.id)).toEqual([uid(31)]);
+  });
+});
+
+describe('settings store', () => {
+  it('loads defaults on first run and saves updates', async () => {
+    useSettings.setState({ settings: null });
+    const s = await useSettings.getState().load();
+    expect(s.lengthUnit).toBe('cm');
+    await useSettings.getState().update({ lengthUnit: 'in' });
+    useSettings.setState({ settings: null });
+    expect((await useSettings.getState().load()).lengthUnit).toBe('in');
+  });
+});

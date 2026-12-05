@@ -1,5 +1,8 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { UpdatePrompt } from '../../pwa/UpdatePrompt';
+import { startApp } from '../../state/startup';
+import { Toast } from '../components/Toast';
 import { DesignPage } from '../design/DesignPage';
 import { KnitPage } from '../knit/KnitPage';
 import { LibraryPage } from '../library/LibraryPage';
@@ -15,16 +18,36 @@ const PAGES: Record<Tab, () => ReactNode> = {
   settings: SettingsPage,
 };
 
+type Boot = 'loading' | 'ready' | 'error';
+
 export function App() {
+  const { t } = useTranslation();
   const [tab, setTab] = useTab();
+  const [boot, setBoot] = useState<Boot>('loading');
+
+  useEffect(() => {
+    startApp().then(
+      () => setBoot('ready'),
+      (e: unknown) => { console.error(e); setBoot('error'); },
+    );
+  }, []);
+
   const CurrentPage = PAGES[tab];
   return (
     <div className="kg-shell">
       <main className="kg-main">
-        <CurrentPage />
+        {boot === 'ready' && <CurrentPage />}
+        {boot === 'loading' && <p className="kg-boot" role="status">{t('app.loading')}</p>}
+        {boot === 'error' && (
+          <div className="kg-boot" role="alert">
+            <p><strong>{t('errors.storageUnavailable')}</strong></p>
+            <p>{t('errors.storageUnavailableHint')}</p>
+          </div>
+        )}
       </main>
       <NavBar current={tab} onSelect={setTab} />
       <UpdatePrompt />
+      <Toast dismissLabel={t('pwa.dismiss')} />
     </div>
   );
 }

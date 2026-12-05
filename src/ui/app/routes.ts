@@ -11,3 +11,8 @@ export function parseTab(hash: string): Tab {
 export function tabHash(tab: Tab): string {
   return `#/${tab}`;
 }
+
+/** Second part of the hash: "#/library/yarns" -> "yarns" (or "" when absent). */
+export function parseSub(hash: string): string {
+  return hash.replace(/^#\/?/, '').split(/[?]/)[0]?.split('/')[1] ?? '';
+}

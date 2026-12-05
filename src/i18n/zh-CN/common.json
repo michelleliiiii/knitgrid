@@ -1,6 +1,7 @@
 {
   "app": {
-    "name": "KnitGrid"
+    "name": "KnitGrid",
+    "loading": "正在加载…"
   },
   "nav": {
     "library": "资料库",
@@ -8,6 +9,21 @@
     "knit": "编织",
     "settings": "设置",
     "mainLabel": "主导航"
+  },
+  "action": {
+    "save": "保存",
+    "cancel": "取消",
+    "close": "关闭",
+    "delete": "删除"
+  },
+  "unit": {
+    "cm": "厘米",
+    "in": "英寸"
+  },
+  "errors": {
+    "saveFailed": "无法保存。你的修改没有被存储，请重试。",
+    "storageUnavailable": "KnitGrid 无法打开本设备上的存储。",
+    "storageUnavailableHint": "无痕浏览或存储空间已满可能导致此问题。请使用普通 Safari 窗口，或使用添加到主屏幕的应用。"
   },
   "pwa": {
     "updateAvailable": "KnitGrid 新版本已就绪。",
