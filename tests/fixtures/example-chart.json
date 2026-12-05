@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "6f1c2a9e-0f43-4a7b-9d52-2d3f6b8e1a10",
+  "name": "Example motif",
+  "type": "double-knitting",
+  "width": 5, "height": 4,
+  "gauge": { "stitchesPer10cm": 22, "rowsPer10cm": 30 },
+  "palette": [ { "id": 0, "hex": "#FFFFFF" }, { "id": 1, "hex": "#2F8FD8" } ],
+  "backgroundColorId": 0,
+  "startSide": "right",
+  "guideInterval": 5,
+  "folderId": null,
+  "referenceImage": null,
+  "objects": [],
+  "cellsBase64": "AAABAAAAAQEBAAEBAAEBAAAAAAA=",
+  "createdAt": "2026-12-04T22:00:00Z",
+  "updatedAt": "2026-12-04T22:00:00Z"
+}

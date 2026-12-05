@@ -2,7 +2,23 @@
 
 ## Phase 1: foundation (in progress)
 
-### Step 1.1: app scaffold (in testing)
+### Step 1.2: core data model
+
+- `src/core/model`: entity types from plan §5.2 plus the agreed
+  `KnitProject.lastOpenedAt` and `AppSettings.autoAdvance` (default off);
+  reserved cell values, limits and defaults (§8, §13.1); UUID, date and hex
+  checks; pure base64 for `cellsBase64`; validators for every entity
+  (palette rules §5.4, size limits D-09, NO_STITCH only in Simple charts
+  D-32, never in objects D-35); schema-version check and migration
+  framework (§4.4, §5.5); factories that take ids and timestamps as input.
+- `src/core/gauge/aspect.ts`: cell aspect, physical size, cells from a
+  length, per-4-inch and inch conversions.
+- `src/core/knit/coords.ts`: storage ↔ knitting row/column numbers, row
+  start side for flat/loop, knitting order (§2.2).
+- Appendix A chart kept as a test fixture. 109 tests.
+- `AppSettings` also carries `schemaVersion`, like all persisted data.
+
+### Step 1.1: app scaffold (done)
 
 - Vite 8 + React 19 + TypeScript 6 (strict) project, Vitest, ESLint.
   TypeScript stays on 6.0 because typescript-eslint does not support 7 yet.

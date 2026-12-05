@@ -1,0 +1,224 @@
+// Entity types (plan §5.2). Field names and meanings are normative.
+// Agreed additions: KnitProject.lastOpenedAt, AppSettings.autoAdvance.
+
+export type UUID = string;
+/** ISO 8601 UTC timestamp, e.g. "2026-12-04T22:00:00.000Z". */
+export type IsoDate = string;
+
+export interface Base {
+  id: UUID;
+  createdAt: IsoDate;
+  updatedAt: IsoDate;
+}
+
+export interface Yarn extends Base {
+  name: string;
+  /** Free text or picker value: "fingering", "DK", "worsted"... */
+  weight: string;
+  /** "#RRGGBB", exactly one color per yarn. */
+  colorHex: string;
+  colorName?: string;
+  notes?: string;
+}
+
+export const STITCH_TYPES = ['stockinette', 'double-knitting', 'other'] as const;
+export type StitchType = (typeof STITCH_TYPES)[number];
+
+export interface Gauge extends Base {
+  yarnId: UUID | null;
+  stitchType: StitchType;
+  /** Used when stitchType === 'other'. */
+  stitchTypeLabel?: string;
+  /** Free text, e.g. "3.5 mm". */
+  needleSize: string;
+  /** Double knitting: stitch PAIRS per 10 cm. */
+  stitchesPer10cm: number;
+  rowsPer10cm: number;
+}
+
+/** Single level, no nesting (A-06). */
+export interface Folder extends Base {
+  name: string;
+}
+
+export const CHART_TYPES = ['simple', 'double-knitting'] as const;
+export type ChartType = (typeof CHART_TYPES)[number];
+
+export const START_SIDES = ['right', 'left'] as const;
+export type StartSide = (typeof START_SIDES)[number];
+
+export interface PaletteColor {
+  /** 0..63, stable for the life of the chart, never reused while cells use it. */
+  id: number;
+  hex: string;
+  yarnId?: UUID;
+  name?: string;
+}
+
+export interface GaugeSnapshot {
+  stitchesPer10cm: number;
+  rowsPer10cm: number;
+  sourceGaugeId?: UUID;
+  label?: string;
+}
+
+export interface ReferenceImage {
+  /** Content hash of the image bytes (= Asset.id). */
+  assetId: string;
+  /** Position in cell units (top-left). */
+  x: number;
+  y: number;
+  /** 1 = one image pixel equals one cell width. */
+  scale: number;
+  /** 0..1 */
+  opacity: number;
+  visible: boolean;
+}
+
+/** An "object": a copy of a small chart placed on a larger chart. */
+export interface PlacedChart {
+  id: UUID;
+  name: string;
+  /** Top-left in host cell coordinates (may be partly outside). */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Host palette ids, or TRANSPARENT (255). Never NO_STITCH. */
+  cells: Uint8Array;
+  visible: boolean;
+  locked: boolean;
+  /** Informational only, never used for syncing. */
+  sourceChartId?: UUID;
+}
+
+export interface Chart extends Base {
+  schemaVersion: number;
+  name: string;
+  folderId: UUID | null;
+  type: ChartType;
+  /** 1..500 x 1..2000 */
+  width: number;
+  height: number;
+  gauge: GaugeSnapshot;
+  /** Double knitting: exactly 2. */
+  palette: PaletteColor[];
+  /** Id of a palette color. */
+  backgroundColorId: number;
+  /** length = width*height, row-major, y=0 is the TOP row. */
+  cells: Uint8Array;
+  /** Numbering origin, default 'right'. */
+  startSide: StartSide;
+  /** Default 5. */
+  guideInterval: number;
+  referenceImage: ReferenceImage | null;
+  /** Bottom -> top stacking order. */
+  objects: PlacedChart[];
+  /** Set by Duplicate. */
+  derivedFromId?: UUID;
+}
+
+export const CONSTRUCTIONS = ['flat', 'loop'] as const;
+export type Construction = (typeof CONSTRUCTIONS)[number];
+
+/** Rows are knitting row numbers (1 = bottom); range is inclusive. */
+export interface RowTag {
+  id: UUID;
+  label: string;
+  colorHex?: string;
+  fromRow: number;
+  toRow: number;
+}
+
+/** Frozen flattened chart used by a project (D-24). */
+export interface ChartSnapshot {
+  originChartId?: UUID;
+  type: ChartType;
+  width: number;
+  height: number;
+  palette: PaletteColor[];
+  backgroundColorId: number;
+  gauge: GaugeSnapshot;
+  cells: Uint8Array;
+}
+
+export const VIEW_MODES = ['working', 'whole'] as const;
+export type ViewMode = (typeof VIEW_MODES)[number];
+
+export interface KnitProject extends Base {
+  name: string;
+  /** null = counter-only project (D-23). */
+  chart: ChartSnapshot | null;
+  yarnIds: UUID[];
+  gaugeId: UUID | null;
+  gauge?: GaugeSnapshot;
+  construction: Construction;
+  startSide: StartSide;
+  /** Default 5. */
+  unitSize: number;
+  /** Counter-only: optional. */
+  totalRows?: number;
+  /** 1-based, row 1 = bottom row. */
+  currentRow: number;
+  /** Unit indexes (0-based, knitting order) done in currentRow. */
+  completedUnits: number[];
+  /** Optional manual stitch counter for currentRow. */
+  stitchInRow: number | null;
+  /** The eye button. */
+  viewMode: ViewMode;
+  tags: RowTag[];
+  notes?: string;
+  /** When the tracker was last opened (KNT-02). Not part of import comparisons. */
+  lastOpenedAt?: IsoDate;
+}
+
+/** An image used as a chart's reference layer. id = SHA-256 of the bytes (hex). */
+export interface Asset {
+  id: string;
+  mimeType: 'image/png' | 'image/jpeg';
+  bytes: Uint8Array;
+  createdAt: IsoDate;
+}
+
+export const ENTITY_KINDS = ['yarn', 'gauge', 'folder', 'chart', 'project'] as const;
+export type EntityKind = (typeof ENTITY_KINDS)[number];
+
+export interface EntityByKind {
+  yarn: Yarn;
+  gauge: Gauge;
+  folder: Folder;
+  chart: Chart;
+  project: KnitProject;
+}
+
+/** One slot per entity id, overwritten each time (plan §5.6, BKP-03). */
+export interface PreviousVersion<K extends EntityKind = EntityKind> {
+  kind: K;
+  entityId: UUID;
+  savedAt: IsoDate;
+  data: EntityByKind[K];
+}
+
+export const LANGUAGES = ['en', 'zh-CN'] as const;
+export type AppLanguage = (typeof LANGUAGES)[number];
+export const THEMES = ['system', 'light', 'dark'] as const;
+export type Theme = (typeof THEMES)[number];
+export const LENGTH_UNITS = ['cm', 'in'] as const;
+export type LengthUnit = (typeof LENGTH_UNITS)[number];
+
+/** Single record, not exported as an entity. */
+export interface AppSettings {
+  schemaVersion: number;
+  language: AppLanguage;
+  theme: Theme;
+  lengthUnit: LengthUnit;
+  guideThickness: number;
+  keepAwake: boolean;
+  /** 0 = reminder off. */
+  backupReminderDays: number;
+  lastBackupAt?: IsoDate;
+  lastChangeAt?: IsoDate;
+  screenLockEnabled: boolean;
+  /** Tracker: go to the next row automatically when all units are done (KNT-09). Default off. */
+  autoAdvance: boolean;
+}
