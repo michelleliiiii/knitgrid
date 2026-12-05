@@ -2,6 +2,26 @@
 
 ## Phase 1: foundation (in progress)
 
+### Step 1.4: storage
+
+- Dexie 4 (IndexedDB) with one table per entity type plus settings and
+  previous versions (plan §5.1). Cells and image bytes stored as Uint8Array.
+- `src/storage`: validated reads and writes (`repositories.ts`); atomic import
+  that reads, merges and writes in one transaction and rolls back on any
+  failure (`importer.ts`, BKP-02); one-tap duplicate merge; previous-version
+  restore that swaps with the current version (`previousVersions.ts`, BKP-03);
+  settings with first-run defaults and repair of damaged fields
+  (`settings.ts`); persistent-storage request and usage status
+  (`persistence.ts`, BKP-05); delete all data, keeping preferences
+  (`maintenance.ts`, SET-05).
+- `src/state/autosave.ts`: debounced autosave per key (500 ms charts, 300 ms
+  progress), flush on page hide, no overlapping saves, failed saves kept,
+  retried and shown as an error until one succeeds (plan §4.8).
+- Import: an imported folder rename that clashes with another folder's name
+  is renamed "Name (2)" and listed in the report (owner decision).
+- Tests use fake-indexeddb (test-only). 200 tests.
+- Not yet connected to the screens; that happens in steps 1.6 and 1.7.
+
 ### Step 1.3: core import logic
 
 - `src/core/importexport`, all pure and synchronous:

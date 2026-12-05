@@ -18,6 +18,7 @@
 //  (d) Otherwise create it with its own id.
 // lastOpenedAt is never compared; when two copies meet, the later one is kept.
 
+import { isFolderNameTaken, uniqueFolderName } from '../model/folders';
 import { isAssetId, isIsoDate } from '../model/ids';
 import type {
   Asset, Base, Chart, EntityByKind, EntityKind, Folder, Gauge, IsoDate, KnitProject, PreviousVersion, UUID, Yarn,
@@ -78,6 +79,8 @@ export interface ImportReport {
   /** Could not be read; nothing was written for these. */
   unreadable: { kind: EntityKind | 'asset'; id?: string; name?: string; issues: ValidationIssue[] }[];
   assets: { added: number; skipped: number };
+  /** Imported folders renamed because another folder already had that exact name. */
+  renamed: { kind: 'folder'; id: UUID; from: string; to: string }[];
 }
 
 export interface ImportPlan {
@@ -174,7 +177,7 @@ export function mergeImport(incoming: IncomingData, local: LocalData, opts: Impo
   const remap = emptyRemap();
   const report: ImportReport = {
     added: [], updated: [], keptLocal: [], skipped: [], merged: [], possibleDuplicates: [], unreadable: [],
-    assets: { added: 0, skipped: 0 },
+    assets: { added: 0, skipped: 0 }, renamed: [],
   };
   const put = new Map<EntityKind, Map<UUID, Base>>(IMPORT_ORDER.map((k) => [k, new Map()]));
   const previous = new Map<string, PreviousVersion>();
@@ -216,8 +219,10 @@ export function mergeImport(incoming: IncomingData, local: LocalData, opts: Impo
           if (merged !== existing) write(merged, false);
         } else if (time(e.updatedAt) > time(existing.updatedAt)) {
           keepPrevious(existing);
-          write(withLastOpened(e, opened), false);
-          report.updated.push(item(kind, e));
+          let winner = withLastOpened(e, opened);
+          if (kind === 'folder') winner = renameIfTaken(winner as Folder, state.byId as Map<UUID, Folder>, report, opts.now) as typeof winner;
+          write(winner, false);
+          report.updated.push(item(kind, winner));
         } else {
           keepPrevious(e);
           report.keptLocal.push(item(kind, existing));
@@ -272,6 +277,19 @@ export function mergeImport(incoming: IncomingData, local: LocalData, opts: Impo
   const putOut = {} as ImportPlan['put'];
   for (const k of IMPORT_ORDER) (putOut as Record<EntityKind, Base[]>)[k] = [...put.get(k)!.values()];
   return { put: putOut, assets, previousVersions: [...previous.values()], remap, report };
+}
+
+/**
+ * Folder names must be unique (owner decision). Only an imported rename of an
+ * existing folder can clash (an exact name match under another id is merged
+ * in (b)), so the incoming folder is renamed "Name (2)" and the report says so.
+ */
+function renameIfTaken(f: Folder, folders: Map<UUID, Folder>, report: ImportReport, now: IsoDate): Folder {
+  const others = [...folders.values()].filter((o) => o.id !== f.id);
+  if (!isFolderNameTaken(f.name, others)) return f;
+  const name = uniqueFolderName(f.name, others);
+  report.renamed.push({ kind: 'folder', id: f.id, from: f.name, to: name });
+  return { ...f, name, updatedAt: now };
 }
 
 function assetIssues(v: unknown): ValidationIssue[] {

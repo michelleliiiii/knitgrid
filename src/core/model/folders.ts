@@ -25,3 +25,16 @@ export function checkFolderName(name: string, folders: readonly Folder[], except
   if (folderNameKey(name) === '') return 'empty';
   return isFolderNameTaken(name, folders, exceptId) ? 'taken' : null;
 }
+
+/**
+ * `name` if no other folder has it, otherwise "name (2)", "name (3)", ...
+ * (the first free one). Used when an import would create a clash.
+ */
+export function uniqueFolderName(name: string, folders: readonly Folder[]): string {
+  const base = folderNameKey(name);
+  if (!isFolderNameTaken(base, folders)) return base;
+  for (let n = 2; ; n++) {
+    const candidate = `${base} (${n})`;
+    if (!isFolderNameTaken(candidate, folders)) return candidate;
+  }
+}

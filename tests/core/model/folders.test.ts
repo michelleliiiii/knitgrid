@@ -30,3 +30,13 @@ describe('folder names (owner decision: case-sensitive, no exact duplicates)', (
     expect(checkFolderName('   ', folders)).toBe('empty');
   });
 });
+
+describe('uniqueFolderName', () => {
+  it('returns the name when free, else the first free "(n)"', async () => {
+    const { uniqueFolderName } = await import('../../../src/core/model/folders');
+    expect(uniqueFolderName('Socks', folders)).toBe('Socks');
+    expect(uniqueFolderName('Scarf', folders)).toBe('Scarf (2)');
+    const more = [...folders, createFolder({ id: uid(3), now: at(0) }, 'Scarf (2)')];
+    expect(uniqueFolderName('Scarf', more)).toBe('Scarf (3)');
+  });
+});
