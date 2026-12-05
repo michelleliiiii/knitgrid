@@ -1,8 +1,12 @@
 # Changelog
 
-## Phase 1: foundation (in progress)
+## Phase 1: foundation (done)
 
-### Step 1.7: backup screens and settings (Phase 1 complete, in testing)
+Owner iPhone test passed on 2026-12-05: back up to Files, delete all data,
+import, import again with no duplicates (exit criterion, S4 so far),
+language switch, units, storage status, install banner, airplane mode.
+
+### Step 1.7: backup screens and settings
 
 - Library → Backup (LIB-08): back up everything or selected charts (with
   related projects); the iPhone Share sheet saves the zip to Files or
