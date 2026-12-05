@@ -7,7 +7,7 @@ knitting, and tracking progress while knitting from them.
 
 - Phase 0 (touch spike): done. See [spike/README.md](spike/README.md).
 - Phase 1 (foundation): done (iPhone test passed).
-- Phase 2 (chart editor): next.
+- Phase 2 (chart editor): step 2.1 (core drawing) done.
 
 Live app (after the first deploy): https://michelleliiiii.github.io/knitgrid/
 

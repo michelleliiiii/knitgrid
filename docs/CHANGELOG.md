@@ -1,5 +1,25 @@
 # Changelog
 
+## Phase 2: chart editor (in progress)
+
+### Step 2.1: core drawing
+
+- `src/core/chart`, pure with tests:
+  - `edits.ts`, `history.ts`: every change is an Edit — painted cells as a diff
+    (positions, old and new values), structural changes as the chart content
+    before and after; undo/redo with at most 200 steps, a new edit clears redo
+    (plan §4.7, ED-17).
+  - `geometry.ts`, `stroke.ts`: lines between pointer samples so drags have
+    no gaps; square brush 1–9; a stroke paints live into a copy and becomes
+    one undo step when the finger lifts, or is dropped if cancelled (ED-01/02).
+  - `fill.ts`: 4-connected bucket fill, no-op when already filled (ED-04).
+  - `shapes.ts`: rectangle, ellipse/circle and triangle, outline or filled,
+    symmetric, square constraint (ED-05/06).
+  - `mirror.ts`: vertical and/or horizontal axis on a cell boundary or through
+    a cell centre; mirrored painting; copy left↔right and top↔bottom (ED-08).
+  - `stitches.ts`: real stitches per row and change from the row below (NS-06).
+- 299 tests (a 500 × 2000 fill takes well under 2 s in Node).
+
 ## Phase 1: foundation (done)
 
 Owner iPhone test passed on 2026-12-05: back up to Files, delete all data,
