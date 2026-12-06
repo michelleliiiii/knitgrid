@@ -18,6 +18,27 @@ export type RenderChart = Pick<Chart, 'width' | 'height' | 'cells' | 'palette' |
 export const TOP_BAND = 20;
 export const LEFT_BAND = 30;
 
+/** Number bands on each side of the canvas, in CSS px. */
+export interface Bands { top: number; bottom: number; left: number; right: number }
+/** Editor (ED-19): numbers on the top and left. */
+export const EDITOR_BANDS: Bands = { top: TOP_BAND, bottom: 0, left: LEFT_BAND, right: 0 };
+/** Tracker (KNT-06): row numbers on both sides, column numbers top and bottom. */
+export const TRACKER_BANDS: Bands = { top: 20, bottom: 20, left: 38, right: 38 };
+
+/** The current row and its units in the tracker (KNT-04, KNT-07, KNT-08). */
+export interface TrackerMarks {
+  /** Storage y of the current row; null when the project is finished. */
+  row: number | null;
+  /** Working view: rows already knitted (below the current one) are dimmed. */
+  dimFinished: boolean;
+  /** Storage x of stitches in done units of the current row. */
+  done: readonly number[];
+  /** Storage x of the stitches of the first unit not done. */
+  current: readonly number[];
+  /** Where the current row starts (the arrow points from there along the row). */
+  startsAt: 'left' | 'right';
+}
+
 const MISSING_FILL: [number, number, number] = [217, 217, 217]; // NS-02: light gray (#D9D9D9), hatched when large enough
 const GRID_MIN_PX = 8;
 const HATCH_MIN_PX = 6;
@@ -39,9 +60,13 @@ export interface DrawOptions {
   imageActive?: boolean | undefined;
   /** Frame of the inserted chart being worked on (CMP-04), in cells; may reach outside the chart. */
   objectFrame?: { x: number; y: number; width: number; height: number } | null | undefined;
+  /** Number bands; default EDITOR_BANDS. */
+  bands?: Bands | undefined;
+  /** Tracker overlays. */
+  tracker?: TrackerMarks | undefined;
 }
 
-interface Theme { backdrop: string; band: string; bandText: string; border: string; accent: string }
+interface Theme { backdrop: string; band: string; bandText: string; border: string; accent: string; accentText: string; text: string }
 
 function readTheme(el: Element): Theme {
   const s = getComputedStyle(el);
@@ -52,6 +77,8 @@ function readTheme(el: Element): Theme {
     bandText: v('--kg-text-muted', '#5c574f'),
     border: v('--kg-border', '#d6d0c7'),
     accent: v('--kg-accent', '#2f5d62'),
+    accentText: v('--kg-accent-contrast', '#ffffff'),
+    text: v('--kg-text', '#1f1d1a'),
   };
 }
 
@@ -228,6 +255,8 @@ export class ChartRenderer {
         ctx.restore();
       }
 
+      if (opts.tracker) drawTrackerMarks(ctx, opts.tracker, c, v, w, h, vis, theme);
+
       if (opts.image && opts.imageActive) drawImageFrame(ctx, opts.image, v, w, aspect, theme.accent);
 
       // Selection rectangle (ED-07) or the inserted chart's frame (CMP-04):
@@ -254,20 +283,29 @@ export class ChartRenderer {
       }
     }
 
-    this.drawMargins(ctx, c, v, w, h, viewW, viewH, theme, vis);
+    this.drawMargins(ctx, c, v, w, h, viewW, viewH, theme, vis, opts.bands ?? EDITOR_BANDS, opts.tracker);
   }
 
-  /** Row and column numbers at each guide line and at the edges, in fixed bands (ED-19). */
+  /**
+   * Row and column numbers at each guide line and at the edges, in fixed bands
+   * (ED-19; tracker KNT-06: rows on both sides, columns top and bottom). In the
+   * tracker the current row's number is shown in an accent tag with an arrow on
+   * the side where the row starts (KNT-07).
+   */
   private drawMargins(
     ctx: CanvasRenderingContext2D, c: RenderChart, v: Viewport, w: number, h: number, viewW: number, viewH: number,
-    theme: Theme, vis: ReturnType<typeof visibleCells>,
+    theme: Theme, vis: ReturnType<typeof visibleCells>, b: Bands, tracker: TrackerMarks | undefined,
   ) {
     ctx.fillStyle = theme.band;
-    ctx.fillRect(0, 0, viewW, TOP_BAND);
-    ctx.fillRect(0, 0, LEFT_BAND, viewH);
+    if (b.top) ctx.fillRect(0, 0, viewW, b.top);
+    if (b.bottom) ctx.fillRect(0, viewH - b.bottom, viewW, b.bottom);
+    if (b.left) ctx.fillRect(0, 0, b.left, viewH);
+    if (b.right) ctx.fillRect(viewW - b.right, 0, b.right, viewH);
     ctx.fillStyle = theme.border;
-    ctx.fillRect(0, TOP_BAND - 1, viewW, 1);
-    ctx.fillRect(LEFT_BAND - 1, 0, 1, viewH);
+    if (b.top) ctx.fillRect(0, b.top - 1, viewW, 1);
+    if (b.bottom) ctx.fillRect(0, viewH - b.bottom, viewW, 1);
+    if (b.left) ctx.fillRect(b.left - 1, 0, 1, viewH);
+    if (b.right) ctx.fillRect(viewW - b.right, 0, 1, viewH);
     if (!vis) return;
 
     ctx.font = '11px system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
@@ -278,32 +316,102 @@ export class ChartRenderer {
     // Columns: numbered from column 1 on the start side.
     const n = visibleGuideInterval(c.guideInterval, Math.min(w, h));
     const wanted = (k: number, total: number) => k === 1 || k === total || k % n === 0;
-    let lastRight = LEFT_BAND;
-    const colOrder: number[] = [];
-    for (let x = vis.x0; x <= vis.x1; x++) colOrder.push(x);
-    for (const x of colOrder) {
+    let lastRight = b.left;
+    for (let x = vis.x0; x <= vis.x1; x++) {
       const k = columnNumber(x, c.width, c.startSide);
       if (!wanted(k, c.width)) continue;
       const cx = v.offsetX + (x + 0.5) * w;
       const label = String(k);
       const half = ctx.measureText(label).width / 2 + 2;
-      if (cx - half < lastRight || cx + half > viewW) continue;
-      ctx.fillText(label, cx, TOP_BAND / 2);
+      if (cx - half < lastRight || cx + half > viewW - b.right) continue;
+      if (b.top) ctx.fillText(label, cx, b.top / 2);
+      if (b.bottom) ctx.fillText(label, cx, viewH - b.bottom / 2);
       lastRight = cx + half;
     }
 
-    // Rows: row 1 is the bottom row.
-    ctx.textAlign = 'right';
-    let lastBottom = TOP_BAND;
+    // Rows: row 1 is the bottom row. The current row (tracker) always wins its space.
+    const current = tracker?.row ?? null;
+    const curCy = current !== null ? v.offsetY + (current + 0.5) * h : null;
+    const tagH = Math.max(16, Math.min(22, h));
+    let lastBottom = b.top;
     for (let y = vis.y0; y <= vis.y1; y++) {
       const k = rowNumber(y, c.height);
-      if (!wanted(k, c.height)) continue;
+      if (y === current || !wanted(k, c.height)) continue;
       const cy = v.offsetY + (y + 0.5) * h;
-      if (cy - 6 < lastBottom || cy + 6 > viewH) continue;
-      ctx.fillText(String(k), LEFT_BAND - 4, cy);
+      if (cy - 6 < lastBottom || cy + 6 > viewH - b.bottom) continue;
+      if (curCy !== null && Math.abs(cy - curCy) < tagH / 2 + 7) continue;
+      if (b.left) { ctx.textAlign = 'right'; ctx.fillText(String(k), b.left - 4, cy); }
+      if (b.right) { ctx.textAlign = 'left'; ctx.fillText(String(k), viewW - b.right + 4, cy); }
       lastBottom = cy + 6;
     }
+
+    if (tracker && current !== null && curCy !== null && curCy > b.top && curCy < viewH - b.bottom) {
+      const label = String(rowNumber(current, c.height));
+      ctx.font = 'bold 12px system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      for (const side of ['left', 'right'] as const) {
+        const bw = side === 'left' ? b.left : b.right;
+        if (!bw) continue;
+        const x0 = side === 'left' ? 0 : viewW - bw;
+        const start = side === tracker.startsAt;
+        const top = curCy - tagH / 2;
+        if (start) {
+          // An accent tag pointing into the chart: the row starts here and runs this way.
+          const tip = 7;
+          ctx.fillStyle = theme.accent;
+          ctx.beginPath();
+          if (side === 'left') {
+            ctx.moveTo(x0 + 1, top); ctx.lineTo(x0 + bw - tip, top); ctx.lineTo(x0 + bw, curCy);
+            ctx.lineTo(x0 + bw - tip, top + tagH); ctx.lineTo(x0 + 1, top + tagH);
+          } else {
+            ctx.moveTo(x0 + bw - 1, top); ctx.lineTo(x0 + tip, top); ctx.lineTo(x0, curCy);
+            ctx.lineTo(x0 + tip, top + tagH); ctx.lineTo(x0 + bw - 1, top + tagH);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = theme.accentText;
+          ctx.textAlign = 'center';
+          ctx.fillText(label, side === 'left' ? x0 + (bw - tip) / 2 : x0 + tip + (bw - tip) / 2, curCy);
+        } else {
+          ctx.fillStyle = theme.text;
+          ctx.textAlign = 'center';
+          ctx.fillText(label, x0 + bw / 2, curCy);
+        }
+      }
+    }
   }
+}
+
+/** Tracker overlays (KNT-04, KNT-08): finished rows dimmed, done units faded, current unit and row outlined. */
+function drawTrackerMarks(
+  ctx: CanvasRenderingContext2D, t: TrackerMarks, c: RenderChart, v: Viewport, w: number, h: number,
+  vis: NonNullable<ReturnType<typeof visibleCells>>, theme: Theme,
+) {
+  if (t.row === null) return;
+  const left = v.offsetX + vis.x0 * w, width = (vis.x1 - vis.x0 + 1) * w;
+  ctx.save();
+  ctx.fillStyle = theme.backdrop;
+  if (t.dimFinished && t.row + 1 <= vis.y1) {
+    const y0 = Math.max(t.row + 1, vis.y0);
+    ctx.globalAlpha = 0.6;
+    ctx.fillRect(left, v.offsetY + y0 * h, width, (vis.y1 - y0 + 1) * h);
+  }
+  const rowTop = v.offsetY + t.row * h;
+  if (t.done.length) {
+    ctx.globalAlpha = 0.55;
+    for (const x of t.done) ctx.fillRect(v.offsetX + x * w, rowTop, w, h);
+  }
+  ctx.globalAlpha = 1;
+  // The current row: black and white so it shows over any color.
+  ctx.lineWidth = 3; ctx.strokeStyle = '#000000';
+  ctx.strokeRect(v.offsetX, rowTop, c.width * w, h);
+  ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffffff';
+  ctx.strokeRect(v.offsetX, rowTop, c.width * w, h);
+  if (t.current.length) {
+    const x0 = Math.min(...t.current), x1 = Math.max(...t.current);
+    ctx.lineWidth = 3; ctx.strokeStyle = theme.accent;
+    ctx.strokeRect(v.offsetX + x0 * w - 1.5, rowTop - 1.5, (x1 - x0 + 1) * w + 3, h + 3);
+  }
+  ctx.restore();
 }
 
 /** Draws the reference image: mirrored first, then turned clockwise, at its opacity. */

@@ -67,7 +67,10 @@
     "previous": "Previous row",
     "next": "Next row",
     "finished": "Finished!",
-    "nextStep": "The chart view and the units come in the next step.",
-    "notFound": "This project no longer exists."
+    "notFound": "This project no longer exists.",
+    "wholeView": "Show the whole chart",
+    "workingView": "Show the rows being worked",
+    "squareCells": "Square cells (instead of the true stitch shape)",
+    "chartLabel": "Chart of {{name}}"
   }
 }

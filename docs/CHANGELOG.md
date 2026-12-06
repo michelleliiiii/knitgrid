@@ -2,6 +2,21 @@
 
 ## Phase 4: row tracker (in progress)
 
+### Step 4.3: tracker chart view
+
+- Own canvas for the tracker (`ui/knit/TrackerCanvas.tsx`, same renderer): one finger
+  pans, two fingers pan and pinch.
+- Working view (KNT-04): cells at least 100 % (larger when the chart fits), the current
+  row in the middle (a tall chart never shows empty space below row 1), knitted rows
+  dimmed, the current unit kept in view (KNT-05 auto-scroll). Whole view: the full width
+  fits; the eye button in the bottom bar switches (saved in the project).
+- True stitch shape from the project's gauge, or square cells (header button; saved).
+- Guide lines every unit size from the start side; row numbers on both sides, column
+  numbers top and bottom (KNT-06). The current row's number is an accent tag on the side
+  where the row starts, pointing along the row (KNT-07). Missing cells hatched (NS-09).
+- Current row outlined; done units faded and the current unit outlined (ready for 4.4).
+- `core/view/trackerView.ts` (zoom and following the row), with tests.
+
 ### Step 4.2: projects in the Knit tab
 
 - Knit tab: project list (KNT-02) with a small picture, "Row 12 of 40 · 28 %" (or

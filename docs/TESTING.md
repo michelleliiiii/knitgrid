@@ -237,3 +237,24 @@ fingers, not a desktop browser.
    the form opens in the Knit tab with that chart.
 7. **New project** with "No chart (row counter only)", total rows 3: Next three times
    shows **Finished!**; Start works without a gauge ("Add a gauge" off).
+
+## Step 4.3 check (iPhone): tracker chart view
+
+Use a big chart (for example the 170 × 800 one) and a small one (15 × 15).
+1. Start a project from the big chart (Flat, start side right, unit size 10). The tracker
+   shows the bottom rows: row 1 near the bottom, outlined, with an accent tag "1" on the
+   **right** pointing left. The first 10 stitches from the right are outlined.
+2. Guide lines every 10 stitches counted from the right and every 10 rows from the
+   bottom; row numbers on both sides, column numbers on top and bottom.
+3. **Next row**: row 2's tag is on the **left** pointing right, the view jumps to the left
+   edge, row 1 is dimmed.
+4. One finger drags the chart around; two fingers pinch-zoom. Next row brings the view
+   back to the current row.
+5. Eye button (bottom right): the whole width fits; the current row is still outlined.
+   Tap again: back to the working view.
+6. Grid button (top right): cells turn square; tap again: true stitch shape. Close and
+   reopen the project: view and cell shape are kept.
+7. A shaped chart (missing stitches): missing cells are hatched; the outlined unit skips
+   them.
+8. Small chart (15 × 15): cells fill the width, the whole chart is centred.
+9. Turn the phone sideways and back: the current row stays in view.
