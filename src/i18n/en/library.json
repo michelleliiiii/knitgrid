@@ -112,7 +112,8 @@
     "deleteText": "This cannot be undone. Copies placed in other charts and knitting projects made from it are not affected.",
     "restore": "Restore previous version",
     "restored": "The previous version is back. Restoring again switches back.",
-    "more": "More for {{name}}"
+    "more": "More for {{name}}",
+    "startKnitting": "Start knitting"
   },
   "backup": {
     "exportHelp": "Make one zip file with your charts, yarns, gauges and projects.",

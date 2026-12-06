@@ -13,6 +13,7 @@ import { useToast } from '../components/Toast';
 import { formatDateTime, sizeIn } from '../format';
 import { tabHash } from '../app/routes';
 import { useLongPress } from '../components/useLongPress';
+import { startKnitting } from '../knit/knitRoute';
 
 type Dialog =
   | { kind: 'actions'; chart: Chart }
@@ -116,6 +117,9 @@ export function ChartsView() {
       <Sheet open={dialog?.kind === 'actions'} title={dialog?.chart.name ?? ''} onClose={() => setDialog(null)}>
         {dialog?.kind === 'actions' && (
           <div className="kg-actions">
+            <button type="button" className="kg-btn kg-btn--block" onClick={() => { const id = dialog.chart.id; setDialog(null); startKnitting(id); }}>
+              {t('charts.startKnitting')}
+            </button>
             <button type="button" className="kg-btn kg-btn--block" onClick={() => { setNewName(dialog.chart.name); setDialog({ kind: 'rename', chart: dialog.chart }); }}>
               {t('charts.rename')}
             </button>

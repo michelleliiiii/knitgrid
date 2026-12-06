@@ -112,7 +112,8 @@
     "deleteText": "此操作无法撤销。放置在其他图解中的副本和由它创建的编织项目不受影响。",
     "restore": "恢复上一个版本",
     "restored": "已恢复上一个版本。再次恢复可切换回来。",
-    "more": "{{name}} 的更多操作"
+    "more": "{{name}} 的更多操作",
+    "startKnitting": "开始编织"
   },
   "backup": {
     "exportHelp": "把你的图解、毛线、密度和项目打包成一个 zip 文件。",

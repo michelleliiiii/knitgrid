@@ -360,3 +360,16 @@
   .kg-object-controls { flex-direction: row; align-items: center; gap: var(--kg-space-3); }
   .kg-object-controls > .kg-object-row:first-child .kg-object-row__gap { flex: 0 0 8px; }
 }
+
+/* Knit tab (Phase 4) */
+.kg-cells-thumb { display: block; image-rendering: pixelated; }
+.kg-project-row { display: flex; align-items: center; gap: var(--kg-space-3); }
+.kg-project-row__thumb { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+.kg-tracker__stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: var(--kg-space-4); text-align: center; }
+.kg-tracker__finished { font-size: 22px; font-weight: 600; }
+.kg-tracker__bar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--kg-space-3);
+  padding: var(--kg-space-3) var(--kg-space-4) calc(var(--kg-space-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--kg-border); background: var(--kg-surface);
+}
+.kg-tracker__row { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }

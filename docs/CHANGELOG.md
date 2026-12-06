@@ -2,6 +2,19 @@
 
 ## Phase 4: row tracker (in progress)
 
+### Step 4.2: projects in the Knit tab
+
+- Knit tab: project list (KNT-02) with a small picture, "Row 12 of 40 · 28 %" (or
+  "Finished"), last opened; tap opens, hold or ⋯ shows Rename, Duplicate, Restart
+  progress, Update chart (KNT-03, only while the chart is still in the Library;
+  explains a size change) and Delete.
+- New project form (KNT-01): chart or none (row counter), name, Flat/Loop, start side,
+  yarns (ticked from the chart's color links; "New yarn…" inside the form), gauge (the
+  chart's, or chosen/typed; counter-only: optional), unit size or total rows.
+- "Start knitting" in the Library chart actions and in the editor's Chart settings.
+- Tracker screen (full screen) with the row counter only for now; progress is saved
+  0.3 s after each change and when the app is hidden (KNT-15); opening sets lastOpenedAt.
+
 ### Step 4.1: core tracker logic
 
 - `core/knit/tracker.ts`: create a project with a flattened chart snapshot (KNT-01,

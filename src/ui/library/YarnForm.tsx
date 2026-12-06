@@ -20,13 +20,15 @@ const parseSkein = (text: string) => parseLimitedDecimal(text, SKEIN_DECIMALS, S
 interface Props {
   yarn: Yarn | null;
   onClose: () => void;
+  /** Called with the saved yarn (e.g. to tick a yarn made inside the new-project form). */
+  onSaved?: ((yarn: Yarn) => void) | undefined;
 }
 
 /**
  * Create or edit a yarn (LIB-01); delete with a warning when it is in use (LIB-06).
  * Optional label length and grams (e.g. 380 m / 100 g) are stored for reference only.
  */
-export function YarnForm({ yarn, onClose }: Props) {
+export function YarnForm({ yarn, onClose, onSaved }: Props) {
   const { t } = useTranslation('library');
   const { t: tc } = useTranslation('common');
   const { saveYarn, deleteYarn, gauges, charts, projects } = useLibrary();
@@ -63,7 +65,8 @@ export function YarnForm({ yarn, onClose }: Props) {
     setBusy(true);
     try {
       const skein = lengthNum !== null && gramsNum !== null ? { length: lengthNum, unit: skeinUnit, grams: gramsNum } : null;
-      await saveYarn({ name, weight, colorHex, colorName, notes, skein }, yarn?.id);
+      const saved = await saveYarn({ name, weight, colorHex, colorName, notes, skein }, yarn?.id);
+      onSaved?.(saved);
       onClose();
     } catch (e) {
       console.error(e);

@@ -123,7 +123,8 @@
     "left": "Left",
     "startSideHint": "Columns are numbered from this side; row 1 is the bottom row.",
     "moreInEditor": "Colors are changed from the palette in the editor.",
-    "sizeAndType": "Size and type"
+    "sizeAndType": "Size and type",
+    "startKnitting": "Start knitting with this chart"
   },
   "tools": {
     "label": "Tools",

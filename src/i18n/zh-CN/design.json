@@ -123,7 +123,8 @@
     "left": "左侧",
     "startSideHint": "从这一侧开始给列编号；第 1 行是最下面一行。",
     "moreInEditor": "颜色在编辑器的色板中更改。",
-    "sizeAndType": "尺寸和类型"
+    "sizeAndType": "尺寸和类型",
+    "startKnitting": "用这个图表开始编织"
   },
   "tools": {
     "label": "工具",

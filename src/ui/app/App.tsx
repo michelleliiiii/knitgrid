@@ -51,9 +51,9 @@ export function App() {
     if (language && i18n.language !== language) void i18n.changeLanguage(language);
   }, [language, i18n]);
 
-  // The editor is full screen: the tab bar is hidden while a chart is open (plan §7.1).
+  // The editor and the tracker are full screen: no tab bar while a chart or project is open (plan §7.1).
   const sub = useSyncExternalStore(subscribeHash, () => parseSub(window.location.hash));
-  const focus = tab === 'design' && sub !== '';
+  const focus = (tab === 'design' || tab === 'knit') && sub !== '';
 
   const CurrentPage = PAGES[tab];
   return (

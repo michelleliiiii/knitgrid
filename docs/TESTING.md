@@ -221,3 +221,19 @@ fingers, not a desktop browser.
 | 15 | Layers: drag ≡ up and down with a finger | The row follows the finger; order changes on release | |
 | 16 | Modify: palette appears; drawing paints the chosen chart | | |
 | 17 | Merge into chart, then Undo | Merges; Undo brings it back | |
+
+## Step 4.2 check (iPhone): projects in the Knit tab
+
+1. Library → Charts → ⋯ on a chart → **Start knitting**. The Knit tab opens with the
+   "New project" form; the chart, its name and its start side are filled in.
+2. Tap **New yarn…**, add a yarn, save: it appears ticked in the form.
+3. Tap **Start**. The tracker opens full screen (no tab bar). Tap **Next row** twice:
+   "Row 3 / …".
+4. Close the app completely (swipe it away), open it again, go to Knit: the project shows
+   "Row 3 of … · …%" and "Opened …". Open it: still row 3.
+5. Back to projects → hold the project (or ⋯): Rename, Duplicate, Restart progress, Update
+   chart, Delete all work. Restart asks first and goes back to row 1.
+6. Design → open a chart → gear (Chart settings) → **Start knitting with this chart**:
+   the form opens in the Knit tab with that chart.
+7. **New project** with "No chart (row counter only)", total rows 3: Next three times
+   shows **Finished!**; Start works without a gauge ("Add a gauge" off).

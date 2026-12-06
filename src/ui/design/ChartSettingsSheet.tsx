@@ -9,6 +9,7 @@ import { useLibrary } from '../../state/libraryStore';
 import { Segmented, TextField } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { formatNumber } from '../format';
+import { startKnitting } from '../knit/knitRoute';
 import { draftToSnapshot, emptyGaugeDraft, GaugePicker } from './GaugePicker';
 import { ResizeSheet } from './ResizeSheet';
 import { TypeSwitchSheet } from './TypeSwitchSheet';
@@ -44,6 +45,13 @@ export function ChartSettingsSheet({ chart, onClose }: { chart: Chart; onClose: 
       editor.perform(stateEdit(current, { ...contentOf(current), guideInterval: intervalNum, startSide, gauge: newGauge }));
     }
     onClose();
+  };
+
+  // KNT-01 from Design: the chart is saved and closed, then the new-project form opens in the Knit tab.
+  const startFromChart = () => {
+    onClose();
+    startKnitting(chart.id);
+    void useEditor.getState().close();
   };
 
   if (sub === 'resize') return <ResizeSheet chart={chart} onClose={() => setSub(null)} onDone={onClose} />;
@@ -83,6 +91,7 @@ export function ChartSettingsSheet({ chart, onClose }: { chart: Chart; onClose: 
         </div>
       </fieldset>
       <p className="kg-muted">{t('settings.moreInEditor')}</p>
+      <button type="button" className="kg-btn kg-btn--block" onClick={startFromChart}>{t('settings.startKnitting')}</button>
     </Sheet>
   );
 }

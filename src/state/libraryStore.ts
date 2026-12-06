@@ -5,9 +5,12 @@
 import { create } from 'zustand';
 import { duplicateChart as duplicateChartCore, renameChart as renameChartCore } from '../core/library/charts';
 import { createChart as createChartCore, type NewChartParams } from '../core/model/factories';
+import {
+  createProject as createProjectCore, duplicateProject as duplicateProjectCore, type NewProjectParams,
+} from '../core/knit/tracker';
 import { requestPersistentStorage } from '../storage/persistence';
 import type { Chart, Folder, Gauge, KnitProject, SkeinLengthUnit, StitchType, UUID, Yarn } from '../core/model/types';
-import { listEntities, putEntity } from '../storage/repositories';
+import { deleteEntity, listEntities, putEntity } from '../storage/repositories';
 import { deleteChart, deleteGaugeAndUnlink, deleteYarnAndUnlink } from '../storage/library';
 import { getDb } from './db';
 import { newId, nowIso } from './ids';
@@ -56,6 +59,14 @@ interface LibraryState {
   addChart: (chart: Chart) => Promise<void>;
   /** Keeps the list in step with the open editor (the editor saves the chart itself). */
   replaceChartInMemory: (chart: Chart) => void;
+  /** KNT-01: creates and saves a project; asks for persistent storage after the first one. */
+  createProject: (params: NewProjectParams) => Promise<KnitProject>;
+  /** Saves a changed project at once (list actions: rename, restart, update chart). */
+  saveProject: (project: KnitProject) => Promise<void>;
+  duplicateProject: (id: UUID, name: string) => Promise<KnitProject>;
+  deleteProject: (id: UUID) => Promise<void>;
+  /** Keeps the list in step with the open tracker (the tracker saves the project itself). */
+  replaceProjectInMemory: (project: KnitProject) => void;
 }
 
 /** Optional text fields are left out when empty. */
@@ -181,6 +192,43 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
 
   replaceChartInMemory(chart) {
     set({ charts: upsert(get().charts, chart) });
+  },
+
+  async createProject(params) {
+    const first = get().projects.length === 0 && get().charts.length === 0;
+    const project = createProjectCore({ id: newId(), now: nowIso() }, params);
+    await putEntity(getDb(), 'project', project);
+    set({ projects: [...get().projects, project] });
+    await changed();
+    if (first && typeof navigator !== 'undefined') void requestPersistentStorage(navigator.storage);
+    return project;
+  },
+
+  async saveProject(project) {
+    const saved = { ...project, updatedAt: nowIso() };
+    await putEntity(getDb(), 'project', saved);
+    set({ projects: upsert(get().projects, saved) });
+    await changed();
+  },
+
+  async duplicateProject(id, name) {
+    const p = get().projects.find((x) => x.id === id);
+    if (!p) throw new Error(`No project ${id}`);
+    const copy = duplicateProjectCore(p, { id: newId(), now: nowIso() }, name);
+    await putEntity(getDb(), 'project', copy);
+    set({ projects: [...get().projects, copy] });
+    await changed();
+    return copy;
+  },
+
+  async deleteProject(id) {
+    await deleteEntity(getDb(), 'project', id);
+    set({ projects: get().projects.filter((p) => p.id !== id) });
+    await changed();
+  },
+
+  replaceProjectInMemory(project) {
+    set({ projects: upsert(get().projects, project) });
   },
 
   async deleteChart(id) {
