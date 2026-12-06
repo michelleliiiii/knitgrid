@@ -149,3 +149,42 @@ Use a Simple 15 × 15 chart with three colors, and a Double-knitting 45 × 45 ch
 | 5 | Design → recent charts show "Simple" or "Double knitting" and the date | |
 | 6 | Library has Charts, Yarns, Gauges; Settings → Backup has the reminder, Back up and Restore; a backup and an import still work | |
 
+## Phase 2 test (S1; exit: 15 × 15 and 45 × 45 on the phone)
+
+Do this on the iPhone, from the Home Screen app, after updating it. Use real
+fingers, not a desktop browser.
+
+**A. Scenario S1: a 15 × 15 double-knitting chart**
+
+| # | Step | Expected | OK? |
+|---|---|---|---|
+| 1 | Design → New chart: name "S1 heart", Double knitting, two colors (one from your yarns if you have any), a light background, gauge 20 stitch pairs and 26 rows per 10 cm, size 15 × 15 cells | Size step shows "15 × 15 cells · 7.5 × 5.8 cm"; the chart opens in the editor | |
+| 2 | Mirror → keep the vertical centre axis; Pen; draw half a heart on the left | The right half follows as you draw | |
+| 3 | Pinch to zoom in and out, two-finger drag to move; Fit; the % button | Smooth; the drawing never changes during a pinch | |
+| 4 | Info line under the chart | "15 × 15 cells · 7.5 × 5.8 cm"; tapping a cell shows its row and column (row 1 at the bottom) | |
+| 5 | Undo a few times, then Redo | One stroke per step; the heart comes back | |
+| 6 | Close KnitGrid completely (swipe it away), reopen, Design → the chart | The heart is exactly as drawn; "Saved" shows; nothing lost | |
+
+**B. A 45 × 45 Simple chart**
+
+| # | Step | Expected | OK? |
+|---|---|---|---|
+| 7 | New chart: Simple, 4 colors, any gauge, 45 × 45 | Chart opens fitted to the screen | |
+| 8 | Zoom in until cells are easy to hit; Pen with brush 3: draw a long diagonal line | Line follows your finger without gaps | |
+| 9 | Insert → Ellipse in another color; then Fill inside it with a third color | Outline ellipse; the fill stays inside it | |
+| 10 | Pen with the hatched Missing swatch along the bottom row; tap a cell in that row | Hatched cells; info shows that row with fewer stitches | |
+| 11 | Select a block, drag it somewhere else; Copy → Paste; Rotate | Moves and copies as expected; each one undoes in one step | |
+| 12 | Transform → rotate ⟳, then flip ↔ | Whole chart turns; 45 × 45 stays 45 × 45 | |
+| 13 | Insert → Image: add a photo, move and resize it, lower the opacity, then draw over it with Pen | Photo stays see-through; drawing works; the photo never changes the cells | |
+| 14 | Gear → Size and type → Resize to 50 × 45 keeping the centre | New columns are background on both sides | |
+| 15 | Gear → Size and type → Chart type → Double knitting | Asks to turn missing stitches into background and which color to keep | |
+| 16 | Library → Charts: tap the chart | Opens it; hold → Rename / Duplicate / Delete | |
+| 17 | Settings → Backup → Back up everything; then delete the 45 × 45 chart; Restore from the zip | The chart comes back with its photo | |
+
+**C. Overall**
+
+| # | Check | OK? |
+|---|---|---|
+| 18 | Nothing froze during the whole test (if it did: what were you doing just before?) | |
+| 19 | Any tool that felt awkward or hard to find | |
+

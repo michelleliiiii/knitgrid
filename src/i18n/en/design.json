@@ -74,7 +74,7 @@
     },
     "background": {
       "title": "Background color",
-      "help": "Every cell starts in the background color. The eraser paints it, and it cannot be chosen as a pen color."
+      "help": "Every cell starts in the background color. Drawing with the background color erases."
     },
     "gauge": {
       "title": "Gauge",
@@ -175,7 +175,7 @@
     "backgroundNeedsUnused": "Only a color that no cell uses yet can become the background.",
     "dkFixed": "Double knitting always has exactly two colors. You can edit them, or switch the chart type in a later step.",
     "add": "Add a color",
-    "backgroundRule": "The background is the eraser color and cannot be used as a pen color. Another color can become the background only if no cell uses it yet; the old background's cells then change to it.",
+    "backgroundRule": "Drawing with the background color erases. Another color can become the background only if no cell uses it yet; the old background's cells then change to it.",
     "errors": {
       "tooLarge": "That would make the chart too large.",
       "tooSmall": "That would leave the chart empty.",
