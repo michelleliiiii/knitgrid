@@ -1,6 +1,19 @@
 # Changelog
 
-## Phase 3: composition (in progress)
+## Phase 4: row tracker (in progress)
+
+### Step 4.1: core tracker logic
+
+- `core/knit/tracker.ts`: create a project with a flattened chart snapshot (KNT-01,
+  D-24; unit size from the chart's guide interval, else 5); units of the current row in
+  knitting order, missing stitches skipped, last unit shorter (D-18, D-34, NS-09);
+  toggle / mark all / reset (KNT-08); next / previous / jump with the Finished state
+  (currentRow = total + 1) and the row state for undo (KNT-09, KNT-10, D-22); stitch
+  counter limited to the row's real stitches (KNT-13); row stitch count and change;
+  Update chart (KNT-03); restart and duplicate (KNT-02).
+- `KnitProject.squareCells` (optional, KNT-05 view choice); no schema change.
+
+## Phase 3: composition (done, owner's test passed 2026-12-06)
 
 ### Settings wording (owner's text)
 

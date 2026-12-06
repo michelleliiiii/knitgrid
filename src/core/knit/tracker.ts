@@ -1,0 +1,270 @@
+// Row tracker logic (plan §6.9: KNT-01, 03, 08–10, 13; D-18, D-22, D-24, D-34; NS-09).
+//
+// Pure: every function returns a new project and never touches updatedAt or
+// the clock — the state layer stamps changes. Rows are knitting rows
+// (1 = bottom). The Finished state is currentRow = total rows + 1 (owner's
+// Phase 4 decision): no extra field.
+
+import { flatten } from '../compose/flatten';
+import { DEFAULT_UNIT_SIZE, MAX_UNIT_SIZE, MIN_UNIT_SIZE, NO_STITCH } from '../model/constants';
+import type {
+  Chart, ChartSnapshot, Construction, GaugeSnapshot, IsoDate, KnitProject, StartSide, UUID,
+} from '../model/types';
+import { knittingOrderX, yForRow } from './coords';
+
+// ---------------------------------------------------------------- creating
+
+/** D-24: the knitted picture (base plus visible inserted charts), frozen. */
+export function chartSnapshot(chart: Chart): ChartSnapshot {
+  const snap: ChartSnapshot = {
+    originChartId: chart.id,
+    type: chart.type,
+    width: chart.width,
+    height: chart.height,
+    palette: chart.palette.map((p) => ({ ...p })),
+    backgroundColorId: chart.backgroundColorId,
+    gauge: { ...chart.gauge },
+    cells: flatten(chart).slice(),
+  };
+  return snap;
+}
+
+/** KNT-01: unit size default = the chart's guide interval, else 5. */
+export function defaultUnitSize(chart: Pick<Chart, 'guideInterval'> | null): number {
+  const n = chart?.guideInterval;
+  return n !== undefined && Number.isInteger(n) && n >= MIN_UNIT_SIZE && n <= MAX_UNIT_SIZE ? n : DEFAULT_UNIT_SIZE;
+}
+
+export interface NewProjectParams {
+  name: string;
+  /** null = counter-only (D-23). */
+  chart: Chart | null;
+  construction: Construction;
+  startSide: StartSide;
+  yarnIds?: UUID[];
+  gaugeId?: UUID | null;
+  gauge?: GaugeSnapshot;
+  unitSize?: number;
+  /** Counter-only projects: optional total. */
+  totalRows?: number;
+}
+
+/** KNT-01: a new project at row 1. */
+export function createProject({ id, now }: { id: UUID; now: IsoDate }, p: NewProjectParams): KnitProject {
+  const project: KnitProject = {
+    id,
+    createdAt: now,
+    updatedAt: now,
+    name: p.name,
+    chart: p.chart ? chartSnapshot(p.chart) : null,
+    yarnIds: [...(p.yarnIds ?? [])],
+    gaugeId: p.gaugeId ?? null,
+    construction: p.construction,
+    startSide: p.startSide,
+    unitSize: p.unitSize ?? defaultUnitSize(p.chart),
+    currentRow: 1,
+    completedUnits: [],
+    stitchInRow: null,
+    viewMode: 'working',
+    tags: [],
+  };
+  const gauge = p.gauge ?? p.chart?.gauge;
+  if (gauge) project.gauge = { ...gauge };
+  if (!p.chart && p.totalRows !== undefined) project.totalRows = p.totalRows;
+  return project;
+}
+
+/** KNT-02 "Duplicate": same settings and chart, its own id, progress kept. */
+export function duplicateProject(p: KnitProject, stamp: { id: UUID; now: IsoDate }, name: string): KnitProject {
+  const copy: KnitProject = structuredClone(p);
+  copy.id = stamp.id;
+  copy.createdAt = stamp.now;
+  copy.updatedAt = stamp.now;
+  copy.name = name;
+  delete copy.lastOpenedAt;
+  return copy;
+}
+
+/** KNT-02 "Restart progress": back to row 1, nothing done. */
+export function restartProgress(p: KnitProject): KnitProject {
+  return { ...p, currentRow: 1, completedUnits: [], stitchInRow: p.stitchInRow === null ? null : 0 };
+}
+
+// ---------------------------------------------------------------- rows
+
+/** Rows in the project: the chart's height, or the counter's optional total. */
+export function totalRows(p: KnitProject): number | null {
+  return p.chart ? p.chart.height : p.totalRows ?? null;
+}
+
+/** KNT-09: past the last row. */
+export function isFinished(p: KnitProject): boolean {
+  const total = totalRows(p);
+  return total !== null && p.currentRow > total;
+}
+
+/** KNT-02: share of rows finished, 0..1; null without a total. */
+export function progress(p: KnitProject): number | null {
+  const total = totalRows(p);
+  return total === null ? null : Math.min(1, (p.currentRow - 1) / total);
+}
+
+/** The state an advance changes, kept for the undo toast (KNT-10). */
+export interface RowState {
+  currentRow: number;
+  completedUnits: number[];
+  stitchInRow: number | null;
+}
+
+export function rowState(p: KnitProject): RowState {
+  return { currentRow: p.currentRow, completedUnits: [...p.completedUnits], stitchInRow: p.stitchInRow };
+}
+
+/** KNT-10: puts back the row and unit state from before an advance. */
+export function restoreRowState(p: KnitProject, s: RowState): KnitProject {
+  return { ...p, currentRow: s.currentRow, completedUnits: [...s.completedUnits], stitchInRow: s.stitchInRow };
+}
+
+/**
+ * KNT-09: go to `row` (clamped to 1 … total + 1, the Finished state). A
+ * different row clears the done units and resets the stitch counter (D-22);
+ * the same row changes nothing.
+ */
+export function goToRow(p: KnitProject, row: number): KnitProject {
+  const total = totalRows(p);
+  const to = Math.max(1, total === null ? Math.floor(row) : Math.min(total + 1, Math.floor(row)));
+  if (to === p.currentRow) return p;
+  return { ...p, currentRow: to, completedUnits: [], stitchInRow: p.stitchInRow === null ? null : 0 };
+}
+
+export const nextRow = (p: KnitProject): KnitProject => goToRow(p, p.currentRow + 1);
+export const previousRow = (p: KnitProject): KnitProject => goToRow(p, p.currentRow - 1);
+
+// ---------------------------------------------------------------- units
+
+export interface Unit {
+  /** 0-based, in knitting order. */
+  index: number;
+  /** Storage x of each real stitch, in knitting order. */
+  xs: number[];
+  /** Palette id of each of those stitches. */
+  colors: number[];
+}
+
+/**
+ * D-18, D-34, NS-09: the real stitches of the current row in knitting order
+ * (from where this row starts), split into units of unitSize; the last unit may
+ * be shorter. Missing cells are skipped. Empty for counter-only projects and
+ * in the Finished state.
+ */
+export function rowUnits(p: KnitProject): Unit[] {
+  const s = p.chart;
+  if (!s || isFinished(p)) return [];
+  const y = yForRow(p.currentRow, s.height);
+  const units: Unit[] = [];
+  let cur: Unit | null = null;
+  for (const x of knittingOrderX(p.currentRow, s.width, p.construction, p.startSide)) {
+    const v = s.cells[y * s.width + x]!;
+    if (v === NO_STITCH) continue;
+    if (!cur || cur.xs.length === p.unitSize) {
+      cur = { index: units.length, xs: [], colors: [] };
+      units.push(cur);
+    }
+    cur.xs.push(x);
+    cur.colors.push(v);
+  }
+  return units;
+}
+
+/** NS-09: real stitches in a row (default: the current row); 0 outside the chart. */
+export function rowStitchCount(p: KnitProject, row = p.currentRow): number {
+  const s = p.chart;
+  if (!s || row < 1 || row > s.height) return 0;
+  const y = yForRow(row, s.height);
+  let n = 0;
+  for (let i = y * s.width, end = i + s.width; i < end; i++) if (s.cells[i] !== NO_STITCH) n++;
+  return n;
+}
+
+/** NS-09 "48 stitches (+2)": change from the row knitted before; null for row 1. */
+export function rowStitchChange(p: KnitProject, row = p.currentRow): number | null {
+  if (!p.chart || row <= 1 || row > p.chart.height) return null;
+  return rowStitchCount(p, row) - rowStitchCount(p, row - 1);
+}
+
+function unitCount(p: KnitProject): number {
+  return Math.ceil(rowStitchCount(p) / p.unitSize);
+}
+
+const sorted = (xs: Iterable<number>) => [...xs].sort((a, b) => a - b);
+
+/** KNT-08: tap a unit to mark it done or not done. Unknown indexes change nothing. */
+export function toggleUnit(p: KnitProject, index: number): KnitProject {
+  if (isFinished(p) || !Number.isInteger(index) || index < 0 || index >= unitCount(p)) return p;
+  const done = new Set(p.completedUnits);
+  if (done.has(index)) done.delete(index); else done.add(index);
+  return { ...p, completedUnits: sorted(done) };
+}
+
+/** KNT-08 row menu "Mark all done". */
+export function markAllDone(p: KnitProject): KnitProject {
+  if (isFinished(p)) return p;
+  return { ...p, completedUnits: Array.from({ length: unitCount(p) }, (_, i) => i) };
+}
+
+/** KNT-08 row menu "Reset row". */
+export function resetRow(p: KnitProject): KnitProject {
+  return p.completedUnits.length === 0 ? p : { ...p, completedUnits: [] };
+}
+
+/** KNT-09: every unit of the row is done (Next is emphasised; auto-advance may follow). */
+export function allUnitsDone(p: KnitProject): boolean {
+  const n = unitCount(p);
+  return n > 0 && p.completedUnits.length === n;
+}
+
+/** KNT-08: the unit to keep in view — the first one not done (null when all are). */
+export function firstOpenUnit(p: KnitProject): number | null {
+  const done = new Set(p.completedUnits);
+  for (let i = 0, n = unitCount(p); i < n; i++) if (!done.has(i)) return i;
+  return null;
+}
+
+// ---------------------------------------------------------------- stitch counter
+
+/** KNT-13: the counter's maximum — the row's real stitches; none for counter-only projects. */
+export function stitchCounterMax(p: KnitProject): number | null {
+  return p.chart ? rowStitchCount(p) : null;
+}
+
+/** KNT-13: set the stitch counter (rounded, kept within 0 … max). */
+export function setStitchCounter(p: KnitProject, value: number): KnitProject {
+  const max = stitchCounterMax(p);
+  let v = Math.max(0, Math.round(Number.isFinite(value) ? value : 0));
+  if (max !== null) v = Math.min(max, v);
+  return v === p.stitchInRow ? p : { ...p, stitchInRow: v };
+}
+
+export const stepStitchCounter = (p: KnitProject, delta: number): KnitProject =>
+  setStitchCounter(p, (p.stitchInRow ?? 0) + delta);
+
+// ---------------------------------------------------------------- update chart
+
+/** KNT-03: the new snapshot has another size, so the owner must confirm first. */
+export function snapshotSizeChanged(p: KnitProject, next: ChartSnapshot): boolean {
+  return !p.chart || p.chart.width !== next.width || p.chart.height !== next.height;
+}
+
+/**
+ * KNT-03 "Update chart": take the new snapshot; keep the row where possible
+ * (clamped to the new last row; a finished project stays finished unless the
+ * new chart is taller), clear the done units, and keep the stitch counter
+ * within the new row.
+ */
+export function replaceSnapshot(p: KnitProject, next: ChartSnapshot): KnitProject {
+  const row = Math.min(p.currentRow, isFinished(p) ? next.height + 1 : next.height);
+  const q: KnitProject = { ...p, chart: next, currentRow: row, completedUnits: [] };
+  delete q.totalRows;
+  if (q.stitchInRow !== null) q.stitchInRow = Math.min(q.stitchInRow, rowStitchCount(q));
+  return q;
+}

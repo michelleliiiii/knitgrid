@@ -322,6 +322,7 @@ export function validateKnitProject(v: unknown): ValidationIssue[] {
   }
   if (v.stitchInRow !== null) c.number(v, 'stitchInRow', '', { min: 0, integer: true });
   c.enumValue(v, 'viewMode', '', VIEW_MODES);
+  if (v.squareCells !== undefined) c.boolean(v, 'squareCells', '');
   if (!Array.isArray(v.tags)) c.add('tags', v.tags === undefined ? 'required' : 'type');
   else v.tags.forEach((tag: unknown, i) => {
     const p = join('tags', i);

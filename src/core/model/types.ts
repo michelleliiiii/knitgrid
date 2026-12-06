@@ -183,6 +183,8 @@ export interface KnitProject extends Base {
   stitchInRow: number | null;
   /** The eye button. */
   viewMode: ViewMode;
+  /** KNT-05 view choice: square cells instead of the true gauge proportion (default false). */
+  squareCells?: boolean;
   tags: RowTag[];
   notes?: string;
   /** When the tracker was last opened (KNT-02). Not part of import comparisons. */
