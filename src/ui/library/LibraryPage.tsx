@@ -2,12 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { Page } from '../components/Page';
 import { Segmented } from '../components/fields';
 import { useSub } from '../app/useSub';
-import { BackupView } from '../backup/BackupView';
 import { ChartsView } from './ChartsView';
 import { GaugesView } from './GaugesView';
 import { YarnsView } from './YarnsView';
 
-const SECTIONS = ['charts', 'yarns', 'gauges', 'backup'] as const;
+// Backup moved to Settings (owner's request).
+const SECTIONS = ['charts', 'yarns', 'gauges'] as const;
 type Section = (typeof SECTIONS)[number];
 
 export function LibraryPage() {
@@ -24,7 +24,6 @@ export function LibraryPage() {
       {section === 'charts' && <ChartsView />}
       {section === 'yarns' && <YarnsView />}
       {section === 'gauges' && <GaugesView />}
-      {section === 'backup' && <BackupView />}
     </Page>
   );
 }

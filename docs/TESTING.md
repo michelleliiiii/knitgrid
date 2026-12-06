@@ -31,10 +31,10 @@ Start in the Home Screen app. Have at least one yarn and one gauge.
 
 | # | Check | OK? |
 |---|---|---|
-| 1 | Library → Backup → **Back up everything**: the Share sheet opens; choose **Save to Files** and save the zip. If a "Your backup is ready" box appears instead, tap **Save** | |
+| 1 | Settings → Backup → **Back up everything**: the Share sheet opens; choose **Save to Files** and save the zip. If a "Your backup is ready" box appears instead, tap **Save** | |
 | 2 | Backup now says "Last full backup: …" with today's time | |
 | 3 | Settings → **Delete all data** → Continue → Delete all data: Yarns and Gauges are empty | |
-| 4 | Library → Backup → **Choose a backup file…** → pick the zip from Files: the report says e.g. "3 added"; yarns and gauges are back | |
+| 4 | Settings → Backup → **Choose a backup file…** → pick the zip from Files: the report says e.g. "3 added"; yarns and gauges are back | |
 | 5 | Import the same zip again: the report says "… already here (skipped)"; nothing appears twice | |
 | 6 | Settings → Language → 简体中文: the whole app switches at once; close and reopen the app: still Chinese. Switch back | |
 | 7 | Settings → Units → Inches: chart sizes in the Library use inches | |
@@ -137,4 +137,15 @@ Use a Simple 15 × 15 chart with three colors, and a Double-knitting 45 × 45 ch
 | 7 | Transform → rotate ⟳: the photo turns with the chart and stays over the same part | |
 | 8 | Replace… with another photo; then Delete; Undo brings it back | |
 | 9 | A large photo (taken with the camera) loads within a few seconds | |
+
+## Owner's review after step 2.7
+
+| # | Check | OK? |
+|---|---|---|
+| 1 | Colors show under Pen, Fill, Pick and Insert shapes; not under Select, Mirror, Transform or Insert → Image | |
+| 2 | Insert → Image: every button is visible without scrolling sideways | |
+| 3 | Library → Charts: a tap opens the chart; press and hold shows Rename / Duplicate / Delete and does not open it; ⋯ does the same | |
+| 4 | Holding a chart does not select text or show the iPhone's copy menu; scrolling the list does not open the menu | |
+| 5 | Design → recent charts show "Simple" or "Double knitting" and the date | |
+| 6 | Library has Charts, Yarns, Gauges; Settings → Backup has the reminder, Back up and Restore; a backup and an import still work | |
 

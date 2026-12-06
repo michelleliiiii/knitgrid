@@ -28,7 +28,6 @@
     },
     "off": "关闭",
     "everyDays_other": "{{count}} 天后",
-    "open": "备份与恢复…",
     "reminderLabel": "备份提醒"
   },
   "storage": {

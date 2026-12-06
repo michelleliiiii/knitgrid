@@ -11,7 +11,7 @@ import { formatDateTime } from '../format';
 import { ImportReportSheet } from './ImportReportSheet';
 import { useBackupExport } from './useBackupExport';
 
-/** Back up and restore (BKP-01, BKP-02), reachable from the Library (LIB-08). */
+/** Back up and restore (BKP-01, BKP-02), in Settings → Backup (owner moved it from the Library). */
 export function BackupView() {
   const { t, i18n } = useTranslation('library');
   const toast = useToast((s) => s.show);
@@ -51,7 +51,7 @@ export function BackupView() {
   };
 
   return (
-    <section aria-label={t('page.backup')} className="kg-stack">
+    <section className="kg-stack">
       <div className="kg-card">
         <h2 className="kg-card__title">{t('backup.exportTitle')}</h2>
         <p className="kg-muted">

@@ -4,8 +4,7 @@
     "sections": "资料库分类",
     "charts": "图解",
     "yarns": "毛线",
-    "gauges": "密度",
-    "backup": "备份"
+    "gauges": "密度"
   },
   "yarns": {
     "add": "添加毛线",
@@ -102,7 +101,6 @@
     },
     "size": "{{width}} × {{height}} 格 · {{w}} × {{h}} {{unit}}",
     "edited": "编辑于 {{date}}",
-    "open": "打开",
     "rename": "重命名",
     "renameTitle": "重命名图解",
     "name": "名称",
@@ -113,7 +111,8 @@
     "deleteTitle": "删除“{{name}}”？",
     "deleteText": "此操作无法撤销。放置在其他图解中的副本和由它创建的编织项目不受影响。",
     "restore": "恢复上一个版本",
-    "restored": "已恢复上一个版本。再次恢复可切换回来。"
+    "restored": "已恢复上一个版本。再次恢复可切换回来。",
+    "more": "{{name}} 的更多操作"
   },
   "backup": {
     "exportTitle": "备份",

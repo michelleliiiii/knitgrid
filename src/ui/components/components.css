@@ -308,3 +308,15 @@
 .kg-tool-options--stack { flex-direction: column; align-items: stretch; gap: var(--kg-space-1); }
 .kg-tool-options--stack > .kg-field { align-self: flex-start; }
 .kg-tool-options--stack, .kg-tool-options--stack > * { min-width: 0; max-width: 100%; }
+/* Insert → Image: two rows, nothing hidden off screen (owner's request). */
+.kg-image-options { display: flex; flex-direction: column; gap: var(--kg-space-1); }
+.kg-image-options > .kg-tool-options { flex-wrap: wrap; }
+/* Chart list: tap opens, hold or ⋯ for actions (owner's request). */
+.kg-row-wrap { display: flex; align-items: stretch; }
+.kg-row-wrap > .kg-row { flex: 1; min-width: 0; }
+.kg-row--press { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.kg-row__more-btn {
+  flex: none; width: var(--kg-touch); border: 0; background: none; color: var(--kg-text-muted);
+  font-size: 22px; cursor: pointer;
+}
+.kg-row__more-btn:hover { background: var(--kg-surface-2); color: var(--kg-text); }

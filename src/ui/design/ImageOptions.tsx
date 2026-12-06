@@ -60,8 +60,8 @@ export function ImageOptions({ chart }: { chart: Chart }) {
   if (!img) {
     return (
       <div className="kg-tool-options">
-        {chooser}
-        <span className="kg-tool-options__hint">{t('image.hint')}</span>
+          {chooser}
+          <span className="kg-tool-options__hint">{t('image.hint')}</span>
       </div>
     );
   }
@@ -71,28 +71,32 @@ export function ImageOptions({ chart }: { chart: Chart }) {
   const percent = Math.round(img.opacity * 100);
   const on = img.visible;
   return (
-    <div className="kg-tool-options kg-tool-options--scroll">
-      <button type="button" className="kg-btn kg-btn--small kg-btn--toggle" aria-pressed={!on} onClick={() => set({ ...img, visible: !on })}>
-        {on ? t('image.hide') : t('image.show')}
-      </button>
-      <button type="button" className="kg-btn kg-btn--small" disabled={!on} onClick={() => set(scaleImageBy(img, 1 / 1.25, aspect))}
-        aria-label={t('image.smaller')} title={t('image.smaller')}>−</button>
-      <button type="button" className="kg-btn kg-btn--small" disabled={!on} onClick={() => set(scaleImageBy(img, 1.25, aspect))}
-        aria-label={t('image.larger')} title={t('image.larger')}>+</button>
-      <button type="button" className="kg-icon-btn kg-icon-btn--framed" disabled={!on} onClick={() => set(transformImage(img, 'rotateCW', aspect))}
-        aria-label={t('image.rotate')} title={t('image.rotate')}><RotateIcon /></button>
-      <button type="button" className="kg-icon-btn kg-icon-btn--framed" disabled={!on} onClick={() => set(transformImage(img, 'flipH', aspect))}
-        aria-label={t('image.flip')} title={t('image.flip')}><FlipIcon /></button>
-      <span className="kg-tool-options__label">{t('image.opacity')}</span>
-      <button type="button" className="kg-btn kg-btn--small" disabled={!on || percent <= 10}
-        onClick={() => set(setImageOpacity(img, Math.max(0.1, Math.round((img.opacity - 0.1) * 10) / 10)))}
-        aria-label={t('image.lighter')} title={t('image.lighter')}>−</button>
-      <span className="kg-tool-options__value">{t('image.percent', { n: percent })}</span>
-      <button type="button" className="kg-btn kg-btn--small" disabled={!on || percent >= 100}
-        onClick={() => set(setImageOpacity(img, Math.min(1, Math.round((img.opacity + 0.1) * 10) / 10)))}
-        aria-label={t('image.darker')} title={t('image.darker')}>+</button>
-      {chooser}
-      <button type="button" className="kg-btn kg-btn--small kg-btn--danger-plain" onClick={() => set(null)}>{t('image.delete')}</button>
+    <div className="kg-image-options">
+      <div className="kg-tool-options">
+        <button type="button" className="kg-btn kg-btn--small kg-btn--toggle" aria-pressed={!on} onClick={() => set({ ...img, visible: !on })}>
+          {on ? t('image.hide') : t('image.show')}
+        </button>
+        <button type="button" className="kg-btn kg-btn--small" disabled={!on} onClick={() => set(scaleImageBy(img, 1 / 1.25, aspect))}
+          aria-label={t('image.smaller')} title={t('image.smaller')}>−</button>
+        <button type="button" className="kg-btn kg-btn--small" disabled={!on} onClick={() => set(scaleImageBy(img, 1.25, aspect))}
+          aria-label={t('image.larger')} title={t('image.larger')}>+</button>
+        <button type="button" className="kg-icon-btn kg-icon-btn--framed" disabled={!on} onClick={() => set(transformImage(img, 'rotateCW', aspect))}
+          aria-label={t('image.rotate')} title={t('image.rotate')}><RotateIcon /></button>
+        <button type="button" className="kg-icon-btn kg-icon-btn--framed" disabled={!on} onClick={() => set(transformImage(img, 'flipH', aspect))}
+          aria-label={t('image.flip')} title={t('image.flip')}><FlipIcon /></button>
+      </div>
+      <div className="kg-tool-options">
+        <span className="kg-tool-options__label">{t('image.opacity')}</span>
+        <button type="button" className="kg-btn kg-btn--small" disabled={!on || percent <= 10}
+          onClick={() => set(setImageOpacity(img, Math.max(0.1, Math.round((img.opacity - 0.1) * 10) / 10)))}
+          aria-label={t('image.lighter')} title={t('image.lighter')}>−</button>
+        <span className="kg-tool-options__value">{t('image.percent', { n: percent })}</span>
+        <button type="button" className="kg-btn kg-btn--small" disabled={!on || percent >= 100}
+          onClick={() => set(setImageOpacity(img, Math.min(1, Math.round((img.opacity + 0.1) * 10) / 10)))}
+          aria-label={t('image.darker')} title={t('image.darker')}>+</button>
+        {chooser}
+        <button type="button" className="kg-btn kg-btn--small kg-btn--danger-plain" onClick={() => set(null)}>{t('image.delete')}</button>
+      </div>
     </div>
   );
 }

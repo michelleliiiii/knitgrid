@@ -46,6 +46,8 @@ export function EditorScreen({ chartId }: { chartId: string }) {
   const tool = useTools((s) => s.tool);
   const mirror = useTools((s) => s.mirror);
   const adjustImage = useTools((s) => s.tool === 'insert' && s.insert === 'image');
+  // Colors only for tools that paint (owner's request): not Select, Mirror, Transform or Insert → Image.
+  const showPalette = (tool === 'pen' || tool === 'fill' || tool === 'eyedropper' || tool === 'insert') && !adjustImage;
   const selection = useSelection((s) => s.rect);
   const [cell, setCell] = useState<{ x: number; y: number } | null>(null);
   const [zoom, setZoom] = useState(100);
@@ -166,7 +168,7 @@ export function EditorScreen({ chartId }: { chartId: string }) {
             : cellInfo ?? `${t('editor.cells', { width: chart.width, height: chart.height })} · ${physical}`}
         </p>
         <ToolOptions chart={chart} />
-        <PaletteStrip chart={chart} onEdit={() => setPaletteOpen(true)} />
+        {showPalette && <PaletteStrip chart={chart} onEdit={() => setPaletteOpen(true)} />}
         <Toolbar chart={chart} />
       </footer>
 

@@ -2,6 +2,19 @@
 
 ## Phase 2: chart editor (in progress)
 
+### Owner's review after step 2.7
+
+- Color palette shows only for tools that paint: Pen, Fill/Pick and Insert
+  shapes (not Select, Mirror, Transform or Insert → Image).
+- Insert → Image actions on two rows (Hide, size, rotate, flip / opacity,
+  Replace, Delete), nothing off screen.
+- Chart list (LIB-04): a tap opens the chart; press and hold, or the ⋯
+  button, shows Rename, Duplicate, Restore and Delete ("Open" removed).
+- Design → recent charts show the type (Simple / Double knitting) and date,
+  not the size.
+- Backup and restore (BKP-01, BKP-02) moved from Library to Settings → Backup
+  (Library now has Charts, Yarns, Gauges).
+
 ### Step 2.7: reference image
 
 - Insert → Image (REF-01): choose a PNG or JPEG; it is shrunk so the longest

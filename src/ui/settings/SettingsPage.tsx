@@ -6,7 +6,7 @@ import { requestPersistentStorage } from '../../storage/persistence';
 import { getDb } from '../../state/db';
 import { useLibrary } from '../../state/libraryStore';
 import { useSettings } from '../../state/settingsStore';
-import { tabHash } from '../app/routes';
+import { BackupView } from '../backup/BackupView';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Page } from '../components/Page';
 import { Segmented, SelectField, Toggle } from '../components/fields';
@@ -83,7 +83,7 @@ export function SettingsPage() {
           />
         </section>
 
-        <section className="kg-card">
+        <section className="kg-card" id="kg-backup">
           <h2 className="kg-card__title">{t('backup.title')}</h2>
           <SelectField
             label={t('backup.reminderLabel')} value={String(settings.backupReminderDays)}
@@ -92,10 +92,8 @@ export function SettingsPage() {
               value: d, label: d === '0' ? t('backup.off') : t('backup.everyDays', { count: Number(d) }),
             }))}
           />
-          <button type="button" className="kg-btn" onClick={() => { window.location.hash = `${tabHash('library')}/backup`; }}>
-            {t('backup.open')}
-          </button>
         </section>
+        <BackupView />
 
         <section className="kg-card">
           <h2 className="kg-card__title">{t('storage.title')}</h2>
@@ -137,7 +135,7 @@ export function SettingsPage() {
       <ConfirmDialog
         open={deleteStep === 1} title={t('danger.step1Title')}
         confirmLabel={t('danger.continue')} cancelLabel={t('danger.backupFirst')}
-        onCancel={() => { setDeleteStep(0); window.location.hash = `${tabHash('library')}/backup`; }}
+        onCancel={() => { setDeleteStep(0); document.getElementById('kg-backup')?.scrollIntoView({ behavior: 'smooth' }); }}
         onConfirm={() => setDeleteStep(2)}
       >
         <p>{t('danger.step1Text')}</p>

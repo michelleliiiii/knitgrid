@@ -4,8 +4,7 @@
     "sections": "Library sections",
     "charts": "Charts",
     "yarns": "Yarns",
-    "gauges": "Gauges",
-    "backup": "Backup"
+    "gauges": "Gauges"
   },
   "yarns": {
     "add": "Add yarn",
@@ -102,7 +101,6 @@
     },
     "size": "{{width}} × {{height}} cells · {{w}} × {{h}} {{unit}}",
     "edited": "Edited {{date}}",
-    "open": "Open",
     "rename": "Rename",
     "renameTitle": "Rename chart",
     "name": "Name",
@@ -113,7 +111,8 @@
     "deleteTitle": "Delete “{{name}}”?",
     "deleteText": "This cannot be undone. Copies placed in other charts and knitting projects made from it are not affected.",
     "restore": "Restore previous version",
-    "restored": "The previous version is back. Restoring again switches back."
+    "restored": "The previous version is back. Restoring again switches back.",
+    "more": "More for {{name}}"
   },
   "backup": {
     "exportTitle": "Back up",

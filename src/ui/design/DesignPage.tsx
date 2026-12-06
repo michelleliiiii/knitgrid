@@ -34,7 +34,7 @@ function DesignHome() {
                   <button type="button" className="kg-row" onClick={() => openChart(c.id)}>
                     <span className="kg-row__main">
                       <span className="kg-row__title">{c.name}</span>
-                      <span className="kg-row__sub">{c.width} × {c.height} · {formatDateTime(c.updatedAt, i18n.language)}</span>
+                      <span className="kg-row__sub">{t(`types.${c.type}`)} · {formatDateTime(c.updatedAt, i18n.language)}</span>
                     </span>
                   </button>
                 </li>

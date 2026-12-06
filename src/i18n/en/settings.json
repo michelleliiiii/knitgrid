@@ -30,7 +30,6 @@
     "off": "Off",
     "everyDays_one": "After {{count}} day",
     "everyDays_other": "After {{count}} days",
-    "open": "Back up and restore…",
     "reminderLabel": "Backup reminder"
   },
   "storage": {
