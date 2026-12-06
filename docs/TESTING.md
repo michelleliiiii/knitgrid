@@ -259,6 +259,33 @@ Use a big chart (for example the 170 × 800 one) and a small one (15 × 15).
 8. Small chart (15 × 15): cells fill the width, the whole chart is centred.
 9. Turn the phone sideways and back: the current row stays in view.
 
+## Step 4.5 check (iPhone): lock, keep awake, landscape
+
+1. Open a chart project. Tap the **lock** (next to the gear). Tap Next, the units, the
+   chart, the back button: nothing happens; pinching does not zoom.
+2. Tap "Hold to unlock" briefly: still locked. Hold it about 1 second (it fills up):
+   unlocked.
+3. Settings → "Keep the screen on while knitting" on (default). Open the project as the
+   Home Screen app and leave the phone alone longer than its auto-lock time: the screen
+   stays on. Switch to another app and back: it still stays on. (Needs iOS 18.4+.)
+   Close the project: the phone locks normally again.
+4. Turn the phone to landscape: strip on top, chart on the left, panel on the right with
+   the stitch counter (if on), Knitting / Done / Units info and ‹ Row Next › eye. Nothing
+   needs pinching to reach. Back to portrait: the usual layout.
+
+## Phase 4 test (S3)
+
+1. On the PC: Settings → Back up everything.
+2. On the iPhone: Settings → Choose a backup file → the PC zip. No duplicates appear.
+3. Knit → New project on the 170 × 800 chart, Flat, start Right.
+4. Work several rows: tick all units, Next; repeat 3–4 times. On a row, tick a few units
+   and turn on the stitch counter (gear) and count a few stitches.
+5. Check: row 1 and other odd rows run right → left (unit 1 on the right, ← arrows);
+   even rows left → right. Guide lines every unit size; the row tag sits on the side the
+   row starts.
+6. Close the app fully (swipe it away) and open it again: Knit → the project shows
+   "Flat · Row N / 800 · x %". Open it: the same row, ticked units and stitch count.
+
 ## Step 4.4 check (iPhone): unit strip and controls (after the owner's review)
 
 1. Open a chart project. Top line: ← Back to projects, the name, a **gear** (no ⋯, no

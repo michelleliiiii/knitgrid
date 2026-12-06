@@ -421,3 +421,43 @@
 .kg-runs__arrow { color: var(--kg-accent); font-size: 13px; }
 /* Full-screen editor and tracker: no tab bar, so the toast sits just above their bottom bars. */
 .kg-shell--focus .kg-toast { bottom: calc(env(safe-area-inset-bottom) + 84px); }
+
+/* Tracker body: chart, then the side panel (counter, info, row controls). On a phone
+   the side panel dissolves: counter above the chart, controls below (plan §7.2). */
+.kg-tracker__main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.kg-tracker__side { display: contents; }
+.kg-tracker__side > .kg-counter { order: -1; flex: none; padding-top: var(--kg-space-2); border-bottom: 1px solid var(--kg-border); background: var(--kg-surface); }
+.kg-tracker__info { display: none; }
+@media (min-width: 720px) {
+  .kg-tracker__main { flex-direction: row; }
+  .kg-tracker__side {
+    display: flex; flex-direction: column; gap: var(--kg-space-3); flex: none; width: 300px; overflow-y: auto;
+    padding: var(--kg-space-3) calc(env(safe-area-inset-right) + var(--kg-space-3)) calc(env(safe-area-inset-bottom) + var(--kg-space-3)) var(--kg-space-3);
+    border-left: 1px solid var(--kg-border); background: var(--kg-surface);
+  }
+  .kg-tracker__side > .kg-counter { order: 0; padding: 0; border: 0; background: none; }
+  .kg-tracker__info {
+    display: grid; grid-template-columns: auto 1fr; gap: 4px var(--kg-space-3); margin: 0; font-size: 14px;
+  }
+  .kg-tracker__info dt { color: var(--kg-text-muted); }
+  .kg-tracker__info dd { margin: 0; }
+  .kg-tracker__side > .kg-tracker__bar { margin-top: auto; flex-wrap: wrap; padding: 0; border: 0; background: none; }
+}
+
+/* KNT-11 screen lock: the whole screen ignores input except the hold-to-unlock pill. */
+.kg-lock {
+  position: fixed; inset: 0; z-index: 900; touch-action: none; user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none; background: color-mix(in srgb, var(--kg-bg) 12%, transparent);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 96px);
+}
+.kg-lock__pill {
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: var(--kg-space-2);
+  min-height: 56px; padding: 0 var(--kg-space-4); border-radius: 999px; border: 2px solid var(--kg-accent);
+  background: var(--kg-surface); color: var(--kg-text); font: inherit; font-size: 17px; font-weight: 600;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25); cursor: pointer; touch-action: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.kg-lock__pill > :not(.kg-lock__fill) { position: relative; }
+.kg-lock__fill { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); background: var(--kg-accent-soft); }
+.kg-lock__pill--holding .kg-lock__fill { transform: scaleX(1); transition: transform var(--kg-hold-ms, 1000ms) linear; }

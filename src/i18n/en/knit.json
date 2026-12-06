@@ -95,6 +95,16 @@
     "showAll": "Show all rows",
     "showRowOnly": "Show only the current row",
     "updateHint": "Takes the current version of “{{chart}}” from the Library.",
-    "updateGone": "The chart this project came from is no longer in the Library."
+    "updateGone": "The chart this project came from is no longer in the Library.",
+    "lock": "Lock the screen",
+    "locked": "Screen locked",
+    "holdToUnlock": "Hold to unlock",
+    "infoKnitting": "Knitting",
+    "infoStartsRight": "row 1 from the right",
+    "infoStartsLeft": "row 1 from the left",
+    "infoProgress": "Done",
+    "infoUnits": "Units",
+    "infoUnitSize_one": "{{count}} stitch",
+    "infoUnitSize_other": "{{count}} stitches"
   }
 }

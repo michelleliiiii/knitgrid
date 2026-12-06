@@ -94,6 +94,15 @@
     "showAll": "显示所有行",
     "showRowOnly": "只显示当前行",
     "updateHint": "使用图库中“{{chart}}”的当前版本。",
-    "updateGone": "此项目所用的图表已不在图库中。"
+    "updateGone": "此项目所用的图表已不在图库中。",
+    "lock": "锁定屏幕",
+    "locked": "屏幕已锁定",
+    "holdToUnlock": "长按解锁",
+    "infoKnitting": "织法",
+    "infoStartsRight": "第 1 行从右开始",
+    "infoStartsLeft": "第 1 行从左开始",
+    "infoProgress": "已完成",
+    "infoUnits": "单元",
+    "infoUnitSize_other": "{{count}} 针"
   }
 }

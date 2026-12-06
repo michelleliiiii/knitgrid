@@ -2,6 +2,18 @@
 
 ## Phase 4: row tracker (in progress)
 
+### Step 4.5: screen lock, keep awake, landscape and PC layout
+
+- Lock button in the tracker header (KNT-11): a see-through layer catches every tap,
+  drag, pinch and wheel; only holding "Hold to unlock" for 1 second unlocks (the pill
+  fills while held; letting go early does nothing; Space/Enter held also works).
+- Keep the screen on while a project is open (KNT-12, Settings → "Keep the screen on
+  while knitting", default on): Screen Wake Lock, asked again when the app comes back
+  to the front; ignored silently when the browser does not allow it.
+- 720 px and wider (phone landscape, tablet, PC; plan §7.2): unit strip on top, chart on
+  the left, side panel on the right with the stitch counter, project info (Flat/Loop and
+  start side, % done, unit size) and the row controls. Phone portrait unchanged.
+
 ### Owner's second tracker review (2026-12-06)
 
 - Unit strip runs in the knitting direction of the row: a row knitted from the right has

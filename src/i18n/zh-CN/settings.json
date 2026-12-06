@@ -16,7 +16,7 @@
     "guideThicknessHint": "图解上每隔几针画出的粗线。",
     "px_other": "{{count}} 像素",
     "keepAwake": "编织时保持屏幕常亮",
-    "keepAwakeHint": "用于行计数器（第 4 阶段）。主屏幕应用需要 iOS 18.4 或更高版本。",
+    "keepAwakeHint": "在“编织”中打开项目时生效。主屏幕应用需要 iOS 18.4 或更高版本。",
     "autoAdvance": "全部单元完成后自动进入下一行",
     "autoAdvanceHint": "勾选一行的最后一个单元后自动换行（5 秒内可撤销）。"
   },
