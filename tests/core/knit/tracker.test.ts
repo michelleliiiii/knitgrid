@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  allUnitsDone, chartSnapshot, colorRuns, rowRuns, setUnitSize, setUnitsOff, createProject, defaultUnitSize, duplicateProject, firstOpenUnit, goToRow,
+  allUnitsDone, chartSnapshot, colorRuns, rowRuns, setConstruction, setUnitSize, setUnitsOff, createProject, defaultUnitSize, duplicateProject, firstOpenUnit, goToRow,
   isFinished, markAllDone, nextRow, previousRow, progress, replaceSnapshot, resetRow, restartProgress,
   restoreRowState, rowStitchChange, rowStitchCount, rowState, rowUnits, setStitchCounter, snapshotSizeChanged,
   stepStitchCounter, stitchCounterMax, toggleUnit, totalRows,
@@ -125,6 +125,14 @@ describe('color runs, unit size, units off (owner 2026-12-06)', () => {
     expect(setUnitSize(p, 1)).toBe(p);
     expect(setUnitSize(p, 51)).toBe(p);
     expect(setUnitSize(p, 2)).toBe(p);
+  });
+
+  it('flat ↔ loop changes row 2 and clears the ticks', () => {
+    const p = toggleUnit(project(rows, { currentRow: 2 }), 0);
+    const loop = setConstruction(p, 'loop');
+    expect(loop).toMatchObject({ construction: 'loop', completedUnits: [] });
+    expect(rowRuns(loop).map((r) => r.color)).toEqual([3, 2, 1]);
+    expect(setConstruction(loop, 'loop')).toBe(loop);
   });
 
   it('units off: nothing to tick, never all done', () => {

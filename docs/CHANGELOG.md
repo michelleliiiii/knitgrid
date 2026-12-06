@@ -2,6 +2,17 @@
 
 ## Phase 4: row tracker (in progress)
 
+### Owner's second tracker review (2026-12-06)
+
+- Unit strip runs in the knitting direction of the row: a row knitted from the right has
+  unit 1 as the rightmost box and the runs read right to left with ← arrows (from the
+  left: unit 1 on the left, →). Same for the whole-row box with units off.
+- Project settings: Flat / Loop (clears the ticks; core `setConstruction`) and Update chart
+  (KNT-03; disabled with a note when the source chart is gone).
+- Project list: the same line for chart and row-counter projects, e.g. "Flat · Row 12 / 40 ·
+  28 %" (no total: "Flat · Row 12"), then "Opened …". The ⋯ menu keeps Rename, Duplicate,
+  Delete; Restart and Update chart moved to the tracker settings. 451 tests.
+
 ### Owner's tracker review after 4.4 (2026-12-06)
 
 - No undo toast on row changes (KNT-10 dropped): ‹ goes back a row.

@@ -235,6 +235,11 @@ export function setUnitsOff(p: KnitProject, off: boolean): KnitProject {
   return q;
 }
 
+/** Project settings: flat or loop. Row directions change, so the ticks are cleared. */
+export function setConstruction(p: KnitProject, construction: Construction): KnitProject {
+  return p.construction === construction ? p : { ...p, construction, completedUnits: [] };
+}
+
 /** One color and how many stitches of it in a row, as in "white 2 → blue 3" (owner's picture). */
 export interface ColorRun { color: number; count: number }
 

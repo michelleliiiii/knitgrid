@@ -6,10 +6,7 @@
   "list": {
     "new": "新建项目",
     "empty": "还没有项目。可以从图表开始，或者只用作行计数器。",
-    "progress": "第 {{row}} 行，共 {{total}} 行 · {{percent}} %",
-    "progressNoTotal": "第 {{row}} 行",
-    "finished": "已完成 · {{total}} 行",
-    "counterOnly": "行计数器",
+    "finished": "已完成 {{total}} / {{total}}",
     "opened": "上次打开 {{date}}",
     "notOpened": "尚未打开",
     "more": "{{name}} 的更多操作",
@@ -31,7 +28,12 @@
     "updated": "图表已更新",
     "delete": "删除",
     "deleteTitle": "删除“{{name}}”？",
-    "deleteText": "项目和进度都会被删除。图库中的图表不受影响。"
+    "deleteText": "项目和进度都会被删除。图库中的图表不受影响。",
+    "flat": "片织",
+    "loop": "圈织",
+    "row": "第 {{row}} / {{total}} 行",
+    "rowNoTotal": "第 {{row}} 行",
+    "percent": "{{percent}}%"
   },
   "create": {
     "title": "新建项目",
@@ -90,6 +92,8 @@
     "unitsOn": "把每行分成单元",
     "unitsOnHint": "关闭后，顶部显示整行，不再分单元勾选。",
     "showAll": "显示所有行",
-    "showRowOnly": "只显示当前行"
+    "showRowOnly": "只显示当前行",
+    "updateHint": "使用图库中“{{chart}}”的当前版本。",
+    "updateGone": "此项目所用的图表已不在图库中。"
   }
 }

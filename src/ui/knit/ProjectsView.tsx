@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  chartSnapshot, isFinished, progress, replaceSnapshot, restartProgress, snapshotSizeChanged, totalRows,
-} from '../../core/knit/tracker';
+import { isFinished, progress, totalRows } from '../../core/knit/tracker';
 import type { KnitProject } from '../../core/model/types';
 import { useLibrary } from '../../state/libraryStore';
 import { CellsThumb } from '../components/CellsThumb';
@@ -15,17 +13,24 @@ import { formatDateTime } from '../format';
 import { openProject } from './knitRoute';
 
 type Dialog =
-  | { kind: 'actions' | 'rename' | 'restart' | 'update' | 'delete'; project: KnitProject }
+  | { kind: 'actions' | 'rename' | 'delete'; project: KnitProject }
   | null;
 
-/** "Row 12 of 40 · 28 %", "Finished", or "Row 12" (KNT-02). */
+/**
+ * KNT-02, same for chart and row-counter projects (owner 2026-12-06):
+ * "Flat · Row 12 / 40 · 28 %", "Loop · Finished 40 / 40 · 100 %", or "Flat · Row 12" without a total.
+ */
 function useProgressText() {
   const { t } = useTranslation('knit');
   return (p: KnitProject) => {
     const total = totalRows(p);
-    if (total === null) return t('list.progressNoTotal', { row: p.currentRow });
-    if (isFinished(p)) return t('list.finished', { total });
-    return t('list.progress', { row: p.currentRow, total, percent: Math.floor((progress(p) ?? 0) * 100) });
+    const parts = [t(p.construction === 'loop' ? 'list.loop' : 'list.flat')];
+    if (total === null) parts.push(t('list.rowNoTotal', { row: p.currentRow }));
+    else {
+      parts.push(isFinished(p) ? t('list.finished', { total }) : t('list.row', { row: p.currentRow, total }));
+      parts.push(t('list.percent', { percent: Math.floor((progress(p) ?? 0) * 100) }));
+    }
+    return parts.join(' · ');
   };
 }
 
@@ -43,7 +48,7 @@ function ProjectRow({ project, onActions }: { project: KnitProject; onActions: (
         </span>
         <span className="kg-row__main">
           <span className="kg-row__title">{project.name}</span>
-          <span className="kg-row__sub">{s ? progressText(project) : `${t('list.counterOnly')} · ${progressText(project)}`}</span>
+          <span className="kg-row__sub">{progressText(project)}</span>
           <span className="kg-row__sub">
             {project.lastOpenedAt ? t('list.opened', { date: formatDateTime(project.lastOpenedAt, i18n.language) }) : t('list.notOpened')}
           </span>
@@ -55,12 +60,12 @@ function ProjectRow({ project, onActions }: { project: KnitProject; onActions: (
   );
 }
 
-/** Project list (KNT-02): newest opened first; open, rename, duplicate, restart, update chart (KNT-03), delete. */
+/** Project list (KNT-02): newest opened first; open, rename, duplicate, delete. Restart and update chart live in the tracker settings. */
 export function ProjectsView() {
   const { t } = useTranslation('knit');
   const { t: tc } = useTranslation('common');
   const toast = useToast((s) => s.show);
-  const { projects, charts, saveProject, duplicateProject, deleteProject } = useLibrary();
+  const { projects, saveProject, duplicateProject, deleteProject } = useLibrary();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [newName, setNewName] = useState('');
 
@@ -79,9 +84,6 @@ export function ProjectsView() {
   };
 
   const p = dialog?.project;
-  // KNT-03: only when the chart the project came from is still in the Library.
-  const origin = p?.chart?.originChartId ? charts.find((c) => c.id === p.chart!.originChartId) : undefined;
-  const fresh = origin ? chartSnapshot(origin) : null;
 
   return (
     <section>
@@ -101,14 +103,6 @@ export function ProjectsView() {
               onClick={() => void run(() => duplicateProject(p.id, t('list.copyName', { name: p.name })))}>
               {t('list.duplicate')}
             </button>
-            <button type="button" className="kg-btn kg-btn--block" onClick={() => setDialog({ kind: 'restart', project: p })}>
-              {t('list.restart')}
-            </button>
-            {origin && (
-              <button type="button" className="kg-btn kg-btn--block" onClick={() => setDialog({ kind: 'update', project: p })}>
-                {t('list.updateChart')}
-              </button>
-            )}
             <button type="button" className="kg-btn kg-btn--block kg-btn--danger-plain" onClick={() => setDialog({ kind: 'delete', project: p })}>
               {t('list.delete')}
             </button>
@@ -124,22 +118,6 @@ export function ProjectsView() {
             error={newName.trim() === '' ? t('list.nameRequired') : null} />
         )}
       </Sheet>
-
-      <ConfirmDialog open={dialog?.kind === 'restart'} title={t('list.restartTitle', { name: p?.name ?? '' })}
-        confirmLabel={t('list.restartConfirm')} onCancel={() => setDialog(null)}
-        onConfirm={() => { if (p) void run(() => saveProject(restartProgress(p))); }}>
-        <p>{t('list.restartText')}</p>
-      </ConfirmDialog>
-
-      <ConfirmDialog open={dialog?.kind === 'update' && !!fresh} title={t('list.updateTitle', { name: p?.name ?? '' })}
-        confirmLabel={t('list.updateConfirm')} onCancel={() => setDialog(null)}
-        onConfirm={() => { if (p && fresh) void run(() => saveProject(replaceSnapshot(p, fresh)), t('list.updated')); }}>
-        <p>
-          {p?.chart && fresh && snapshotSizeChanged(p, fresh)
-            ? t('list.updateSizeText', { width: fresh.width, height: fresh.height, oldWidth: p.chart.width, oldHeight: p.chart.height })
-            : t('list.updateText', { chart: origin?.name ?? '' })}
-        </p>
-      </ConfirmDialog>
 
       <ConfirmDialog open={dialog?.kind === 'delete'} danger title={t('list.deleteTitle', { name: p?.name ?? '' })}
         confirmLabel={tc('action.delete')} onCancel={() => setDialog(null)}

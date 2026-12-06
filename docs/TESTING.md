@@ -264,7 +264,9 @@ Use a big chart (for example the 170 × 800 one) and a small one (15 × 15).
 1. Open a chart project. Top line: ← Back to projects, the name, a **gear** (no ⋯, no
    square-cell button).
 2. Under it, the unit strip: one box per unit, each showing color runs like
-   "■ 1 → □ 3 → ■ 1" in knitting order. Unit 1 is outlined. On a computer the boxes are
+   "■ 1 → □ 3 → ■ 1" in knitting order. The strip runs like the knitting: for a row
+   started on the right, unit 1 is the rightmost box and the arrows point ←; on the next
+   flat row unit 1 is on the left and arrows point →. Unit 1 is outlined. On a computer the boxes are
    centred; on the phone the strip scrolls and keeps the open unit in view.
 3. Tap units: ✓, dimmed, same stitches fade on the chart. When all are done, **Next ›** is
    highlighted. Tap it: row 2, **no toast**. ‹ goes back to row 1.
@@ -279,6 +281,13 @@ Use a big chart (for example the 170 × 800 one) and a small one (15 × 15).
      tick, Next always highlighted.
    - Go to row 7 → Go: the tracker jumps there.
    - Restart progress → confirm: back to row 1.
+   - Knitting Flat ↔ Loop → Save: on row 2 the strip flips direction (loop rows all start
+     on the start side).
+   - Update chart (after changing the source chart in Design) → confirm: the tracker shows
+     the new chart. If the source chart was deleted, the button is greyed with a note.
 7. Settings → General → "Go to the next row when all units are done" on: ticking the last
    unit moves to the next row by itself. Turn it off again if you prefer.
 8. Close and reopen the app: row, ticked units, unit settings and counter are restored.
+9. Knit tab list: every project (chart or row counter) shows "Flat/Loop · Row 3 / 40 · 5 %"
+   (row counters without a total: "Flat · Row 3") and "Opened …". ⋯ shows only Rename,
+   Duplicate, Delete.

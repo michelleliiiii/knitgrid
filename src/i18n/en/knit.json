@@ -6,10 +6,7 @@
   "list": {
     "new": "New project",
     "empty": "No projects yet. Start one from a chart, or as a simple row counter.",
-    "progress": "Row {{row}} of {{total}} · {{percent}} %",
-    "progressNoTotal": "Row {{row}}",
-    "finished": "Finished · {{total}} rows",
-    "counterOnly": "Row counter",
+    "finished": "Finished {{total}} / {{total}}",
     "opened": "Opened {{date}}",
     "notOpened": "Not opened yet",
     "more": "More for {{name}}",
@@ -31,7 +28,12 @@
     "updated": "Chart updated",
     "delete": "Delete",
     "deleteTitle": "Delete “{{name}}”?",
-    "deleteText": "The project and its progress are deleted. The chart in the Library is not affected."
+    "deleteText": "The project and its progress are deleted. The chart in the Library is not affected.",
+    "flat": "Flat",
+    "loop": "Loop",
+    "row": "Row {{row}} / {{total}}",
+    "rowNoTotal": "Row {{row}}",
+    "percent": "{{percent}} %"
   },
   "create": {
     "title": "New project",
@@ -91,6 +93,8 @@
     "unitsOn": "Split rows into units",
     "unitsOnHint": "Off: the top shows the whole row, without units to tick.",
     "showAll": "Show all rows",
-    "showRowOnly": "Show only the current row"
+    "showRowOnly": "Show only the current row",
+    "updateHint": "Takes the current version of “{{chart}}” from the Library.",
+    "updateGone": "The chart this project came from is no longer in the Library."
   }
 }
