@@ -4,19 +4,16 @@ import { BackupError } from '../../core/importexport/backupFormat';
 import type { ImportReport } from '../../core/importexport/mergeImport';
 import { importFile } from '../../state/backupActions';
 import { useLibrary } from '../../state/libraryStore';
-import { useSettings } from '../../state/settingsStore';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
-import { formatDateTime } from '../format';
 import { ImportReportSheet } from './ImportReportSheet';
 import { useBackupExport } from './useBackupExport';
 
 /** Back up and restore (BKP-01, BKP-02), in Settings → Backup (owner moved it from the Library). */
 export function BackupView() {
-  const { t, i18n } = useTranslation('library');
+  const { t } = useTranslation('library');
   const toast = useToast((s) => s.show);
   const charts = useLibrary((s) => s.charts);
-  const lastBackupAt = useSettings((s) => s.settings?.lastBackupAt);
   const [importing, setImporting] = useState(false);
   const [picking, setPicking] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -52,11 +49,7 @@ export function BackupView() {
 
   return (
     <>
-      <div className="kg-subsection">
-        <h3 className="kg-subsection__title">{t('backup.exportTitle')}</h3>
-        <p className="kg-muted">
-          {lastBackupAt ? t('backup.last', { date: formatDateTime(lastBackupAt, i18n.language) }) : t('backup.never')}
-        </p>
+      <div>
         <p className="kg-muted">{t('backup.exportHelp')}</p>
         <div className="kg-actions">
           <button type="button" className="kg-btn kg-btn--primary" disabled={busy} onClick={() => void exportNow()}>

@@ -7,7 +7,8 @@ export type OpError =
   | 'tooLarge' | 'tooSmall' | 'outOfRange'
   | 'paletteFull' | 'paletteTooSmall' | 'duplicateHex' | 'invalidHex' | 'unknownColor'
   | 'isBackground' | 'needsReplacement' | 'backgroundInUse' | 'doubleKnittingFixedPalette'
-  | 'missingInDoubleKnitting' | 'invalidMapping' | 'notAllowed';
+  | 'missingInDoubleKnitting' | 'invalidMapping' | 'notAllowed'
+  | 'hasMissingStitches' | 'tooManyObjects' | 'objectLocked' | 'unknownObject';
 
 export type OpResult = { ok: true; content: ChartContent } | { ok: false; error: OpError };
 

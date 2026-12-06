@@ -1,6 +1,39 @@
 # Changelog
 
-## Phase 2: chart editor (in progress)
+## Phase 3: composition (in progress)
+
+### Settings wording (owner's text)
+
+- Storage: one paragraph for the browser (not saved permanently, back up when
+  you finish, add to Home Screen) or for the Home Screen app (kept in the app,
+  separate from the browser and other devices), plus the space used.
+- Backup: one sentence, Back up everything / Back up selected charts…, a
+  divider, "Import backup files", one sentence, Choose a backup file. The
+  reminder interval and the "last backup" line are no longer shown; the
+  reminder banner still uses the stored interval (default 7 days).
+- Install box renamed "Add KnitGrid to the Home Screen on iPhone".
+
+### Step 3.1: core composition
+
+- `core/compose/insert.ts`: insert a chart as an object (CMP-01): copy at the
+  view centre, source background → transparent, charts with missing stitches
+  refused (NS-07, D-35), at most 200 objects; color matching by yarn link then
+  hex, Simple host adds the rest (limit 64), double knitting needs a user
+  mapping (CMP-02, D-28); gauge warning above 5 % (CMP-03); copies named
+  "Name (1)", "Name (2)"….
+- `core/compose/arrange.ts`: move with at least one cell inside, nudge
+  (CMP-04/05); rotate/flip (CMP-06); show/hide, lock, rename, restack,
+  duplicate (placed beside the original, owner), delete (CMP-07); tile with gaps (CMP-09); tap picks the topmost
+  colored object cell; painting an object with the background makes it
+  transparent (CMP-08, owner's rule).
+- `core/compose/flatten.ts`: flatten (topmost visible wins, clipped, missing
+  base cells stay missing, CMP-11, A-18); conflict cells and Next conflict
+  (CMP-10); merge down and merge one object (CMP-12, D-13).
+
+## Phase 2: chart editor (done)
+
+Owner phone test passed on 2026-12-05: scenario S1 (15 × 15 double knitting),
+a 45 × 45 Simple chart through every tool, and Settings (21 checks).
 
 ### Settings: Storage and Backup (owner's request)
 

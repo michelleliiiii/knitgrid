@@ -191,7 +191,11 @@
       "doubleKnittingFixedPalette": "双面编织总是正好两种颜色。",
       "missingInDoubleKnitting": "双面编织不能有无针格。",
       "invalidMapping": "请为每种颜色选择保留或改成哪种颜色。",
-      "notAllowed": "这个图解不能这样做。"
+      "notAllowed": "这个图解不能这样做。",
+      "hasMissingStitches": "含有无针格的图解不能被插入。",
+      "tooManyObjects": "一个图解最多可以插入 200 个小图解。",
+      "objectLocked": "这个插入的图解已锁定。",
+      "unknownObject": "这个插入的图解已不存在。"
     }
   },
   "select": {

@@ -26,32 +26,22 @@
       "never": "You have not made a backup yet.",
       "now": "Back up now",
       "later": "Later"
-    },
-    "off": "Off",
-    "everyDays_one": "After {{count}} day",
-    "everyDays_other": "After {{count}} days",
-    "reminderLabel": "Backup reminder"
+    }
   },
   "storage": {
     "title": "Storage",
     "usage": "KnitGrid now uses about {{used}} MB on this device.",
     "browser": {
-      "where": "You are using KnitGrid in a web browser. Your charts, yarns, gauges and projects are saved in this browser on this device. Open this website again in the same browser and they will be there. They are not on your other devices or in other browsers.",
-      "risk": "Browsers can delete this data when they clean up: Safari on iPhone may do so after about a week without opening the site, and clearing your history or website data deletes it too.",
-      "backup": "Make a backup at least once a week, and after any bigger piece of work. The backup file is your safe copy.",
-      "reminderOn_one": "Backup reminder: after {{count}} day without a backup (change it under Backup).",
-      "reminderOn_other": "Backup reminder: after {{count}} days without a backup (change it under Backup).",
-      "reminderOff": "Backup reminder: off. We recommend turning it on (every 7 days) under Backup.",
+      "where": "You are using KnitGrid in a web browser, so your charts and projects are not saved permanently. If you do not open this website on this device for a few days, the browser may delete your data automatically. Make a backup whenever you finish working.",
       "install": "To keep your data safer, add KnitGrid to your Home Screen (see below)."
     },
     "app": {
-      "where": "KnitGrid is on your Home Screen. Your charts, yarns, gauges and projects are saved inside the app on this device.",
-      "keep": "They stay there for good, unless you remove KnitGrid from your Home Screen: removing the app deletes its data.",
-      "backup": "The app’s data is separate from Safari and from your other devices. Use a backup to keep a copy or to move your data."
+      "where": "You are using KnitGrid from your Home Screen, so your charts and projects are saved in this app. They stay here unless you remove KnitGrid from your Home Screen and delete its data.",
+      "backup": "The app’s data is separate from your browser and your other devices. To move your data to another device, make a backup file and import it there."
     }
   },
   "install": {
-    "title": "Install on iPhone",
+    "title": "Add KnitGrid to the Home Screen on iPhone",
     "step1": "Open KnitGrid in Safari.",
     "step2": "Tap the Share button, then “Add to Home Screen”.",
     "step3": "From now on, open KnitGrid from its Home Screen icon.",

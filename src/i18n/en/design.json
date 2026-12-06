@@ -191,7 +191,11 @@
       "doubleKnittingFixedPalette": "Double knitting always has exactly two colors.",
       "missingInDoubleKnitting": "Double knitting cannot have missing stitches.",
       "invalidMapping": "Choose how every color is kept or changed.",
-      "notAllowed": "That is not possible for this chart."
+      "notAllowed": "That is not possible for this chart.",
+      "hasMissingStitches": "A chart with missing stitches cannot be inserted.",
+      "tooManyObjects": "A chart can hold at most 200 inserted charts.",
+      "objectLocked": "This inserted chart is locked.",
+      "unknownObject": "That inserted chart no longer exists."
     }
   },
   "select": {

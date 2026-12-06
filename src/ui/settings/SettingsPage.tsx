@@ -13,7 +13,6 @@ import { Segmented, SelectField, Toggle } from '../components/fields';
 import { useToast } from '../components/Toast';
 import { formatNumber } from '../format';
 
-const REMINDER_DAYS = ['0', '3', '7', '14', '30'] as const;
 const THICKNESS = ['1', '2', '3', '4', '6'] as const;
 
 /** Settings (SET-01, SET-03 to SET-05; storage status BKP-05; install help BKP-06). */
@@ -83,20 +82,12 @@ export function SettingsPage() {
           {installed ? (
             <>
               <p>{t('storage.app.where')}</p>
-              <p>{t('storage.app.keep')}</p>
               <p>{t('storage.app.backup')}</p>
             </>
           ) : (
             <>
               <p>{t('storage.browser.where')}</p>
-              <p>{t('storage.browser.risk')}</p>
-              <p>{t('storage.browser.backup')}</p>
-              <p className="kg-muted">
-                {settings.backupReminderDays > 0
-                  ? t('storage.browser.reminderOn', { count: settings.backupReminderDays })
-                  : t('storage.browser.reminderOff')}
-              </p>
-              <p className="kg-muted">{t('storage.browser.install')}</p>
+              <p>{t('storage.browser.install')}</p>
             </>
           )}
           {storage?.usageBytes != null && (
@@ -106,13 +97,6 @@ export function SettingsPage() {
 
         <section className="kg-card" id="kg-backup">
           <h2 className="kg-card__title">{t('backup.title')}</h2>
-          <SelectField
-            label={t('backup.reminderLabel')} value={String(settings.backupReminderDays)}
-            onChange={(v) => void save({ backupReminderDays: Number(v) })}
-            options={REMINDER_DAYS.map((d) => ({
-              value: d, label: d === '0' ? t('backup.off') : t('backup.everyDays', { count: Number(d) }),
-            }))}
-          />
           <BackupView />
         </section>
 
