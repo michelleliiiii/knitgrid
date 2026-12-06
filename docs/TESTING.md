@@ -333,13 +333,14 @@ Tags and row counter (5.2)
 Stockinette preview (5.3)
 4. Open a chart in Design → Preview button (top right): V stitches in true proportions.
    Pinch to zoom, one finger to pan, Fit. Zoomed far out the V's become plain blocks.
-5. Flip vertical: the picture turns upside down and the V's point up (like the plan's
-   second example). Flip horizontal mirrors it. With a gauge there is a scale bar.
+5. "Stitches upside down": every V points up, but the picture itself stays the same way
+   up (the heart is not turned over). Flip horizontal mirrors it. With a gauge there is a scale bar.
    Try it on the 170 × 800 chart: panning and zooming stay smooth.
 
 Pixel art (5.4, 5.5)
 6. Design → Import pixel art → choose a small pixel-art picture from Photos.
-7. Drag the frame over the artwork; drag a corner to resize. Next: the detected size is
+7. The frame starts around the whole picture with four large round corner handles, all
+   fully visible. Drag the frame over the artwork; drag a corner to resize. Next: the detected size is
    offered ("Use the detected size"). Try "the most common color" and fewer colors.
 8. Colors: tap one color, then another → they merge. Link a color to a yarn, choose the
    background. Gauge (or Skip), name, keep the reference image → Create chart: the chart
@@ -347,10 +348,15 @@ Pixel art (5.4, 5.5)
 
 Library (5.6)
 9. Library → Charts: every row has a small picture of the chart in true proportions.
-10. Folders… → create "Hats"; try creating "Hats" again (refused with the reason);
-    "hats" is allowed. Rename one. Chart ⋯ → Move to folder… → Hats. Folder filter
-    "Hats" shows only that chart; "Unfiled" the others. Delete the folder: the chart is
-    back in Unfiled.
+10. The chart list works like folders on a computer: + New folder → "Hats"; try "Hats"
+    again (refused with the reason); "hats" is allowed. The main list shows the folders
+    (folder icon, "1 chart", "Edited …") and then only the charts in no folder.
+    Chart ⋯ → Move to folder… → Hats: the chart leaves the main list. Tap Hats: "‹ Charts",
+    the name and ⋯ on top, its charts below; ‹ Charts goes back. Searching from the main
+    list also finds charts inside folders ("In folder Hats"). Folder ⋯ (or hold) → Rename,
+    Delete (its charts go back to the main list).
+10b. Design tab: "Recent charts" rows look like the Library rows (picture, type, size,
+    last edited).
 
 Statistics and PNG (5.7)
 11. In the editor: gear → Statistics: stitches and % per color (yarn names when linked).
@@ -358,3 +364,12 @@ Statistics and PNG (5.7)
     In Photos the picture has the grid, guide lines, numbers on all sides and the color
     key, with stitches in their true shape. Try again with everything off.
 13. (PC) Export PNG downloads a file named after the chart.
+
+Project actions and finished projects (owner's review after the Phase 5 build)
+14. Open a chart project → gear: under "Project" three buttons look and work the same:
+    Update chart, Finish project, Restart progress, each with a line saying what it does
+    and a confirmation. Finish → confirm → "Project finished", the tracker shows Finished!
+    and Finish is greyed. Restart → confirm → row 1 again.
+15. Knit list: projects being knitted on top; finished ones under "Finished" at the bottom.
+16. New project with "No chart": there is no "Row 1 starts at" choice. A row counter
+    without a total can be finished too: it ends at the row shown (e.g. Finished 3 / 3).

@@ -2,6 +2,24 @@
 
 ## Phase 5: extras (in progress)
 
+### Owner's review after the build (2026-12-06)
+
+- Pixel-art crop: large round corner handles drawn outside the picture, so all four are
+  visible when the frame first covers the whole picture; thicker frame line.
+- Preview: "Stitches upside down" (was Flip vertical) turns only each V; the cells stay
+  where they are.
+- Design's recent charts use the Library chart row (picture, type, size, last edited).
+- Library charts work like a file system (LIB-05): main list = folders (chart count, last
+  edited = newest of the folder and its charts) then charts in no folder; tap a folder to
+  open it, "‹ Charts" back; New folder, folder ⋯ = Open / Rename / Delete; a search from
+  the main list looks in every folder. The folder filter and the Folders… sheet are gone.
+  Core `folderEntries`.
+- Project settings: Update chart, **Finish project** (new) and Restart progress are three
+  equal buttons with a line each, a confirmation and a toast. Core `finishProject`
+  (row counter without a total: total = current row).
+- Knit list: finished projects in their own "Finished" list at the bottom.
+- New row-counter project: no "Row 1 starts at" choice. 484 tests.
+
 ### Step 5.1: core row tags and statistics
 
 - `core/knit/tags.ts` (D-23, KNT-17): add / edit / delete tags with a check (label 1–40

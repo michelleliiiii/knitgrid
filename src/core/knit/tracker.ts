@@ -329,3 +329,15 @@ export function setTotalRows(p: KnitProject, total: number | null): KnitProject 
   if (q.currentRow > total + 1) q.currentRow = total + 1;
   return q;
 }
+
+/**
+ * "Finish project" in project settings (owner 2026-12-06): the Finished state
+ * (currentRow = total + 1, units and counter cleared). A row counter without a
+ * total gets total = current row (the row shown counts as knitted).
+ */
+export function finishProject(p: KnitProject): KnitProject {
+  if (isFinished(p)) return p;
+  const q = totalRows(p) === null ? setTotalRows(p, Math.max(1, p.currentRow)) : p;
+  const total = totalRows(q)!;
+  return { ...q, currentRow: total + 1, completedUnits: [], stitchInRow: q.stitchInRow === null ? null : 0 };
+}

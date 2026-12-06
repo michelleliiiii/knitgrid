@@ -1,7 +1,9 @@
 {
   "page": {
     "title": "编织",
-    "intro": "你的编织项目。每个项目都会记住你织到的行。"
+    "intro": "你的编织项目。每个项目都会记住你织到的行。",
+    "working": "正在编织",
+    "finishedList": "已完成"
   },
   "list": {
     "new": "新建项目",
@@ -100,7 +102,19 @@
     "infoStartsLeft": "第 1 行从左开始",
     "infoProgress": "已完成",
     "infoUnits": "单元",
-    "infoUnitSize_other": "{{count}} 针"
+    "infoUnitSize_other": "{{count}} 针",
+    "projectActions": "项目",
+    "finish": "完成项目",
+    "finishHint": "把所有行标记为已织完；项目会移到列表中的“已完成”。",
+    "finishHintCounter": "把项目标记为已完成；项目会移到列表中的“已完成”。",
+    "finishDone": "此项目已完成。要重新编织，请重新开始进度。",
+    "finishTitle": "完成“{{name}}”？",
+    "finishText": "全部 {{total}} 行都算作已织完，项目会移到编织列表中的“已完成”。要重新编织，请重新开始进度。",
+    "finishTextCounter": "项目在第 {{row}} 行结束，并移到编织列表中的“已完成”。要重新编织，请重新开始进度。",
+    "finishConfirm": "完成",
+    "finishedToast": "项目已完成",
+    "restartHint": "回到第 1 行，所有完成标记都会清除。",
+    "restartedToast": "进度已重新开始"
   },
   "tags": {
     "title": "行标记",

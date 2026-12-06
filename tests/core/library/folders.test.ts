@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chartsInFolder, moveChartToFolder, renameFolder, unfileCharts } from '../../../src/core/library/charts';
+import { chartsInFolder, folderEntries, moveChartToFolder, renameFolder, unfileCharts } from '../../../src/core/library/charts';
 import { createFolder } from '../../../src/core/model/factories';
 import { validateChart, validateFolder } from '../../../src/core/model/validate';
 import { at, uid } from '../../fixtures/example';
@@ -17,6 +17,14 @@ describe('folders (LIB-05)', () => {
     expect(chartsInFolder([a, b, c], 'all')).toHaveLength(3);
     expect(chartsInFolder([a, b, c], 'unfiled').map((x) => x.id)).toEqual([uid(51)]);
     expect(chartsInFolder([a, b, c], f).map((x) => x.id)).toEqual([uid(50)]);
+  });
+
+  it('lists folders with chart count and last edited, sorted (LIB-05)', () => {
+    const F = { id: f, name: 'Hats', updatedAt: at(1) }, G = { id: g, name: 'Bags', updatedAt: at(9) };
+    const x = { ...a, updatedAt: at(12) }, y = { ...a, id: uid(53), updatedAt: at(3) };
+    const byDate = folderEntries([F, G], [x, y, b, c], 'date');
+    expect(byDate.map((e) => [e.folder.name, e.count, e.updatedAt])).toEqual([['Hats', 2, at(12)], ['Bags', 1, at(9)]]);
+    expect(folderEntries([F, G], [], 'name').map((e) => [e.folder.name, e.count])).toEqual([['Bags', 0], ['Hats', 0]]);
   });
 
   it('moves a chart and unfiles a deleted folder', () => {

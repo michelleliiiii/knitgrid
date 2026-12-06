@@ -72,6 +72,8 @@ export function ProjectsView() {
 
   const list = useMemo(() => [...projects].sort((a, b) =>
     (b.lastOpenedAt ?? b.updatedAt).localeCompare(a.lastOpenedAt ?? a.updatedAt)), [projects]);
+  const working = list.filter((x) => !isFinished(x));
+  const done = list.filter((x) => isFinished(x));
 
   const run = async (action: () => Promise<unknown>, done?: string) => {
     setDialog(null);
@@ -89,9 +91,22 @@ export function ProjectsView() {
   return (
     <section>
       {list.length === 0 ? <p className="kg-empty">{t('list.empty')}</p> : (
-        <ul className="kg-list">
-          {list.map((x) => <ProjectRow key={x.id} project={x} onActions={() => setDialog({ kind: 'actions', project: x })} />)}
-        </ul>
+        <>
+          {/* Projects being knitted first; finished ones in their own list at the bottom (owner 2026-12-06). */}
+          {working.length > 0 && (
+            <ul className="kg-list" aria-label={t('page.working')}>
+              {working.map((x) => <ProjectRow key={x.id} project={x} onActions={() => setDialog({ kind: 'actions', project: x })} />)}
+            </ul>
+          )}
+          {done.length > 0 && (
+            <section className="kg-projects-finished">
+              <h2 className="kg-card__title">{t('page.finishedList')}</h2>
+              <ul className="kg-list">
+                {done.map((x) => <ProjectRow key={x.id} project={x} onActions={() => setDialog({ kind: 'actions', project: x })} />)}
+              </ul>
+            </section>
+          )}
+        </>
       )}
 
       <Sheet open={dialog?.kind === 'actions'} title={p?.name ?? ''} onClose={() => setDialog(null)}>

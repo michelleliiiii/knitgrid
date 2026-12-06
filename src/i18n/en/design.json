@@ -348,7 +348,7 @@
     "open": "Stockinette preview",
     "title": "Preview · {{name}}",
     "close": "Close",
-    "flipVertical": "Flip vertical",
+    "flipVertical": "Stitches upside down",
     "flipHorizontal": "Flip horizontal",
     "fit": "Fit",
     "label": "Stockinette preview of {{name}}",

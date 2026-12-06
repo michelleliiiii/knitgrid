@@ -34,9 +34,13 @@ export function stitchLegs(left: number, top: number, w: number, h: number, up: 
 
 export interface PreviewFlip { horizontal: boolean; vertical: boolean }
 
-/** The chart cell shown at display position (dx, dy) with the flips on (PRV-02). */
-export function sourceCell(dx: number, dy: number, width: number, height: number, flip: PreviewFlip): { x: number; y: number } {
-  return { x: flip.horizontal ? width - 1 - dx : dx, y: flip.vertical ? height - 1 - dy : dy };
+/**
+ * The chart cell shown at display position (dx, dy) (PRV-02). Flip horizontal
+ * mirrors the picture; flip vertical only turns each stitch's V upside down and
+ * leaves every cell where it is (owner 2026-12-06).
+ */
+export function sourceCell(dx: number, dy: number, width: number, _height: number, flip: PreviewFlip): { x: number; y: number } {
+  return { x: flip.horizontal ? width - 1 - dx : dx, y: dy };
 }
 
 /** Draw order of display rows so every V point lies on top of the stitch it dips into. */

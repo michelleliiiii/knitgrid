@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLibrary } from '../../state/libraryStore';
 import { Page } from '../components/Page';
-import { formatDateTime } from '../format';
+import { ChartRow } from '../library/ChartRow';
 import { openChart, useOpenChartId } from './designRoute';
 import { EditorScreen } from './EditorScreen';
 import { NewChartWizard } from './NewChartWizard';
@@ -15,7 +15,7 @@ export function DesignPage() {
 }
 
 function DesignHome() {
-  const { t, i18n } = useTranslation('design');
+  const { t } = useTranslation('design');
   const charts = useLibrary((s) => s.charts);
   const [creating, setCreating] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -32,16 +32,7 @@ function DesignHome() {
           <section>
             <h2 className="kg-card__title">{t('home.recent')}</h2>
             <ul className="kg-list">
-              {recent.map((c) => (
-                <li key={c.id}>
-                  <button type="button" className="kg-row" onClick={() => openChart(c.id)}>
-                    <span className="kg-row__main">
-                      <span className="kg-row__title">{c.name}</span>
-                      <span className="kg-row__sub">{t(`types.${c.type}`)} · {formatDateTime(c.updatedAt, i18n.language)}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
+              {recent.map((c) => <ChartRow key={c.id} chart={c} onOpen={() => openChart(c.id)} />)}
             </ul>
           </section>
         ) : (

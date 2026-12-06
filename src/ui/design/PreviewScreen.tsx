@@ -21,9 +21,9 @@ const MISSING_DOT = 'rgba(128, 128, 128, 0.55)';
 
 /**
  * Stockinette preview (PRV-01 to PRV-04, NS-08, D-17): the flattened chart with
- * every cell drawn as a V-shaped knit stitch in true gauge proportion. Flip
- * vertical mirrors top to bottom and turns the Vs upside down (A-09); flip
- * horizontal mirrors left to right. One finger pans, two fingers pinch; small
+ * every cell drawn as a V-shaped knit stitch in true gauge proportion. "Stitches
+ * upside down" turns every V upside down and keeps the cells in place (owner
+ * 2026-12-06); flip horizontal mirrors left to right. One finger pans, two fingers pinch; small
  * cells are drawn as flat rectangles. Only visible cells are drawn (170 × 800).
  */
 export function PreviewScreen({ chart, onClose }: Props) {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  chartSnapshot, goToRow, replaceSnapshot, restartProgress, setConstruction, setTotalRows, setUnitSize, setUnitsOff,
+  chartSnapshot, finishProject, goToRow, isFinished, replaceSnapshot, restartProgress, setConstruction, setTotalRows, setUnitSize, setUnitsOff,
   snapshotSizeChanged, totalRows,
 } from '../../core/knit/tracker';
 import { MAX_UNIT_SIZE, MIN_UNIT_SIZE } from '../../core/model/constants';
@@ -11,6 +11,16 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Segmented, TextField, Toggle } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
+
+/** One project action: a full-width button with a line under it saying what it does. */
+function ProjectAction({ label, hint, disabled = false, onClick }: { label: string; hint: string; disabled?: boolean; onClick: () => void }) {
+  return (
+    <div className="kg-field">
+      <button type="button" className="kg-btn kg-btn--block" disabled={disabled} onClick={onClick}>{label}</button>
+      <p className="kg-field__hint">{hint}</p>
+    </div>
+  );
+}
 
 const digits = (max: number) => (v: string) => v.replace(/\D/g, '').slice(0, max);
 
@@ -22,8 +32,10 @@ interface Props {
 
 /**
  * Project settings from the gear button (owner 2026-12-06): flat / loop, units
- * on/off and unit size, stitch counter on/off (saved with Save); go to a row,
- * update the chart (KNT-03) and restart, each acting at once.
+ * on/off and unit size, stitch counter on/off (saved with Save); go to a row.
+ * The three project actions — update the chart (KNT-03), finish, restart — work
+ * the same way (owner 2026-12-06): a button with a line saying what it does,
+ * a confirmation, then it acts at once, closes the sheet and says so.
  */
 export function ProjectSettingsSheet({ project, update, onClose }: Props) {
   const { t } = useTranslation('knit');
@@ -38,7 +50,8 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
   const [counter, setCounter] = useState(project.stitchInRow !== null);
   const [row, setRow] = useState('');
   const [totalText, setTotalText] = useState(project.totalRows !== undefined ? String(project.totalRows) : '');
-  const [confirm, setConfirm] = useState<'restart' | 'update' | null>(null);
+  const [confirm, setConfirm] = useState<'restart' | 'update' | 'finish' | null>(null);
+  const finished = isFinished(project);
 
   const size = Number(unitSize);
   const sizeError = hasChart && unitsOn && (unitSize === '' || size < MIN_UNIT_SIZE || size > MAX_UNIT_SIZE)
@@ -98,21 +111,27 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
           </div>
         </fieldset>
 
-        {hasChart && (
-          <div className="kg-field">
-            <button type="button" className="kg-btn kg-btn--block" disabled={!origin} onClick={() => setConfirm('update')}>
-              {t('list.updateChart')}
-            </button>
-            <p className="kg-field__hint">{origin ? t('tracker.updateHint', { chart: origin.name }) : t('tracker.updateGone')}</p>
-          </div>
-        )}
-        <button type="button" className="kg-btn kg-btn--block kg-btn--danger-plain" onClick={() => setConfirm('restart')}>
-          {t('list.restart')}
-        </button>
+        <fieldset className="kg-fieldset kg-project-actions">
+          <legend className="kg-field__label">{t('tracker.projectActions')}</legend>
+          {hasChart && (
+            <ProjectAction label={t('list.updateChart')} disabled={!origin} onClick={() => setConfirm('update')}
+              hint={origin ? t('tracker.updateHint', { chart: origin.name }) : t('tracker.updateGone')} />
+          )}
+          <ProjectAction label={t('tracker.finish')} disabled={finished} onClick={() => setConfirm('finish')}
+            hint={finished ? t('tracker.finishDone') : t(hasChart ? 'tracker.finishHint' : 'tracker.finishHintCounter')} />
+          <ProjectAction label={t('list.restart')} onClick={() => setConfirm('restart')} hint={t('tracker.restartHint')} />
+        </fieldset>
       </Sheet>
 
+      <ConfirmDialog open={confirm === 'finish'} title={t('tracker.finishTitle', { name: project.name })} confirmLabel={t('tracker.finishConfirm')}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => { setConfirm(null); update(finishProject); onClose(); toast(t('tracker.finishedToast')); }}>
+        <p>{total === null ? t('tracker.finishTextCounter', { row: project.currentRow }) : t('tracker.finishText', { total })}</p>
+      </ConfirmDialog>
+
       <ConfirmDialog open={confirm === 'restart'} title={t('list.restartTitle', { name: project.name })} confirmLabel={t('list.restartConfirm')}
-        onCancel={() => setConfirm(null)} onConfirm={() => { setConfirm(null); update(restartProgress); onClose(); }}>
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => { setConfirm(null); update(restartProgress); onClose(); toast(t('tracker.restartedToast')); }}>
         <p>{t('list.restartText')}</p>
       </ConfirmDialog>
 

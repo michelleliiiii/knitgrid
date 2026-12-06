@@ -71,3 +71,37 @@ export function renameFolder<F extends { name: string; updatedAt: IsoDate }>(fol
   const trimmed = name.trim();
   return trimmed === folder.name ? folder : { ...folder, name: trimmed, updatedAt: now };
 }
+
+export interface FolderEntry<F> {
+  folder: F;
+  /** Charts in the folder. */
+  count: number;
+  /** Last edited: the newest of the folder itself and its charts. */
+  updatedAt: IsoDate;
+}
+
+/**
+ * LIB-05 folder rows of the chart list (owner 2026-12-06: folders work like a
+ * file system): each folder with its chart count and last-edited date, sorted
+ * like the charts ('date' = last edited first, 'name' = alphabetical).
+ */
+export function folderEntries<F extends { id: UUID; name: string; updatedAt: IsoDate }>(
+  folders: readonly F[],
+  charts: readonly Pick<Chart, 'folderId' | 'updatedAt'>[],
+  sort: ChartSort,
+  compareNames: (a: string, b: string) => number = (a, b) => (a < b ? -1 : a > b ? 1 : 0),
+): FolderEntry<F>[] {
+  const entries = folders.map((folder) => {
+    let count = 0, latest = folder.updatedAt;
+    for (const c of charts) {
+      if (c.folderId !== folder.id) continue;
+      count++;
+      if (Date.parse(c.updatedAt) > Date.parse(latest)) latest = c.updatedAt;
+    }
+    return { folder, count, updatedAt: latest };
+  });
+  return entries.sort((a, b) => {
+    if (sort === 'name') return compareNames(a.folder.name, b.folder.name) || (a.folder.id < b.folder.id ? -1 : 1);
+    return Date.parse(b.updatedAt) - Date.parse(a.updatedAt) || (a.folder.id < b.folder.id ? -1 : 1);
+  });
+}

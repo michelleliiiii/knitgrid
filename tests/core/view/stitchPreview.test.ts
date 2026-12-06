@@ -21,8 +21,9 @@ describe('stockinette preview (PRV-01 to PRV-04, A-09)', () => {
     const f = (h: boolean, v: boolean) => sourceCell(0, 1, 4, 3, { horizontal: h, vertical: v });
     expect(f(false, false)).toEqual({ x: 0, y: 1 });
     expect(f(true, false)).toEqual({ x: 3, y: 1 });
+    // Vertical flip turns the Vs only; the cells stay in place (owner 2026-12-06).
     expect(f(false, true)).toEqual({ x: 0, y: 1 });
-    expect(sourceCell(0, 0, 4, 3, { horizontal: true, vertical: true })).toEqual({ x: 3, y: 2 });
+    expect(sourceCell(0, 0, 4, 3, { horizontal: true, vertical: true })).toEqual({ x: 3, y: 0 });
   });
 
   it('draws rows so the points overlap the next stitch', () => {

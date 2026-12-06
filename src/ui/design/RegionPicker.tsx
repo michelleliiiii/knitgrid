@@ -11,7 +11,9 @@ interface Props {
 
 type Grab = { kind: 'move' | 'nw' | 'ne' | 'sw' | 'se'; start: { x: number; y: number }; region: Region };
 
-const HANDLE = 22;
+const HANDLE = 28;
+/** Room around the picture so corner handles are fully visible even at the picture's edge. */
+const PAD = HANDLE / 2 + 2;
 
 /**
  * IMP-01: the picture with a rectangle over the artwork. Drag inside the
@@ -39,7 +41,7 @@ export function RegionPicker({ image, region, onChange, label }: Props) {
     if (!el) return;
     const ro = new ResizeObserver(([e]) => {
       const w = e!.contentRect.width;
-      setScale(Math.min(w / image.width, 360 / image.height, 12));
+      setScale(Math.max(0.01, Math.min((w - 2 * PAD) / image.width, 360 / image.height, 12)));
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -85,16 +87,23 @@ export function RegionPicker({ image, region, onChange, label }: Props) {
   const s = scale;
   return (
     <div ref={box} className="kg-region">
-      <div className="kg-region__frame" style={{ width: image.width * s, height: image.height * s }}
-        onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        <canvas ref={canvas} className="kg-region__img" style={{ width: image.width * s, height: image.height * s }} role="img" aria-label={label} />
-        <div className="kg-region__rect" data-kind="move" onPointerDown={down}
-          style={{ left: region.x * s, top: region.y * s, width: region.width * s, height: region.height * s }}>
-          {(['nw', 'ne', 'sw', 'se'] as const).map((k) => (
-            <span key={k} className={`kg-region__handle kg-region__handle--${k}`} data-kind={k} onPointerDown={down}
-              style={{ width: HANDLE, height: HANDLE }} aria-hidden="true" />
-          ))}
+      {/* The handles sit in their own layer outside the clipped picture, so they are
+          fully visible from the start, when the frame covers the whole picture. */}
+      <div className="kg-region__outer" style={{ padding: PAD }} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+        <div className="kg-region__frame" style={{ width: image.width * s, height: image.height * s }}>
+          <canvas ref={canvas} className="kg-region__img" style={{ width: image.width * s, height: image.height * s }} role="img" aria-label={label} />
+          <div className="kg-region__rect" data-kind="move" onPointerDown={down}
+            style={{ left: region.x * s, top: region.y * s, width: region.width * s, height: region.height * s }} />
         </div>
+        {(['nw', 'ne', 'sw', 'se'] as const).map((k) => (
+          <span key={k} className="kg-region__handle" data-kind={k} onPointerDown={down} aria-hidden="true"
+            style={{
+              width: HANDLE, height: HANDLE,
+              left: PAD + (region.x + (k.includes('e') ? region.width : 0)) * s - HANDLE / 2,
+              top: PAD + (region.y + (k.includes('s') ? region.height : 0)) * s - HANDLE / 2,
+              cursor: k === 'nw' || k === 'se' ? 'nwse-resize' : 'nesw-resize',
+            }} />
+        ))}
       </div>
     </div>
   );

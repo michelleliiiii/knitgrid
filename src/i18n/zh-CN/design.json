@@ -347,7 +347,7 @@
     "open": "平针效果预览",
     "title": "预览 · {{name}}",
     "close": "关闭",
-    "flipVertical": "上下翻转",
+    "flipVertical": "针目上下颠倒",
     "flipHorizontal": "左右翻转",
     "fit": "适合屏幕",
     "label": "{{name}} 的平针效果预览",

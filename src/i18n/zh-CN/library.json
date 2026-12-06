@@ -168,21 +168,24 @@
     }
   },
   "folders": {
-    "filter": "文件夹",
-    "all": "全部图表",
-    "unfiled": "未归类",
-    "manage": "文件夹…",
-    "title": "文件夹",
-    "newName": "新文件夹名称",
-    "create": "创建",
-    "empty": "还没有文件夹。",
+    "unfiled": "不放入文件夹",
     "rename": "重命名",
     "count_other": "{{count}} 个图表",
     "taken": "已有名为“{{name}}”的文件夹。文件夹名称不能相同（区分大小写）。",
     "deleteTitle": "删除文件夹“{{name}}”？",
-    "deleteText": "其中的图表不会被删除，会回到“未归类”。",
+    "deleteText": "其中的图表不会被删除，会移回图表主列表。",
     "move": "移动到文件夹…",
     "moveTitle": "将“{{name}}”移动到",
-    "noneYet": "可在图表列表中通过“文件夹…”创建文件夹。"
+    "noneYet": "可在图表列表顶部点“新建文件夹”创建文件夹。",
+    "newFolder": "新建文件夹",
+    "newTitle": "新建文件夹",
+    "renameTitle": "重命名文件夹",
+    "name": "文件夹名称",
+    "back": "图表",
+    "backLabel": "返回全部图表",
+    "folderEmpty": "此文件夹是空的。要放入图表，请点图表的 ⋯ → 移动到文件夹…",
+    "inFolder": "位于文件夹 {{name}}",
+    "more": "文件夹 {{name}} 的更多操作",
+    "open": "打开"
   }
 }

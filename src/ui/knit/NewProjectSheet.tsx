@@ -101,8 +101,11 @@ export function NewProjectSheet({ initialChartId, onClose }: { initialChartId: s
         <TextField label={t('create.name')} value={name} onChange={setName} maxLength={100} error={nameError} />
         <Segmented label={t('create.construction')} value={construction} onChange={setConstruction}
           options={[{ value: 'flat', label: t('create.flat') }, { value: 'loop', label: t('create.loop') }]} />
-        <Segmented label={t('create.startSide')} value={startSide} onChange={setStartSide}
-          options={[{ value: 'right', label: t('create.right') }, { value: 'left', label: t('create.left') }]} />
+        {/* A row counter has no chart, so where a row starts does not matter (owner 2026-12-06). */}
+        {chart && (
+          <Segmented label={t('create.startSide')} value={startSide} onChange={setStartSide}
+            options={[{ value: 'right', label: t('create.right') }, { value: 'left', label: t('create.left') }]} />
+        )}
 
         <fieldset className="kg-fieldset">
           <legend className="kg-field__label">{t('create.yarns')}</legend>

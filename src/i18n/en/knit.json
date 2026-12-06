@@ -1,7 +1,9 @@
 {
   "page": {
     "title": "Knit",
-    "intro": "Your knitting projects. Each one remembers the row you are on."
+    "intro": "Your knitting projects. Each one remembers the row you are on.",
+    "working": "Knitting now",
+    "finishedList": "Finished"
   },
   "list": {
     "new": "New project",
@@ -102,7 +104,19 @@
     "infoProgress": "Done",
     "infoUnits": "Units",
     "infoUnitSize_one": "{{count}} stitch",
-    "infoUnitSize_other": "{{count}} stitches"
+    "infoUnitSize_other": "{{count}} stitches",
+    "projectActions": "Project",
+    "finish": "Finish project",
+    "finishHint": "Marks every row as knitted; the project moves to Finished in the list.",
+    "finishHintCounter": "Marks the project as finished; the project moves to Finished in the list.",
+    "finishDone": "This project is finished. Restart progress to knit it again.",
+    "finishTitle": "Finish “{{name}}”?",
+    "finishText": "All {{total}} rows count as knitted and the project moves to Finished in the Knit list. Restart progress to knit it again.",
+    "finishTextCounter": "The project ends at row {{row}} and moves to Finished in the Knit list. Restart progress to knit it again.",
+    "finishConfirm": "Finish",
+    "finishedToast": "Project finished",
+    "restartHint": "Back to row 1; all done marks are cleared.",
+    "restartedToast": "Progress restarted"
   },
   "tags": {
     "title": "Row tags",
