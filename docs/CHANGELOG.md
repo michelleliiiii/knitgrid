@@ -2,6 +2,19 @@
 
 ## Phase 4: row tracker (in progress)
 
+### Step 4.4: unit strip and controls
+
+- Unit strip at the top (KNT-08): the current row's real stitches in units, unit 1 where
+  the row starts (the strip runs the same way as the chart), each unit showing its
+  colors; tap = done (✓, dimmed), first open unit kept in view and outlined. Row menu (⋯):
+  Mark all done, Reset row, stitch counter on/off.
+- Bottom bar (KNT-09): ‹ / row counter (tap = jump to a row) with "23 stitches (−2)"
+  under it (NS-09) / Next › (highlighted when all units are done) / eye.
+- Auto-advance setting in Settings → General (off by default).
+- Undo toast for 5 s after every row change (KNT-10); toasts can now carry an action.
+- Stitch counter (KNT-13): − value +, tap the value to type; limited to the row's real
+  stitches; back to 0 on a new row.
+
 ### Step 4.3: tracker chart view
 
 - Own canvas for the tracker (`ui/knit/TrackerCanvas.tsx`, same renderer): one finger

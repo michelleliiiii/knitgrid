@@ -258,3 +258,20 @@ Use a big chart (for example the 170 × 800 one) and a small one (15 × 15).
    them.
 8. Small chart (15 × 15): cells fill the width, the whole chart is centred.
 9. Turn the phone sideways and back: the current row stays in view.
+
+## Step 4.4 check (iPhone): unit strip and controls
+
+1. Open a chart project. At the top: the unit strip; unit **1** is on the side where the
+   row starts (right for row 1 with start side right) and is outlined. Each unit shows
+   its stitch colors as on the chart.
+2. Tap units: they get a ✓ and dim; the same stitches fade on the chart; the outline
+   moves to the next open unit (the strip scrolls to keep it in view on wide charts).
+3. When all units are done, **Next ›** is highlighted. Tap it: a toast "Row 2 · Undo"
+   appears for 5 seconds; Undo goes back to row 1 with the units still ticked.
+4. Under the row counter: "23 stitches" and, on a shaped chart, the change "(−2)".
+5. Tap the row counter: type a row number and Go. The tracker jumps there (Undo works).
+6. ⋯ → Mark all done / Reset row. ⋯ → "Show the stitch counter": − 0 + appears at the top;
+   + stops at the row's stitch count; tap the number to type one; Next row resets it to 0.
+7. Settings → General → "Go to the next row when all units are done" on: ticking the last
+   unit moves to the next row by itself (with Undo). Turn it off again if you prefer.
+8. Close and reopen the app: row, ticked units and stitch counter are restored.
