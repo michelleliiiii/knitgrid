@@ -181,10 +181,12 @@ export interface KnitProject extends Base {
   completedUnits: number[];
   /** Optional manual stitch counter for currentRow. */
   stitchInRow: number | null;
-  /** The eye button. */
+  /** The eye button (owner 2026-12-06): 'whole' = all rows shown, 'working' = only the current row. */
   viewMode: ViewMode;
-  /** KNT-05 view choice: square cells instead of the true gauge proportion (default false). */
+  /** No longer used: the square-cell button was removed (owner 2026-12-06). */
   squareCells?: boolean;
+  /** Units turned off in the project settings: the top shows the whole row, nothing to tick. */
+  unitsOff?: boolean;
   tags: RowTag[];
   notes?: string;
   /** When the tracker was last opened (KNT-02). Not part of import comparisons. */

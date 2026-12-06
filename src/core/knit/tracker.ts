@@ -49,7 +49,10 @@ export interface NewProjectParams {
   totalRows?: number;
 }
 
-/** KNT-01: a new project at row 1. */
+/**
+ * KNT-01: a new project at row 1, showing the whole chart. The stitch counter
+ * starts off for chart projects and on for row counters (owner 2026-12-06).
+ */
 export function createProject({ id, now }: { id: UUID; now: IsoDate }, p: NewProjectParams): KnitProject {
   const project: KnitProject = {
     id,
@@ -64,8 +67,8 @@ export function createProject({ id, now }: { id: UUID; now: IsoDate }, p: NewPro
     unitSize: p.unitSize ?? defaultUnitSize(p.chart),
     currentRow: 1,
     completedUnits: [],
-    stitchInRow: null,
-    viewMode: 'working',
+    stitchInRow: p.chart ? null : 0,
+    viewMode: 'whole',
     tags: [],
   };
   const gauge = p.gauge ?? p.chart?.gauge;
@@ -200,7 +203,7 @@ const sorted = (xs: Iterable<number>) => [...xs].sort((a, b) => a - b);
 
 /** KNT-08: tap a unit to mark it done or not done. Unknown indexes change nothing. */
 export function toggleUnit(p: KnitProject, index: number): KnitProject {
-  if (isFinished(p) || !Number.isInteger(index) || index < 0 || index >= unitCount(p)) return p;
+  if (p.unitsOff || isFinished(p) || !Number.isInteger(index) || index < 0 || index >= unitCount(p)) return p;
   const done = new Set(p.completedUnits);
   if (done.has(index)) done.delete(index); else done.add(index);
   return { ...p, completedUnits: sorted(done) };
@@ -208,7 +211,7 @@ export function toggleUnit(p: KnitProject, index: number): KnitProject {
 
 /** KNT-08 row menu "Mark all done". */
 export function markAllDone(p: KnitProject): KnitProject {
-  if (isFinished(p)) return p;
+  if (p.unitsOff || isFinished(p)) return p;
   return { ...p, completedUnits: Array.from({ length: unitCount(p) }, (_, i) => i) };
 }
 
@@ -217,8 +220,42 @@ export function resetRow(p: KnitProject): KnitProject {
   return p.completedUnits.length === 0 ? p : { ...p, completedUnits: [] };
 }
 
+/** Project settings: a new unit size (2–50); the ticks of the current row no longer fit, so they are cleared. */
+export function setUnitSize(p: KnitProject, size: number): KnitProject {
+  const n = Math.round(size);
+  if (!Number.isFinite(n) || n < MIN_UNIT_SIZE || n > MAX_UNIT_SIZE || n === p.unitSize) return p;
+  return { ...p, unitSize: n, completedUnits: [] };
+}
+
+/** Project settings: units on or off. Turning them off clears the ticks. */
+export function setUnitsOff(p: KnitProject, off: boolean): KnitProject {
+  if ((p.unitsOff === true) === off) return p;
+  const q: KnitProject = { ...p, completedUnits: [] };
+  if (off) q.unitsOff = true; else delete q.unitsOff;
+  return q;
+}
+
+/** One color and how many stitches of it in a row, as in "white 2 → blue 3" (owner's picture). */
+export interface ColorRun { color: number; count: number }
+
+/** Consecutive equal colors, in the order given. */
+export function colorRuns(colors: readonly number[]): ColorRun[] {
+  const runs: ColorRun[] = [];
+  for (const c of colors) {
+    const last = runs[runs.length - 1];
+    if (last && last.color === c) last.count++; else runs.push({ color: c, count: 1 });
+  }
+  return runs;
+}
+
+/** The whole current row as color runs in knitting order (units off). Missing cells are skipped. */
+export function rowRuns(p: KnitProject): ColorRun[] {
+  return colorRuns(rowUnits(p).flatMap((u) => u.colors));
+}
+
 /** KNT-09: every unit of the row is done (Next is emphasised; auto-advance may follow). */
 export function allUnitsDone(p: KnitProject): boolean {
+  if (p.unitsOff) return false;
   const n = unitCount(p);
   return n > 0 && p.completedUnits.length === n;
 }

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import { fitWidthZoom, followRow, workingZoom, type Area } from '../../core/view/trackerView';
+import { followRow, workingZoom, type Area } from '../../core/view/trackerView';
 import { keepOnScreen, pan, type Viewport } from '../../core/view/viewport';
-import type { ViewMode } from '../../core/model/types';
 import { attachGestures } from '../canvas/gestures';
 import { ChartRenderer, TRACKER_BANDS, type RenderChart, type TrackerMarks } from '../canvas/renderer';
 
@@ -10,7 +9,6 @@ interface Props {
   chart: RenderChart;
   aspect: number;
   guideThickness: number;
-  viewMode: ViewMode;
   marks: TrackerMarks;
   label: string;
 }
@@ -20,18 +18,18 @@ const KEEP_PX = 48;
 /**
  * The tracker's chart (KNT-04 to KNT-07, NS-09). One finger pans, two fingers
  * pan and pinch. The view follows the current row and keeps the current unit in
- * sight (KNT-05); switching Working / Whole or the cell shape starts afresh.
+ * sight (KNT-05). The eye button only hides the other rows; the view stays.
  */
-export function TrackerCanvas({ chart, aspect, guideThickness, viewMode, marks, label }: Props) {
+export function TrackerCanvas({ chart, aspect, guideThickness, marks, label }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const renderer = useRef(new ChartRenderer());
   const view = useRef<Viewport | null>(null);
   const size = useRef({ w: 0, h: 0 });
   const frame = useRef(0);
-  const latest = useRef({ chart, aspect, guideThickness, viewMode, marks });
+  const latest = useRef({ chart, aspect, guideThickness, marks });
   // Before the effects below run, so they see this render's values.
-  useLayoutEffect(() => { latest.current = { chart, aspect, guideThickness, viewMode, marks }; });
+  useLayoutEffect(() => { latest.current = { chart, aspect, guideThickness, marks }; });
 
   const area = (): Area => {
     const b = TRACKER_BANDS;
@@ -45,7 +43,7 @@ export function TrackerCanvas({ chart, aspect, guideThickness, viewMode, marks, 
     const l = latest.current;
     renderer.current.draw(cv, l.chart, v, l.aspect, size.current.w, size.current.h, {
       guideThickness: l.guideThickness, highlight: null, bands: TRACKER_BANDS,
-      tracker: { ...l.marks, dimFinished: l.marks.dimFinished && l.viewMode === 'working' },
+      tracker: l.marks,
     });
   }, []);
   const requestDraw = useCallback(() => { if (!frame.current) frame.current = requestAnimationFrame(draw); }, [draw]);
@@ -66,11 +64,11 @@ export function TrackerCanvas({ chart, aspect, guideThickness, viewMode, marks, 
   };
   const rowY = () => latest.current.marks.row ?? 0;
 
-  /** A fresh view for the mode: working = readable cells, whole = the width fits. */
+  /** A fresh view: readable cells, the current row in the middle. */
   const reset = useCallback(() => {
     if (size.current.w === 0) return;
-    const { chart: c, aspect: a, viewMode: m } = latest.current;
-    const zoom = m === 'working' ? workingZoom(c.width, a, area()) : fitWidthZoom(c.width, a, area());
+    const { chart: c, aspect: a } = latest.current;
+    const zoom = workingZoom(c.width, a, area());
     setView(followRow({ zoom, offsetX: area().left, offsetY: 0 }, a, c, area(), rowY(), unitRange()));
   }, [setView]);
 
@@ -98,8 +96,8 @@ export function TrackerCanvas({ chart, aspect, guideThickness, viewMode, marks, 
 
   useEffect(() => { renderer.current.setChart(chart); requestDraw(); }, [chart, requestDraw]);
 
-  // Mode or cell shape changed: start afresh.
-  useEffect(() => { reset(); }, [viewMode, aspect, reset]);
+  // Another cell shape (a new gauge after Update chart): start afresh.
+  useEffect(() => { reset(); }, [aspect, reset]);
 
   // Row or current unit changed: follow (keeping the zoom the knitter chose).
   const unitKey = marks.current.join();

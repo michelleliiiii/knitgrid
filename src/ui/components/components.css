@@ -379,20 +379,17 @@
 }
 .kg-tracker__row {
   flex: 1; min-width: 0; min-height: var(--kg-touch); display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: none; border: 0; color: var(--kg-text); font: inherit; font-size: 18px; font-weight: 600;
-  font-variant-numeric: tabular-nums; cursor: pointer; border-radius: var(--kg-radius);
+  color: var(--kg-text); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums;
 }
-.kg-tracker__row:hover { background: var(--kg-accent-soft); }
 .kg-tracker__row > span { white-space: nowrap; }
 .kg-tracker__prev { min-width: var(--kg-touch); padding: 0; font-size: 26px; line-height: 1; flex: none; }
 .kg-tracker__next { flex: none; min-width: 96px; font-size: 17px; }
 .kg-tracker__stitches { font-size: 13px; font-weight: 400; color: var(--kg-text-muted); }
 .kg-tracker__next--ready { box-shadow: 0 0 0 3px var(--kg-accent-soft); font-weight: 700; }
 
-/* Top of the tracker: stitch counter, row menu, unit strip (KNT-08, KNT-13). */
+/* Top of the tracker: the row as color runs per unit, then the stitch counter (KNT-08, KNT-13). */
 .kg-tracker__top { flex: none; border-bottom: 1px solid var(--kg-border); background: var(--kg-surface); }
-.kg-tracker__tools { display: flex; align-items: center; justify-content: space-between; gap: var(--kg-space-2); padding: var(--kg-space-2) var(--kg-space-3) 0; }
-.kg-counter { display: flex; align-items: center; gap: var(--kg-space-2); }
+.kg-counter { display: flex; align-items: center; justify-content: center; gap: var(--kg-space-2); padding: 0 var(--kg-space-3) var(--kg-space-2); }
 .kg-counter__btn { min-width: var(--kg-touch); font-size: 20px; padding: 0; }
 .kg-counter__value {
   min-width: 64px; min-height: var(--kg-touch); background: none; border: 0; color: var(--kg-text);
@@ -400,22 +397,27 @@
 }
 .kg-counter__max { font-size: 13px; font-weight: 400; color: var(--kg-text-muted); }
 .kg-counter__input { width: 80px; text-align: center; font-size: 18px; }
-.kg-units {
-  list-style: none; margin: 0; padding: var(--kg-space-2) var(--kg-space-3); display: flex; gap: var(--kg-space-2);
-  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin;
+.kg-units { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+/* Centred when it fits; scrolls from the start when it does not. */
+.kg-units__list {
+  list-style: none; margin: 0 auto; padding: var(--kg-space-2) var(--kg-space-3); width: max-content;
+  display: flex; gap: var(--kg-space-2);
 }
-.kg-units--rtl { flex-direction: row-reverse; }
-.kg-units > li { flex: none; }
+.kg-units__list > li { flex: none; }
 .kg-unit {
   display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: var(--kg-touch);
-  padding: 4px 6px; border: 1px solid var(--kg-border); border-radius: 8px; background: var(--kg-bg);
+  padding: 4px 8px; border: 1px solid var(--kg-border); border-radius: 8px; background: var(--kg-bg);
   color: var(--kg-text); font: inherit; cursor: pointer;
 }
-.kg-unit__n { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.kg-unit__cells { display: flex; gap: 1px; }
-.kg-unit__cell { width: 10px; height: 14px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--kg-border); }
+.kg-unit--row { cursor: default; justify-content: center; }
+.kg-unit__n { font-size: 12px; font-weight: 600; color: var(--kg-text-muted); font-variant-numeric: tabular-nums; }
 .kg-unit--current { border-color: var(--kg-accent); box-shadow: 0 0 0 2px var(--kg-accent); }
 .kg-unit--done { opacity: 0.4; }
 .kg-unit--done .kg-unit__n { color: var(--kg-accent); }
+.kg-runs { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.kg-runs__run { display: inline-flex; align-items: center; gap: 3px; }
+.kg-runs__swatch { width: 16px; height: 16px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--kg-border); }
+.kg-runs__count { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kg-runs__arrow { color: var(--kg-accent); font-size: 13px; }
 /* Full-screen editor and tracker: no tab bar, so the toast sits just above their bottom bars. */
 .kg-shell--focus .kg-toast { bottom: calc(env(safe-area-inset-bottom) + 84px); }

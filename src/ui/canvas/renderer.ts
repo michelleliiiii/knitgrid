@@ -29,8 +29,10 @@ export const TRACKER_BANDS: Bands = { top: 20, bottom: 20, left: 38, right: 38 }
 export interface TrackerMarks {
   /** Storage y of the current row; null when the project is finished. */
   row: number | null;
-  /** Working view: rows already knitted (below the current one) are dimmed. */
+  /** Rows already knitted (below the current one) are dimmed. */
   dimFinished: boolean;
+  /** Eye button: every row except the current one is hidden (owner 2026-12-06). */
+  hideOthers: boolean;
   /** Storage x of stitches in done units of the current row. */
   done: readonly number[];
   /** Storage x of the stitches of the first unit not done. */
@@ -390,7 +392,11 @@ function drawTrackerMarks(
   const left = v.offsetX + vis.x0 * w, width = (vis.x1 - vis.x0 + 1) * w;
   ctx.save();
   ctx.fillStyle = theme.backdrop;
-  if (t.dimFinished && t.row + 1 <= vis.y1) {
+  if (t.hideOthers) {
+    // Cover every other visible row completely.
+    if (t.row > vis.y0) ctx.fillRect(left, v.offsetY + vis.y0 * h, width, (Math.min(t.row, vis.y1 + 1) - vis.y0) * h);
+    if (t.row < vis.y1) { const y0 = Math.max(t.row + 1, vis.y0); ctx.fillRect(left, v.offsetY + y0 * h, width, (vis.y1 - y0 + 1) * h); }
+  } else if (t.dimFinished && t.row + 1 <= vis.y1) {
     const y0 = Math.max(t.row + 1, vis.y0);
     ctx.globalAlpha = 0.6;
     ctx.fillRect(left, v.offsetY + y0 * h, width, (vis.y1 - y0 + 1) * h);

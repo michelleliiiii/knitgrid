@@ -2,6 +2,20 @@
 
 ## Phase 4: row tracker (in progress)
 
+### Owner's tracker review after 4.4 (2026-12-06)
+
+- No undo toast on row changes (KNT-10 dropped): ‹ goes back a row.
+- No square-cell button (KNT-05 toggle dropped); cells keep the true stitch shape.
+- Eye button = show only the current row: other rows are hidden, zoom and position stay
+  (`viewMode` 'working'); new projects start with the whole chart ('whole').
+- Unit strip shows color runs (swatch + count, → in knitting order), one box per unit,
+  centred on wide screens. Units can be turned off (`unitsOff`): one box with the whole
+  row, nothing to tick, Next always highlighted.
+- Gear button in the header opens Project settings: split rows into units, unit size
+  2–50 (clears ticks), stitch counter on/off (default off with a chart, on for row
+  counters), go to row, restart progress. The ⋯ row menu is gone.
+- Core: `colorRuns`, `rowRuns`, `setUnitSize`, `setUnitsOff` (450 tests).
+
 ### Step 4.4: unit strip and controls
 
 - Unit strip at the top (KNT-08): the current row's real stitches in units, unit 1 where

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  allUnitsDone, chartSnapshot, createProject, defaultUnitSize, duplicateProject, firstOpenUnit, goToRow,
+  allUnitsDone, chartSnapshot, colorRuns, rowRuns, setUnitSize, setUnitsOff, createProject, defaultUnitSize, duplicateProject, firstOpenUnit, goToRow,
   isFinished, markAllDone, nextRow, previousRow, progress, replaceSnapshot, resetRow, restartProgress,
   restoreRowState, rowStitchChange, rowStitchCount, rowState, rowUnits, setStitchCounter, snapshotSizeChanged,
   stepStitchCounter, stitchCounterMax, toggleUnit, totalRows,
@@ -32,7 +32,7 @@ describe('create project (KNT-01, D-24)', () => {
     const p = createProject(stamp, { name: 'Scarf', chart: c, construction: 'flat', startSide: 'right' });
     expect(p.chart?.cells).toEqual(Uint8Array.from([0, 1, 0, 0, 0, 0, 0, 0]));
     expect(p.chart?.originChartId).toBe(c.id);
-    expect(p).toMatchObject({ currentRow: 1, completedUnits: [], stitchInRow: null, viewMode: 'working', unitSize: 4 });
+    expect(p).toMatchObject({ currentRow: 1, completedUnits: [], stitchInRow: null, viewMode: 'whole', unitSize: 4 });
     expect(p.gauge).toEqual(c.gauge);
     expect(validateKnitProject(p)).toEqual([]);
     // Later edits to the chart do not reach the snapshot.
@@ -49,6 +49,7 @@ describe('create project (KNT-01, D-24)', () => {
   it('makes counter-only projects with an optional total', () => {
     const p = createProject(stamp, { name: 'Socks', chart: null, construction: 'loop', startSide: 'right', totalRows: 3 });
     expect(p.chart).toBeNull();
+    expect(p.stitchInRow).toBe(0); // the stitch counter starts on for row counters
     expect(totalRows(p)).toBe(3);
     expect(rowUnits(p)).toEqual([]);
     expect(stitchCounterMax(p)).toBeNull();
@@ -100,6 +101,40 @@ describe('units (D-18, D-34, NS-09, KNT-08)', () => {
     expect(allUnitsDone(p)).toBe(true);
     expect(firstOpenUnit(p)).toBeNull();
     expect(resetRow(p).completedUnits).toEqual([]);
+  });
+});
+
+describe('color runs, unit size, units off (owner 2026-12-06)', () => {
+  const rows = ['1.2.3', '11201'];
+
+  it('counts runs of equal colors in order', () => {
+    expect(colorRuns([0, 0, 1, 1, 1, 0])).toEqual([{ color: 0, count: 2 }, { color: 1, count: 3 }, { color: 0, count: 1 }]);
+    expect(colorRuns([])).toEqual([]);
+  });
+
+  it('the whole row in knitting order, missing cells skipped', () => {
+    // Row 1 from the right: 1 0 2 1 1.
+    expect(rowRuns(project(rows))).toEqual([{ color: 1, count: 1 }, { color: 0, count: 1 }, { color: 2, count: 1 }, { color: 1, count: 2 }]);
+    // Row 2 from the left, skipping missing: 1 2 3.
+    expect(rowRuns(project(rows, { currentRow: 2 })).map((r) => r.color)).toEqual([1, 2, 3]);
+  });
+
+  it('a new unit size clears the ticks; out of range is ignored', () => {
+    const p = toggleUnit(project(rows), 0);
+    expect(setUnitSize(p, 3)).toMatchObject({ unitSize: 3, completedUnits: [] });
+    expect(setUnitSize(p, 1)).toBe(p);
+    expect(setUnitSize(p, 51)).toBe(p);
+    expect(setUnitSize(p, 2)).toBe(p);
+  });
+
+  it('units off: nothing to tick, never all done', () => {
+    const off = setUnitsOff(toggleUnit(project(rows), 0), true);
+    expect(off).toMatchObject({ unitsOff: true, completedUnits: [] });
+    expect(toggleUnit(off, 0)).toBe(off);
+    expect(markAllDone(off)).toBe(off);
+    expect(allUnitsDone(off)).toBe(false);
+    expect('unitsOff' in setUnitsOff(off, false)).toBe(false);
+    expect(validateKnitProject(off)).toEqual([]);
   });
 });
 
