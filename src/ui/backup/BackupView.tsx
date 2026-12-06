@@ -51,9 +51,9 @@ export function BackupView() {
   };
 
   return (
-    <section className="kg-stack">
-      <div className="kg-card">
-        <h2 className="kg-card__title">{t('backup.exportTitle')}</h2>
+    <>
+      <div className="kg-subsection">
+        <h3 className="kg-subsection__title">{t('backup.exportTitle')}</h3>
         <p className="kg-muted">
           {lastBackupAt ? t('backup.last', { date: formatDateTime(lastBackupAt, i18n.language) }) : t('backup.never')}
         </p>
@@ -69,8 +69,8 @@ export function BackupView() {
         </div>
       </div>
 
-      <div className="kg-card">
-        <h2 className="kg-card__title">{t('backup.importTitle')}</h2>
+      <div className="kg-subsection">
+        <h3 className="kg-subsection__title">{t('backup.importTitle')}</h3>
         <p className="kg-muted">{t('backup.importHelp')}</p>
         <input
           ref={fileInput} type="file" accept=".zip,.json,application/zip,application/json" hidden
@@ -111,6 +111,6 @@ export function BackupView() {
 
       {prompt}
       {report && <ImportReportSheet report={report} onClose={() => setReport(null)} />}
-    </section>
+    </>
   );
 }

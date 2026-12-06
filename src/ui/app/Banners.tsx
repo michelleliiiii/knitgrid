@@ -5,6 +5,7 @@ import { nowIso } from '../../state/ids';
 import { useLibrary } from '../../state/libraryStore';
 import { useSettings } from '../../state/settingsStore';
 import { useBackupExport } from '../backup/useBackupExport';
+import { isStandalone } from './display';
 
 const INSTALL_DISMISSED_KEY = 'knitgrid.installHintDismissed';
 
@@ -12,11 +13,9 @@ const INSTALL_DISMISSED_KEY = 'knitgrid.installHintDismissed';
 function needsInstallHint(): boolean {
   const ua = navigator.userAgent;
   const ios = /iPhone|iPad|iPod/.test(ua) || (ua.includes('Macintosh') && navigator.maxTouchPoints > 1);
-  const standalone = window.matchMedia('(display-mode: standalone)').matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true;
   let dismissed = false;
   try { dismissed = localStorage.getItem(INSTALL_DISMISSED_KEY) === '1'; } catch { /* private mode */ }
-  return ios && !standalone && !dismissed;
+  return ios && !isStandalone() && !dismissed;
 }
 
 /** Start-up banners: install hint (BKP-06) and backup reminder (BKP-04). */

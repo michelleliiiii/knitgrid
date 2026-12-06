@@ -2,6 +2,18 @@
 
 ## Phase 2: chart editor (in progress)
 
+### Settings: Storage and Backup (owner's request)
+
+- Order: General, Storage, Backup, Install (browser only), About, Danger zone.
+- Storage (BKP-05) explains where the data is: in a browser tab (kept in this
+  browser on this device; may be deleted by browser clean-up, back up at least
+  weekly, current reminder setting, add to Home Screen) or in the Home Screen
+  app (kept until the app is removed; separate from Safari). Shows the space
+  used. The "Ask to protect storage" button is gone (the app still asks on
+  first run and after the first chart).
+- Backup is one box: reminder, Back up, Restore or import.
+- "Install on iPhone" only shows when not already installed.
+
 ### Owner's review after step 2.7
 
 - Color palette shows only for tools that paint: Pen, Fill/Pick and Insert

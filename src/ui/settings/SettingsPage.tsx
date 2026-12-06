@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LANGUAGES, type AppLanguage, type LengthUnit } from '../../core/model/types';
 import { deleteAllData } from '../../storage/maintenance';
-import { requestPersistentStorage } from '../../storage/persistence';
 import { getDb } from '../../state/db';
 import { useLibrary } from '../../state/libraryStore';
 import { useSettings } from '../../state/settingsStore';
+import { isStandalone } from '../app/display';
 import { BackupView } from '../backup/BackupView';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Page } from '../components/Page';
@@ -23,6 +23,7 @@ export function SettingsPage() {
   const toast = useToast((s) => s.show);
   const { settings, storage, update, refreshStorageStatus } = useSettings();
   const [deleteStep, setDeleteStep] = useState<0 | 1 | 2>(0);
+  const [installed] = useState(isStandalone);
 
   useEffect(() => { void refreshStorageStatus(); }, [refreshStorageStatus]);
 
@@ -34,12 +35,6 @@ export function SettingsPage() {
   const setLanguage = (language: AppLanguage) => {
     void i18n.changeLanguage(language); // SET-01: applies at once, no reload
     void save({ language });
-  };
-
-  const protect = async () => {
-    const ok = await requestPersistentStorage(navigator.storage);
-    await refreshStorageStatus();
-    toast(ok ? t('storage.protectedNow') : t('storage.notGranted'));
   };
 
   const deleteEverything = async () => {
@@ -83,6 +78,32 @@ export function SettingsPage() {
           />
         </section>
 
+        <section className="kg-card">
+          <h2 className="kg-card__title">{t('storage.title')}</h2>
+          {installed ? (
+            <>
+              <p>{t('storage.app.where')}</p>
+              <p>{t('storage.app.keep')}</p>
+              <p>{t('storage.app.backup')}</p>
+            </>
+          ) : (
+            <>
+              <p>{t('storage.browser.where')}</p>
+              <p>{t('storage.browser.risk')}</p>
+              <p>{t('storage.browser.backup')}</p>
+              <p className="kg-muted">
+                {settings.backupReminderDays > 0
+                  ? t('storage.browser.reminderOn', { count: settings.backupReminderDays })
+                  : t('storage.browser.reminderOff')}
+              </p>
+              <p className="kg-muted">{t('storage.browser.install')}</p>
+            </>
+          )}
+          {storage?.usageBytes != null && (
+            <p className="kg-muted">{t('storage.usage', { used: mb(storage.usageBytes) })}</p>
+          )}
+        </section>
+
         <section className="kg-card" id="kg-backup">
           <h2 className="kg-card__title">{t('backup.title')}</h2>
           <SelectField
@@ -92,33 +113,20 @@ export function SettingsPage() {
               value: d, label: d === '0' ? t('backup.off') : t('backup.everyDays', { count: Number(d) }),
             }))}
           />
-        </section>
-        <BackupView />
-
-        <section className="kg-card">
-          <h2 className="kg-card__title">{t('storage.title')}</h2>
-          <p>
-            {storage?.persisted === true ? t('storage.protected')
-              : storage?.persisted === false ? t('storage.notProtected') : t('storage.unknown')}
-          </p>
-          {storage?.usageBytes != null && storage.quotaBytes != null && (
-            <p className="kg-muted">{t('storage.usage', { used: mb(storage.usageBytes), quota: mb(storage.quotaBytes) })}</p>
-          )}
-          {storage?.persisted === false && (
-            <button type="button" className="kg-btn" onClick={() => void protect()}>{t('storage.protect')}</button>
-          )}
-          <p className="kg-muted">{t('storage.explain')}</p>
+          <BackupView />
         </section>
 
-        <section className="kg-card">
-          <h2 className="kg-card__title">{t('install.title')}</h2>
-          <ol className="kg-steps">
-            <li>{t('install.step1')}</li>
-            <li>{t('install.step2')}</li>
-            <li>{t('install.step3')}</li>
-          </ol>
-          <p className="kg-muted">{t('install.why')}</p>
-        </section>
+        {!installed && (
+          <section className="kg-card">
+            <h2 className="kg-card__title">{t('install.title')}</h2>
+            <ol className="kg-steps">
+              <li>{t('install.step1')}</li>
+              <li>{t('install.step2')}</li>
+              <li>{t('install.step3')}</li>
+            </ol>
+            <p className="kg-muted">{t('install.why')}</p>
+          </section>
+        )}
 
         <section className="kg-card">
           <h2 className="kg-card__title">{t('about.title')}</h2>

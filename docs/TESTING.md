@@ -187,4 +187,6 @@ fingers, not a desktop browser.
 |---|---|---|
 | 18 | Nothing froze during the whole test (if it did: what were you doing just before?) | |
 | 19 | Any tool that felt awkward or hard to find | |
+| 20 | Settings (Home Screen app): Storage comes before Backup and says the data stays in the app until you remove it; no "Install on iPhone" box; Backup is one box with reminder, Back up and Restore | |
+| 21 | Settings in Safari (not the Home Screen app): Storage explains browser clean-up, weekly backups and shows your reminder setting | |
 
