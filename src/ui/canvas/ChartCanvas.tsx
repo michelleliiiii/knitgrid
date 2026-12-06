@@ -20,7 +20,13 @@ export interface CanvasControls {
   previewImage(img: ReferenceImage | null): void;
   /** Width of one cell on screen, in CSS px. */
   cellPixels(): number;
+  /** The cell at the middle of the visible chart area (CMP-01: inserted charts go there). */
+  viewCentre(): ExactPoint;
+  /** Shows the selected object's frame at another place while it is dragged; null = the prop's. */
+  previewObjectFrame(rect: Rect | null): void;
 }
+
+interface Rect { x: number; y: number; width: number; height: number }
 
 interface Props {
   chart: RenderChart;
@@ -38,6 +44,8 @@ interface Props {
   /** The reference image (REF-02), and whether "Adjust image" is on (REF-03). */
   image?: ReferenceImage | null | undefined;
   imageActive?: boolean | undefined;
+  /** The inserted chart being worked on (Insert → Chart): its frame is drawn. */
+  objectFrame?: Rect | null | undefined;
 }
 
 const STEP = 1.25;
@@ -59,7 +67,7 @@ export interface CellTool {
  * drawing tools arrive in step 2.5.
  */
 export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanvas(
-  { chart, aspect, guideThickness, onCell, onZoom, label, tool, selection, mirror, mirrorActive, image, imageActive }, ref,
+  { chart, aspect, guideThickness, onCell, onZoom, label, tool, selection, mirror, mirrorActive, image, imageActive, objectFrame }, ref,
 ) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -72,8 +80,9 @@ export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanva
   /** Lets draw() ask for another frame when an image finishes loading. */
   const requestDrawRef = useRef<() => void>(() => {});
   const imagePreview = useRef<ReferenceImage | null>(null);
-  const latest = useRef({ chart, aspect, guideThickness, onCell, onZoom, tool, selection, mirror, mirrorActive, image, imageActive });
-  latest.current = { chart, aspect, guideThickness, onCell, onZoom, tool, selection, mirror, mirrorActive, image, imageActive };
+  const framePreview = useRef<Rect | null>(null);
+  const latest = useRef({ chart, aspect, guideThickness, onCell, onZoom, tool, selection, mirror, mirrorActive, image, imageActive, objectFrame });
+  latest.current = { chart, aspect, guideThickness, onCell, onZoom, tool, selection, mirror, mirrorActive, image, imageActive, objectFrame };
 
   const draw = useCallback(() => {
     frame.current = 0;
@@ -81,10 +90,11 @@ export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanva
     const v = view.current;
     if (!cv || !v || size.current.w === 0) return;
     const { chart: c, aspect: a, guideThickness: t, selection: sel, mirror: m, mirrorActive: ma, imageActive: ia } = latest.current;
+    const of = framePreview.current ?? latest.current.objectFrame ?? null;
     const img = imagePreview.current ?? latest.current.image ?? null;
     const imageEl = img ? cachedImage(img.assetId, () => requestDrawRef.current()) : null;
     renderer.current.draw(cv, c, v, a, size.current.w, size.current.h, {
-      guideThickness: t, highlight: sel || ma || ia ? null : highlight.current, selection: sel ?? null, mirror: m, mirrorActive: ma,
+      guideThickness: t, highlight: sel || ma || ia || of ? null : highlight.current, objectFrame: of, selection: sel ?? null, mirror: m, mirrorActive: ma,
       image: img, imageEl, imageActive: ia,
     });
   }, []);
@@ -119,6 +129,14 @@ export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanva
       zoomOut: () => view.current && setView(zoomAt(view.current, 1 / STEP, centre().x, centre().y)),
       previewImage: (img) => { imagePreview.current = img; requestDraw(); },
       cellPixels: () => (view.current ? cellSize(view.current, latest.current.aspect).w : 24),
+      viewCentre: () => {
+        const v = view.current;
+        if (!v) return { x: latest.current.chart.width / 2, y: latest.current.chart.height / 2 };
+        const { w, h } = cellSize(v, latest.current.aspect);
+        const sx = LEFT_BAND + (size.current.w - LEFT_BAND) / 2, sy = TOP_BAND + (size.current.h - TOP_BAND) / 2;
+        return { x: (sx - v.offsetX) / w, y: (sy - v.offsetY) / h };
+      },
+      previewObjectFrame: (rect) => { framePreview.current = rect; requestDraw(); },
     };
   }, [setView, fitView, requestDraw]);
 
@@ -146,7 +164,7 @@ export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanva
     renderer.current.setChart(chart);
     requestDraw();
   }, [chart, requestDraw]);
-  useEffect(() => { requestDraw(); }, [aspect, guideThickness, selection, mirror, mirrorActive, image, imageActive, requestDraw]);
+  useEffect(() => { requestDraw(); }, [aspect, guideThickness, selection, mirror, mirrorActive, image, imageActive, objectFrame, requestDraw]);
 
   // Touch and mouse.
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { stitchChange, stitchesInRow } from '../../core/chart/stitches';
 import { keepValidPen, TOOLS, type Tool } from '../../core/chart/tools';
@@ -11,6 +11,8 @@ import { useSettings } from '../../state/settingsStore';
 import { useTools } from '../../state/toolStore';
 import { useSelection } from '../../state/selectionStore';
 import { NO_MIRROR } from '../../core/chart/mirror';
+import { flatten } from '../../core/compose/flatten';
+import { nudgeActive } from './ObjectOptions';
 import { ChartCanvas } from '../canvas/ChartCanvas';
 import { Page } from '../components/Page';
 import { sizeIn } from '../format';
@@ -46,8 +48,13 @@ export function EditorScreen({ chartId }: { chartId: string }) {
   const tool = useTools((s) => s.tool);
   const mirror = useTools((s) => s.mirror);
   const adjustImage = useTools((s) => s.tool === 'insert' && s.insert === 'image');
-  // Colors only for tools that paint (owner's request): not Select, Mirror, Transform or Insert → Image.
-  const showPalette = (tool === 'pen' || tool === 'fill' || tool === 'eyedropper' || tool === 'insert') && !adjustImage;
+  const objectsMode = useTools((s) => s.tool === 'insert' && s.insert === 'chart');
+  const activeObjectId = useTools((s) => s.activeObjectId);
+  // Colors only for tools that paint (owner's request): not Select, Mirror, Transform, Insert → Image or Chart.
+  const showPalette = (tool === 'pen' || tool === 'fill' || tool === 'eyedropper' || tool === 'insert') && !adjustImage && !objectsMode;
+  // What is knitted: the chart's own cells with the inserted charts on top (CMP-13).
+  const shown = useMemo(() => (chart && chart.objects.some((o) => o.visible) ? { ...chart, cells: flatten(chart) } : chart), [chart]);
+  const activeObject = objectsMode ? chart?.objects.find((o) => o.id === activeObjectId) ?? null : null;
   const selection = useSelection((s) => s.rect);
   const [cell, setCell] = useState<{ x: number; y: number } | null>(null);
   const [zoom, setZoom] = useState(100);
@@ -76,8 +83,8 @@ export function EditorScreen({ chartId }: { chartId: string }) {
     }
   }, [width, height, chartId]);
 
-  // Mirror axes belong to one chart: opening another chart turns mirror drawing off.
-  useEffect(() => { useTools.getState().setMirror(NO_MIRROR); }, [chartId]);
+  // Mirror axes and the chosen inserted chart belong to one chart.
+  useEffect(() => { useTools.getState().setMirror(NO_MIRROR); useTools.getState().setActiveObject(null); }, [chartId]);
 
   // Undo/redo and tool keys (plan §7.3).
   useEffect(() => {
@@ -91,6 +98,15 @@ export function EditorScreen({ chartId }: { chartId: string }) {
       if (mod && (key === 'y' || (key === 'z' && e.shiftKey))) { e.preventDefault(); editor.redo(); return; }
       if (mod || e.altKey) return;
       const tools = useTools.getState();
+      // CMP-05: arrow keys move the chosen inserted chart (Shift = 5 cells).
+      const arrows: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      if (arrows[e.key] && tools.tool === 'insert' && tools.insert === 'chart' && tools.activeObjectId) {
+        e.preventDefault();
+        const [dx, dy] = arrows[e.key]!;
+        const n = e.shiftKey ? 5 : 1;
+        nudgeActive(dx * n, dy * n);
+        return;
+      }
       if (TOOL_KEYS[key] && TOOLS.includes(TOOL_KEYS[key])) tools.setTool(TOOL_KEYS[key]);
       else if (key === '[') tools.setBrush(tools.brush - 1);
       else if (key === ']') tools.setBrush(tools.brush + 1);
@@ -109,7 +125,7 @@ export function EditorScreen({ chartId }: { chartId: string }) {
       </Page>
     );
   }
-  if (!chart) return null;
+  if (!chart || !shown) return null;
 
   const lang = i18n.language;
   const physical = hasPhysicalSize(chart.gauge)
@@ -147,9 +163,9 @@ export function EditorScreen({ chartId }: { chartId: string }) {
 
       <div className="kg-editor__stage">
         <ChartCanvas
-          ref={(c) => { editorCanvas.current = c; }} chart={chart} aspect={cellAspect(chart.gauge)} guideThickness={guideThickness}
+          ref={(c) => { editorCanvas.current = c; }} chart={shown} aspect={cellAspect(chart.gauge)} guideThickness={guideThickness}
           onCell={setCell} onZoom={setZoom} tool={editorCellTool} selection={tool === 'select' ? selection : null} mirror={mirror} mirrorActive={tool === 'mirror'}
-          image={chart.referenceImage} imageActive={adjustImage} label={t('editor.previewLabel', { name: chart.name })}
+          image={chart.referenceImage} imageActive={adjustImage} objectFrame={activeObject} label={t('editor.previewLabel', { name: chart.name })}
         />
         <div className="kg-zoom kg-zoom--floating" role="group" aria-label={t('editor.zoom.label')}>
           <button type="button" className="kg-btn kg-btn--small" onClick={() => editorCanvas.current?.zoomOut()} aria-label={t('editor.zoom.out')}>−</button>
@@ -165,6 +181,8 @@ export function EditorScreen({ chartId }: { chartId: string }) {
             ? t('tools.hint.mirror')
             : adjustImage && chart.referenceImage?.visible
             ? t('image.adjustHint')
+            : objectsMode && chart.objects.length > 0 && !cell
+            ? t('objects.hint')
             : cellInfo ?? `${t('editor.cells', { width: chart.width, height: chart.height })} · ${physical}`}
         </p>
         <ToolOptions chart={chart} />

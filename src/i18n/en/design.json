@@ -149,7 +149,9 @@
     "insert": "Insert",
     "mirror": "Mirror",
     "transform": "Transform",
-    "fillOrPick": "Fill or pick"
+    "fillOrPick": "Fill or pick",
+    "insertKind": "What to insert",
+    "shapes": "Shapes"
   },
   "palette": {
     "label": "Colors",
@@ -293,5 +295,27 @@
       "failed": "The picture could not be saved."
     },
     "adjustHint": "Drag the image to move it; drag a corner to resize."
+  },
+  "objects": {
+    "label": "Chart",
+    "add": "Add chart…",
+    "pick": "Inserted chart to work on",
+    "choose": "Choose an inserted chart",
+    "none": "Add a copy of another chart, then drag it into place.",
+    "hint": "Tap an inserted chart to choose it; drag to move it.",
+    "left": "Move left",
+    "right": "Move right",
+    "up": "Move up",
+    "down": "Move down",
+    "pickTitle": "Insert a chart",
+    "noCharts": "There are no charts in the library yet.",
+    "thisChart": "this chart",
+    "checkTitle": "Insert “{{name}}”",
+    "insert": "Insert",
+    "gaugeWarning": "The two charts have different gauges (about {{percent}} % apart). Cells are placed one to one, so the motif will look different when knitted.",
+    "addColors_one": "{{count}} new color will be added to the palette:",
+    "addColors_other": "{{count}} new colors will be added to the palette:",
+    "mapColors": "This chart has two colors. Choose which one each color becomes:",
+    "mapTo": "Use {{color}}"
   }
 }

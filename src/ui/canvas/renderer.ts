@@ -37,6 +37,8 @@ export interface DrawOptions {
   imageEl?: HTMLImageElement | null | undefined;
   /** "Adjust image" is on: frame and corner handles (REF-03). */
   imageActive?: boolean | undefined;
+  /** Frame of the inserted chart being worked on (CMP-04), in cells; may reach outside the chart. */
+  objectFrame?: { x: number; y: number; width: number; height: number } | null | undefined;
 }
 
 interface Theme { backdrop: string; band: string; bandText: string; border: string; accent: string }
@@ -228,9 +230,10 @@ export class ChartRenderer {
 
       if (opts.image && opts.imageActive) drawImageFrame(ctx, opts.image, v, w, aspect, theme.accent);
 
-      // Selection rectangle (ED-07): black and white dashes, visible on any color.
-      if (opts.selection) {
-        const s = opts.selection;
+      // Selection rectangle (ED-07) or the inserted chart's frame (CMP-04):
+      // black and white dashes, visible on any color.
+      for (const s of [opts.selection, opts.objectFrame]) {
+        if (!s) continue;
         const px = v.offsetX + s.x * w, py = v.offsetY + s.y * h;
         ctx.save();
         ctx.lineWidth = 2;

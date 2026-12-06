@@ -13,6 +13,22 @@
   reminder banner still uses the stored interval (default 7 days).
 - Install box renamed "Add KnitGrid to the Home Screen on iPhone".
 
+### Step 3.2: Insert → Chart and moving
+
+- Insert has a switch on top: Shapes | Image | Chart (five options did not fit
+  on a phone); Shapes keeps rectangle / ellipse / triangle in a second row.
+- Insert → Chart: "Add chart…" opens the library picker (charts with missing
+  stitches disabled with the reason, NS-07); a check step shows the gauge
+  warning (CMP-03) and the colors that will be added (Simple) or lets you map
+  each color to one of the two (double knitting) (CMP-02). The copy lands at
+  the centre of the view and is chosen (CMP-01).
+- A dropdown lists the inserted charts by name (newest first) to choose the one
+  being worked on; it gets a dashed frame. Tapping an inserted chart chooses
+  it, dragging moves it (one undo step); four large nudge buttons repeat while
+  held; arrow keys move it (Shift = 5) (CMP-04, CMP-05).
+- The editor shows the flattened result (base plus visible inserted charts),
+  also while drawing on the base (CMP-13).
+
 ### Step 3.1: core composition
 
 - `core/compose/insert.ts`: insert a chart as an object (CMP-01): copy at the

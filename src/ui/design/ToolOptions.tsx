@@ -13,6 +13,7 @@ import { useTools } from '../../state/toolStore';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Segmented } from '../components/fields';
 import { ImageOptions } from './ImageOptions';
+import { ObjectOptions } from './ObjectOptions';
 import { SelectionBar } from './SelectionBar';
 import { TRANSFORM_ICONS } from './toolIcons';
 import { useApply } from './useApply';
@@ -64,20 +65,33 @@ function FillPickOptions() {
   );
 }
 
-/** Insert (ED-05): outline shapes, or the reference image (REF-01 to REF-04). */
+/**
+ * Insert: outline shapes (ED-05), the reference image (REF-01 to REF-04) or
+ * another chart (CMP-01 to CMP-05), chosen with a switch on top.
+ */
 function InsertOptions({ chart }: { chart: Chart }) {
   const { t } = useTranslation('design');
-  const { insert, setInsert } = useTools();
+  const { insert, setInsert, lastShape } = useTools();
+  const mode = insert === 'image' || insert === 'chart' ? insert : 'shapes';
   return (
     <div className="kg-tool-options kg-tool-options--stack">
-      <Segmented label={t('tools.shapeKind')} hideLabel value={insert} onChange={setInsert}
+      <Segmented label={t('tools.insertKind')} hideLabel value={mode}
+        onChange={(m) => setInsert(m === 'shapes' ? lastShape : m)}
         options={[
-          { value: 'rectangle', label: t('tools.rectangle') },
-          { value: 'ellipse', label: t('tools.ellipse') },
-          { value: 'triangle', label: t('tools.triangle') },
+          { value: 'shapes', label: t('tools.shapes') },
           { value: 'image', label: t('image.label') },
+          { value: 'chart', label: t('objects.label') },
         ]} />
-      {insert === 'image' && <ImageOptions chart={chart} />}
+      {mode === 'shapes' && (
+        <Segmented label={t('tools.shapeKind')} hideLabel value={insert} onChange={setInsert}
+          options={[
+            { value: 'rectangle', label: t('tools.rectangle') },
+            { value: 'ellipse', label: t('tools.ellipse') },
+            { value: 'triangle', label: t('tools.triangle') },
+          ]} />
+      )}
+      {mode === 'image' && <ImageOptions chart={chart} />}
+      {mode === 'chart' && <ObjectOptions chart={chart} />}
     </div>
   );
 }

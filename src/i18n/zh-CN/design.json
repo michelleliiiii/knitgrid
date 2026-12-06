@@ -149,7 +149,9 @@
     "insert": "插入",
     "mirror": "对称",
     "transform": "变换",
-    "fillOrPick": "填充或取色"
+    "fillOrPick": "填充或取色",
+    "insertKind": "插入内容",
+    "shapes": "形状"
   },
   "palette": {
     "label": "颜色",
@@ -293,5 +295,26 @@
       "failed": "图片无法保存。"
     },
     "adjustHint": "拖动图片可移动；拖动角可调整大小。"
+  },
+  "objects": {
+    "label": "图解",
+    "add": "添加图解…",
+    "pick": "正在编辑的插入图解",
+    "choose": "选择插入的图解",
+    "none": "添加另一个图解的副本，然后拖动到合适位置。",
+    "hint": "点击插入的图解来选择它；拖动来移动它。",
+    "left": "向左移动",
+    "right": "向右移动",
+    "up": "向上移动",
+    "down": "向下移动",
+    "pickTitle": "插入图解",
+    "noCharts": "图库中还没有图解。",
+    "thisChart": "当前图解",
+    "checkTitle": "插入“{{name}}”",
+    "insert": "插入",
+    "gaugeWarning": "两个图解的密度不同（相差约 {{percent}}%）。格子按一比一放置，所以织出来的图案会有所不同。",
+    "addColors_other": "以下 {{count}} 种颜色将添加到调色板：",
+    "mapColors": "这个图解只有两种颜色。请选择每种颜色变成哪一种：",
+    "mapTo": "使用 {{color}}"
   }
 }
