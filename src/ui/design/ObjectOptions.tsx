@@ -8,6 +8,7 @@ import { useEditor } from '../../state/editorStore';
 import { useTools } from '../../state/toolStore';
 import { useToast } from '../components/Toast';
 import { InsertChartSheet } from './InsertChartSheet';
+import { LayerSheet } from './LayerSheet';
 
 /** Moves the chosen inserted chart by whole cells (CMP-05); one undo step per move. */
 export function nudgeActive(dx: number, dy: number): OpError | null {
@@ -55,6 +56,9 @@ export function ObjectOptions({ chart }: { chart: Chart }) {
   const activeId = useTools((s) => s.activeObjectId);
   const setActive = useTools((s) => s.setActiveObject);
   const [picking, setPicking] = useState(false);
+  const [layers, setLayers] = useState(false);
+  const editObject = useTools((s) => s.editObject);
+  const setEditObject = useTools((s) => s.setEditObject);
   const active = chart.objects.find((o) => o.id === activeId) ?? null;
   // Newest (topmost) first, like a layer list.
   const list = [...chart.objects].reverse();
@@ -77,6 +81,9 @@ export function ObjectOptions({ chart }: { chart: Chart }) {
         ) : (
           <span className="kg-tool-options__hint">{t('objects.none')}</span>
         )}
+        {list.length > 0 && (
+          <button type="button" className="kg-btn kg-btn--small" onClick={() => setLayers(true)}>{t('objects.layers')}</button>
+        )}
       </div>
       {active && (
         <div className="kg-tool-options">
@@ -84,9 +91,12 @@ export function ObjectOptions({ chart }: { chart: Chart }) {
           <RepeatButton label={t('objects.up')} disabled={locked} onStep={nudge(0, -1)}>↑</RepeatButton>
           <RepeatButton label={t('objects.down')} disabled={locked} onStep={nudge(0, 1)}>↓</RepeatButton>
           <RepeatButton label={t('objects.right')} disabled={locked} onStep={nudge(1, 0)}>→</RepeatButton>
+          <button type="button" className="kg-btn kg-btn--small kg-btn--toggle" aria-pressed={editObject} disabled={active.locked}
+            onClick={() => setEditObject(!editObject)}>{t('objects.draw')}</button>
           {active.locked && <span className="kg-tool-options__hint">{t('palette.errors.objectLocked')}</span>}
         </div>
       )}
+      {layers && <LayerSheet chart={chart} onClose={() => setLayers(false)} />}
       {picking && (
         <InsertChartSheet host={chart} onClose={() => setPicking(false)}
           onInserted={(c, id) => {

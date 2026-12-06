@@ -13,6 +13,19 @@
   reminder banner still uses the stored interval (default 7 days).
 - Install box renamed "Add KnitGrid to the Home Screen on iPhone".
 
+### Step 3.3: layers and edit target
+
+- Insert → Chart has a **Layers** button (owner): the list of inserted charts,
+  topmost first, with a thumbnail, Hide/Show and Lock/Unlock. For the chosen
+  one: rename, order (To front / Forward / Backward / To back), rotate and
+  flip (CMP-06), Repeat across × down with gaps (CMP-09), Duplicate (beside the
+  original), Delete (CMP-07). Each change is one undo step.
+- **Draw on it** (next to the nudge buttons) makes the chosen inserted chart the
+  edit target (CMP-08): Pen, Fill, Pick and Insert shapes then act on its cells;
+  the background color makes cells see-through; no mirror drawing there. A bar
+  "Drawing on “Name”" with "Draw on main chart" stays above the tool options
+  for every tool. Locked charts cannot be drawn on, moved or turned.
+
 ### Step 3.2: Insert → Chart and moving
 
 - Insert has a switch on top: Shapes | Image | Chart (five options did not fit

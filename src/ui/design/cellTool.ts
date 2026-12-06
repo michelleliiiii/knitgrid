@@ -11,7 +11,9 @@ import type { Chart, PlacedChart, ReferenceImage } from '../../core/model/types'
 import { clipRect, moveSelectionDiff, type Rect } from '../../core/chart/selection';
 import { boxFrom } from '../../core/chart/shapes';
 import { useSelection } from '../../state/selectionStore';
-import { moveObject, objectAt } from '../../core/compose/arrange';
+import { moveObject, objectAt, objectPaintValue, setObjectCells } from '../../core/compose/arrange';
+import type { Size } from '../../core/chart/geometry';
+import { TRANSPARENT } from '../../core/model/constants';
 import { flatten } from '../../core/compose/flatten';
 import { fillIndices } from '../../core/chart/fill';
 import type { Point } from '../../core/chart/geometry';
@@ -21,7 +23,7 @@ import { StrokeBuilder } from '../../core/chart/stroke';
 import { eyedropperPick, paintValue } from '../../core/chart/tools';
 import { cellAspect } from '../../core/gauge/aspect';
 import { useEditor } from '../../state/editorStore';
-import { useTools } from '../../state/toolStore';
+import { editTargetObject, useTools } from '../../state/toolStore';
 import type { CanvasControls, CellTool, ExactPoint } from '../canvas/ChartCanvas';
 
 export function createCellTool(
@@ -68,10 +70,54 @@ export function createCellTool(
   };
 
   const chart = () => useEditor.getState().chart;
+  /** Eyedropper: the target's cell (a see-through object cell picks the background). */
+  const pickAt = (c: Chart, cell: Point): number | null => {
+    const tg = target(c);
+    if (!tg) return null;
+    const p = local(tg, cell);
+    if (p.x < 0 || p.y < 0 || p.x >= tg.size.width || p.y >= tg.size.height) return null;
+    const v = tg.cells[p.y * tg.size.width + p.x]!;
+    return v === TRANSPARENT ? c.backgroundColorId : v;
+  };
   /** Shows base cells being edited, with the inserted charts still on top (CMP-13). */
   const show = (c: Chart, cells: Uint8Array, changed?: ArrayLike<number>) => {
     if (c.objects.some((o) => o.visible)) controls()?.showCells(flatten({ ...c, cells }));
     else controls()?.showCells(cells, changed);
+  };
+  /**
+   * What painting acts on (CMP-08): the chart's own cells, or the chosen inserted
+   * chart's cells (painting the background color there makes cells see-through;
+   * no mirror drawing on objects).
+   */
+  interface Target { size: Size; cells: Uint8Array; ox: number; oy: number; value: number | null; expand: (p: Point) => Point[]; object: PlacedChart | null }
+  const target = (c: Chart): Target | null => {
+    const t = useTools.getState();
+    const o = editTargetObject(c.objects, t);
+    const pen = paintValue(c, t.pen);
+    if (!o) return { size: c, cells: c.cells, ox: 0, oy: 0, value: pen, expand: expand(), object: null };
+    if (o.locked) return null;
+    return { size: o, cells: o.cells, ox: o.x, oy: o.y, value: objectPaintValue(c, pen), expand: (q) => [q], object: o };
+  };
+  let tgt: Target | null = null;
+  const local = (tg: Target, p: Point): Point => ({ x: p.x - tg.ox, y: p.y - tg.oy });
+  /** Shows the target's cells being edited, the rest of the chart as it is. */
+  const showTarget = (c: Chart, tg: Target, cells: Uint8Array, changed?: ArrayLike<number>) => {
+    if (!tg.object) { show(c, cells, changed); return; }
+    const id = tg.object.id;
+    controls()?.showCells(flatten({ ...c, objects: c.objects.map((o) => (o.id === id ? { ...o, cells, visible: true } : o)) }));
+  };
+  /** Commits a change of the target's cells as one undo step. */
+  const commitTarget = (c: Chart, tg: Target, diff: ReturnType<typeof diffFromWrites>, after?: Uint8Array) => {
+    const editor = useEditor.getState();
+    if (isEmptyDiff(diff)) { controls()?.restore(); return; }
+    if (!tg.object) {
+      if (after) editor.commit({ kind: 'cells', diff }, { ...c, cells: after });
+      else editor.perform({ kind: 'cells', diff });
+      return;
+    }
+    const r = setObjectCells(c, tg.object.id, after ?? applyDiff(tg.cells, diff, 'redo'));
+    if (r.ok) editor.perform(stateEdit(c, r.content));
+    else controls()?.restore();
   };
   // Insert → Chart: the object being dragged, where the finger started, where it is now.
   let objectDrag: { object: PlacedChart; at: Point; x: number; y: number } | null = null;
@@ -93,11 +139,11 @@ export function createCellTool(
     if (!c || !shapeStart) return;
     const t = useTools.getState();
     if (t.insert === 'image' || t.insert === 'chart') return;
-    shapeIdx = pointsToIndices(c, shapeCells(t.insert, false, shapeStart, to), expand());
-    const preview = c.cells.slice();
-    const v = paintValue(c, t.pen);
-    for (const i of shapeIdx) preview[i] = v;
-    show(c, preview);
+    if (!tgt || tgt.value === null) return;
+    shapeIdx = pointsToIndices(tgt.size, shapeCells(t.insert, false, local(tgt, shapeStart), local(tgt, to)), tgt.expand);
+    const preview = tgt.cells.slice();
+    for (const i of shapeIdx) preview[i] = tgt.value;
+    showTarget(c, tgt, preview);
   };
 
   return {
@@ -117,9 +163,11 @@ export function createCellTool(
         else { selStart = cell; useSelection.getState().setRect(clipRect(c, boxFrom(cell, cell))); }
         return;
       }
+      tgt = target(c);
       if (t.tool === 'pen') {
-        stroke = new StrokeBuilder(c, c.cells, paintValue(c, t.pen), t.brush, expand());
-        show(c, stroke.cells, stroke.moveTo(cell));
+        if (!tgt || tgt.value === null) return;
+        stroke = new StrokeBuilder(tgt.size, tgt.cells, tgt.value, t.brush, tgt.expand);
+        showTarget(c, tgt, stroke.cells, stroke.moveTo(local(tgt, cell)));
       } else if (t.tool === 'insert' && t.insert === 'chart') {
         // Tap picks the topmost inserted chart there (CMP-04); a tap inside the
         // chosen one's frame keeps it (its see-through cells too).
@@ -134,10 +182,11 @@ export function createCellTool(
         const grab = img && img.visible ? grabImage(img, exact, aspect(), 22 / (controls()?.cellPixels() ?? 24)) : null;
         imageDrag = img && grab ? { grab, start: img, at: exact, now: img } : null;
       } else if (t.tool === 'insert') {
+        if (!tgt || tgt.value === null) return;
         shapeStart = cell;
         shapePreview(cell);
       } else if (t.tool === 'eyedropper') {
-        picked = cell.x >= 0 && cell.y >= 0 && cell.x < c.width && cell.y < c.height ? c.cells[cell.y * c.width + cell.x]! : null;
+        picked = pickAt(c, cell);
       }
     },
 
@@ -150,10 +199,10 @@ export function createCellTool(
       if (objectDrag) { dragObject(cell); return; }
       if (selStart) { useSelection.getState().setRect(clipRect(c, boxFrom(selStart, cell))); return; }
       if (moveFrom) { moveTo(cell); return; }
-      if (stroke) show(c, stroke.cells, stroke.moveTo(cell));
+      if (stroke && tgt) showTarget(c, tgt, stroke.cells, stroke.moveTo(local(tgt, cell)));
       else if (shapeStart) shapePreview(cell);
       else if (t.tool === 'eyedropper') {
-        picked = cell.x >= 0 && cell.y >= 0 && cell.x < c.width && cell.y < c.height ? c.cells[cell.y * c.width + cell.x]! : null;
+        picked = pickAt(c, cell);
       }
     },
 
@@ -194,22 +243,20 @@ export function createCellTool(
         else controls()?.restore();
         return;
       }
-      if (stroke) {
+      if (stroke && tgt) {
         const diff = stroke.finish();
         const cells = stroke.cells;
         stroke = null;
-        if (isEmptyDiff(diff)) controls()?.restore();
-        else editor.commit({ kind: 'cells', diff }, { ...c, cells });
-      } else if (shapeStart) {
+        commitTarget(c, tgt, diff, cells);
+      } else if (shapeStart && tgt && tgt.value !== null) {
         shapePreview(cell);
         shapeStart = null;
-        const diff = diffFromWrites(c.cells, shapeIdx, paintValue(c, t.pen));
-        if (isEmptyDiff(diff)) controls()?.restore();
-        else editor.perform({ kind: 'cells', diff });
+        commitTarget(c, tgt, diffFromWrites(tgt.cells, shapeIdx, tgt.value));
       } else if (t.tool === 'fill') {
-        const v = paintValue(c, t.pen);
-        const idx = fillIndices(c, c.cells, cell, v, expand());
-        if (idx.length) editor.perform({ kind: 'cells', diff: diffFromWrites(c.cells, idx, v) });
+        const tg = target(c);
+        if (!tg || tg.value === null) return;
+        const idx = fillIndices(tg.size, tg.cells, local(tg, cell), tg.value, tg.expand);
+        if (idx.length) commitTarget(c, tg, diffFromWrites(tg.cells, idx, tg.value));
       } else if (t.tool === 'eyedropper' && picked !== null) {
         const pen = eyedropperPick(c, picked);
         useTools.setState({ tool: 'pen', ...(pen !== null ? { pen } : {}) });
@@ -229,6 +276,7 @@ export function createCellTool(
       stroke = null;
       shapeStart = null;
       picked = null;
+      tgt = null;
     },
   };
 }

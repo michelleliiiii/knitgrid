@@ -8,7 +8,7 @@ import { columnNumber, rowNumber } from '../../core/knit/coords';
 import { useEditor } from '../../state/editorStore';
 import { useLibrary } from '../../state/libraryStore';
 import { useSettings } from '../../state/settingsStore';
-import { useTools } from '../../state/toolStore';
+import { editTargetObject, useTools } from '../../state/toolStore';
 import { useSelection } from '../../state/selectionStore';
 import { NO_MIRROR } from '../../core/chart/mirror';
 import { flatten } from '../../core/compose/flatten';
@@ -50,11 +50,14 @@ export function EditorScreen({ chartId }: { chartId: string }) {
   const adjustImage = useTools((s) => s.tool === 'insert' && s.insert === 'image');
   const objectsMode = useTools((s) => s.tool === 'insert' && s.insert === 'chart');
   const activeObjectId = useTools((s) => s.activeObjectId);
+  const editObject = useTools((s) => s.editObject);
   // Colors only for tools that paint (owner's request): not Select, Mirror, Transform, Insert → Image or Chart.
   const showPalette = (tool === 'pen' || tool === 'fill' || tool === 'eyedropper' || tool === 'insert') && !adjustImage && !objectsMode;
   // What is knitted: the chart's own cells with the inserted charts on top (CMP-13).
   const shown = useMemo(() => (chart && chart.objects.some((o) => o.visible) ? { ...chart, cells: flatten(chart) } : chart), [chart]);
-  const activeObject = objectsMode ? chart?.objects.find((o) => o.id === activeObjectId) ?? null : null;
+  // CMP-08: the inserted chart that painting tools act on (its frame stays visible), or null = the chart itself.
+  const editTarget = chart ? editTargetObject(chart.objects, { editObject, activeObjectId }) : null;
+  const activeObject = objectsMode ? chart?.objects.find((o) => o.id === activeObjectId) ?? null : editTarget;
   const selection = useSelection((s) => s.rect);
   const [cell, setCell] = useState<{ x: number; y: number } | null>(null);
   const [zoom, setZoom] = useState(100);
@@ -185,6 +188,16 @@ export function EditorScreen({ chartId }: { chartId: string }) {
             ? t('objects.hint')
             : cellInfo ?? `${t('editor.cells', { width: chart.width, height: chart.height })} · ${physical}`}
         </p>
+        {editTarget && (
+          <div className="kg-edit-target" role="status">
+            <span className="kg-edit-target__text">
+              {editTarget.locked ? t('objects.drawingOnLocked', { name: editTarget.name }) : t('objects.drawingOn', { name: editTarget.name })}
+            </span>
+            <button type="button" className="kg-btn kg-btn--small" onClick={() => useTools.getState().setEditObject(false)}>
+              {t('objects.backToBase')}
+            </button>
+          </div>
+        )}
         <ToolOptions chart={chart} />
         {showPalette && <PaletteStrip chart={chart} onEdit={() => setPaletteOpen(true)} />}
         <Toolbar chart={chart} />

@@ -18,6 +18,8 @@ interface ToolState {
   lastShape: ShapeKind;
   /** The inserted chart being worked on (Insert → Chart dropdown, owner), or null. */
   activeObjectId: string | null;
+  /** CMP-08 edit target: true = painting tools act on the chosen inserted chart, not the base. */
+  editObject: boolean;
   /** Mirror drawing axes (ED-08); both null = off. Stays on when another tool is chosen. */
   mirror: MirrorAxes;
   setMirror: (m: MirrorAxes) => void;
@@ -26,6 +28,7 @@ interface ToolState {
   setBrush: (n: number) => void;
   setInsert: (k: InsertKind) => void;
   setActiveObject: (id: string | null) => void;
+  setEditObject: (on: boolean) => void;
 }
 
 export const useTools = create<ToolState>()((set) => ({
@@ -35,11 +38,18 @@ export const useTools = create<ToolState>()((set) => ({
   insert: 'rectangle',
   lastShape: 'rectangle',
   activeObjectId: null,
+  editObject: false,
   mirror: NO_MIRROR,
   setMirror: (mirror) => set({ mirror }),
   setTool: (tool) => set({ tool }),
   setPen: (pen) => set({ pen }),
   setBrush: (n) => set({ brush: clampBrush(n) }),
   setInsert: (insert) => set(insert === 'image' || insert === 'chart' ? { insert } : { insert, lastShape: insert }),
-  setActiveObject: (activeObjectId) => set({ activeObjectId }),
+  setActiveObject: (activeObjectId) => set(activeObjectId ? { activeObjectId } : { activeObjectId, editObject: false }),
+  setEditObject: (editObject) => set({ editObject }),
 }));
+
+/** CMP-08: the inserted chart that painting tools act on, or null for the chart's own cells. */
+export function editTargetObject<O extends { id: string }>(objects: readonly O[], s: Pick<ToolState, 'editObject' | 'activeObjectId'>): O | null {
+  return s.editObject && s.activeObjectId ? objects.find((o) => o.id === s.activeObjectId) ?? null : null;
+}
