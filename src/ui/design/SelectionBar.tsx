@@ -53,7 +53,7 @@ export function SelectionBar({ chart }: { chart: Chart }) {
       {rect && b(t('select.rotate'), () => transform('rotateCW'))}
       {rect && b(t('select.flipH'), () => transform('flipH'))}
       {rect && b(t('select.flipV'), () => transform('flipV'))}
-      {rect && b(t('select.fill'), () => perform(fillRectDiff(chart, chart.cells, rect, paintValue(chart, 'fill', pen))))}
+      {rect && b(t('select.fill'), () => perform(fillRectDiff(chart, chart.cells, rect, paintValue(chart, pen))))}
       {rect && b(t('select.erase'), () => perform(fillRectDiff(chart, chart.cells, rect, chart.backgroundColorId)))}
       {rect && b(t('select.none'), () => setRect(null))}
       <label className="kg-check kg-check--small">

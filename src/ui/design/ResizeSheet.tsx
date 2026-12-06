@@ -10,7 +10,7 @@ import { TextField, Toggle } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
 import { openChart } from './designRoute';
-import { useApply } from './EditMenu';
+import { useApply } from './useApply';
 
 const ANCHORS: Anchor[] = ['start', 'center', 'end'];
 const digits = (v: string) => v.replace(/\D/g, '').slice(0, 4);
@@ -20,7 +20,7 @@ const digits = (v: string) => v.replace(/\D/g, '').slice(0, 4);
  * (one of nine anchors). New cells are background, or missing stitches on
  * request. "Save as a new chart" leaves this chart unchanged.
  */
-export function ResizeSheet({ chart, onClose }: { chart: Chart; onClose: () => void }) {
+export function ResizeSheet({ chart, onClose, onDone = onClose }: { chart: Chart; onClose: () => void; onDone?: (() => void) | undefined }) {
   const { t } = useTranslation('design');
   const { t: tc } = useTranslation('common');
   const toast = useToast((s) => s.show);
@@ -38,7 +38,7 @@ export function ResizeSheet({ chart, onClose }: { chart: Chart; onClose: () => v
     const win = anchoredWindow(chart, W, H, ax, ay);
     const r = resizeWindow(contentOf(chart), win.left, win.top, win.width, win.height, { fillMissing: missing });
     if (!r.ok) { toast(t(`palette.errors.${r.error}`), 'error'); return; }
-    if (!asNew) { if (apply(r)) onClose(); return; }
+    if (!asNew) { if (apply(r)) onDone(); return; }
     try {
       const now = nowIso();
       const copy: Chart = {
@@ -46,7 +46,7 @@ export function ResizeSheet({ chart, onClose }: { chart: Chart; onClose: () => v
         name: t('resize.newName', { name: chart.name }), derivedFromId: chart.id,
       };
       await useLibrary.getState().addChart(copy);
-      onClose();
+      onDone();
       openChart(copy.id);
     } catch (e) {
       console.error(e);
@@ -73,7 +73,7 @@ export function ResizeSheet({ chart, onClose }: { chart: Chart; onClose: () => v
         </div>
         <p className="kg-field__hint">{t('resize.anchorHint')}</p>
       </div>
-      {chart.type === 'simple' && <Toggle label={t('rows.fillMissing')} checked={missing} onChange={setMissing} />}
+      {chart.type === 'simple' && <Toggle label={t('resize.fillMissing')} checked={missing} onChange={setMissing} />}
       <Toggle label={t('resize.asNew')} checked={asNew} onChange={setAsNew} />
     </Sheet>
   );

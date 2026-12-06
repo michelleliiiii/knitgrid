@@ -77,3 +77,23 @@ export function copyAcross(size: Size, cells: Uint8Array, axes: MirrorAxes, dir:
   }
   return { indices: Uint32Array.from(idx), before: Uint8Array.from(before), after: Uint8Array.from(after) };
 }
+
+/**
+ * The axis a touch at `p` (fractional cell position) grabs in the Mirror tool:
+ * the nearer of the axes that are on. `aspect` = cell width / height, so the
+ * distance is compared on screen.
+ */
+export function nearestAxis(axes: MirrorAxes, p: { x: number; y: number }, aspect: number): 'x2' | 'y2' | null {
+  const dx = axes.x2 === null ? Infinity : Math.abs(p.x - axes.x2 / 2) * aspect;
+  const dy = axes.y2 === null ? Infinity : Math.abs(p.y - axes.y2 / 2);
+  if (dx === Infinity && dy === Infinity) return null;
+  return dx <= dy ? 'x2' : 'y2';
+}
+
+/**
+ * An axis dragged by `delta` cells from `start` (half-cell units), snapped to
+ * half cells and kept inside a chart side of `size` cells.
+ */
+export function draggedAxis(start: number, delta: number, size: number): number {
+  return Math.min(2 * size - 1, Math.max(1, start + Math.round(2 * delta)));
+}

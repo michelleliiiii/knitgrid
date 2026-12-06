@@ -1,5 +1,5 @@
 // Turns touches on the canvas (in chart cells) into chart edits for the active
-// tool (ED-01 to ED-05, NS-03). One stroke, fill or shape = one undo step.
+// tool (ED-01 to ED-08, NS-03). The Mirror tool drags the mirror axes. One stroke, fill or shape = one undo step.
 // Strokes and shape previews are shown live without touching the chart; a
 // stroke cancelled by a second finger is dropped (plan §7.4).
 
@@ -9,15 +9,20 @@ import { boxFrom } from '../../core/chart/shapes';
 import { useSelection } from '../../state/selectionStore';
 import { fillIndices } from '../../core/chart/fill';
 import type { Point } from '../../core/chart/geometry';
-import { NO_MIRROR, expanderFor, type MirrorAxes } from '../../core/chart/mirror';
-import { pointsToIndices, shapeCells, squareFrom } from '../../core/chart/shapes';
+import { NO_MIRROR, draggedAxis, expanderFor, nearestAxis, type MirrorAxes } from '../../core/chart/mirror';
+import { pointsToIndices, shapeCells } from '../../core/chart/shapes';
 import { StrokeBuilder } from '../../core/chart/stroke';
 import { eyedropperPick, paintValue } from '../../core/chart/tools';
+import { cellAspect } from '../../core/gauge/aspect';
 import { useEditor } from '../../state/editorStore';
 import { useTools } from '../../state/toolStore';
-import type { CanvasControls, CellTool } from '../canvas/ChartCanvas';
+import type { CanvasControls, CellTool, ExactPoint } from '../canvas/ChartCanvas';
 
-export function createCellTool(controls: () => CanvasControls | null, mirror: () => MirrorAxes = () => NO_MIRROR): CellTool {
+export function createCellTool(
+  controls: () => CanvasControls | null,
+  mirror: () => MirrorAxes = () => NO_MIRROR,
+  aspect: () => number = () => 1,
+): CellTool {
   let stroke: StrokeBuilder | null = null;
   let shapeStart: Point | null = null;
   let shapeIdx: number[] = [];
@@ -26,6 +31,17 @@ export function createCellTool(controls: () => CanvasControls | null, mirror: ()
   let selStart: Point | null = null;
   let moveFrom: { cell: Point; rect: Rect } | null = null;
   let moveDiff: ReturnType<typeof moveSelectionDiff> | null = null;
+  // Mirror tool: the axis being dragged, where it started and where the finger started.
+  let axisDrag: { axis: 'x2' | 'y2'; from: number; at: ExactPoint } | null = null;
+  const dragAxis = (p: ExactPoint) => {
+    const c = chart();
+    if (!c || !axisDrag) return;
+    const t = useTools.getState();
+    const v = axisDrag.axis === 'x2'
+      ? draggedAxis(axisDrag.from, p.x - axisDrag.at.x, c.width)
+      : draggedAxis(axisDrag.from, p.y - axisDrag.at.y, c.height);
+    if (t.mirror[axisDrag.axis] !== v) t.setMirror({ ...t.mirror, [axisDrag.axis]: v });
+  };
   const inside = (r: Rect, p: Point) => p.x >= r.x && p.y >= r.y && p.x < r.x + r.width && p.y < r.y + r.height;
   const moveTo = (cell: Point) => {
     const c = chart();
@@ -44,29 +60,34 @@ export function createCellTool(controls: () => CanvasControls | null, mirror: ()
     const c = chart();
     if (!c || !shapeStart) return;
     const t = useTools.getState();
-    const end = t.shapeSquare ? squareFrom(shapeStart, to) : to;
-    shapeIdx = pointsToIndices(c, shapeCells(t.shape, t.shapeFilled, shapeStart, end), expand());
+    shapeIdx = pointsToIndices(c, shapeCells(t.shape, false, shapeStart, to), expand());
     const preview = c.cells.slice();
-    const v = paintValue(c, 'shape', t.pen);
+    const v = paintValue(c, t.pen);
     for (const i of shapeIdx) preview[i] = v;
     controls()?.showCells(preview);
   };
 
   return {
-    start(cell) {
+    start(cell, exact) {
       const c = chart();
       if (!c) return;
       const t = useTools.getState();
+      if (t.tool === 'mirror') {
+        const axis = nearestAxis(t.mirror, exact, aspect());
+        const from = axis ? t.mirror[axis] : null;
+        axisDrag = axis && from !== null ? { axis, from, at: exact } : null;
+        return;
+      }
       if (t.tool === 'select') {
         const rect = useSelection.getState().rect;
         if (rect && inside(rect, cell)) { moveFrom = { cell, rect }; moveDiff = null; }
         else { selStart = cell; useSelection.getState().setRect(clipRect(c, boxFrom(cell, cell))); }
         return;
       }
-      if (t.tool === 'pen' || t.tool === 'eraser') {
-        stroke = new StrokeBuilder(c, c.cells, paintValue(c, t.tool, t.pen), t.brush, expand());
+      if (t.tool === 'pen') {
+        stroke = new StrokeBuilder(c, c.cells, paintValue(c, t.pen), t.brush, expand());
         controls()?.showCells(stroke.cells, stroke.moveTo(cell));
-      } else if (t.tool === 'shape') {
+      } else if (t.tool === 'insert') {
         shapeStart = cell;
         shapePreview(cell);
       } else if (t.tool === 'eyedropper') {
@@ -74,10 +95,11 @@ export function createCellTool(controls: () => CanvasControls | null, mirror: ()
       }
     },
 
-    move(cell) {
+    move(cell, exact) {
       const c = chart();
       if (!c) return;
       const t = useTools.getState();
+      if (axisDrag) { dragAxis(exact); return; }
       if (selStart) { useSelection.getState().setRect(clipRect(c, boxFrom(selStart, cell))); return; }
       if (moveFrom) { moveTo(cell); return; }
       if (stroke) controls()?.showCells(stroke.cells, stroke.moveTo(cell));
@@ -87,11 +109,12 @@ export function createCellTool(controls: () => CanvasControls | null, mirror: ()
       }
     },
 
-    end(cell) {
+    end(cell, exact) {
       const c = chart();
       if (!c) return;
       const t = useTools.getState();
       const editor = useEditor.getState();
+      if (axisDrag) { dragAxis(exact); axisDrag = null; return; }
       if (selStart) { useSelection.getState().setRect(clipRect(c, boxFrom(selStart, cell))); selStart = null; return; }
       if (moveFrom) {
         moveTo(cell);
@@ -113,21 +136,22 @@ export function createCellTool(controls: () => CanvasControls | null, mirror: ()
       } else if (shapeStart) {
         shapePreview(cell);
         shapeStart = null;
-        const diff = diffFromWrites(c.cells, shapeIdx, paintValue(c, 'shape', t.pen));
+        const diff = diffFromWrites(c.cells, shapeIdx, paintValue(c, t.pen));
         if (isEmptyDiff(diff)) controls()?.restore();
         else editor.perform({ kind: 'cells', diff });
       } else if (t.tool === 'fill') {
-        const v = paintValue(c, 'fill', t.pen);
+        const v = paintValue(c, t.pen);
         const idx = fillIndices(c, c.cells, cell, v, expand());
         if (idx.length) editor.perform({ kind: 'cells', diff: diffFromWrites(c.cells, idx, v) });
       } else if (t.tool === 'eyedropper' && picked !== null) {
-        const r = eyedropperPick(c, picked);
-        useTools.setState({ tool: r.tool, ...(r.pen !== undefined ? { pen: r.pen } : {}) });
+        const pen = eyedropperPick(c, picked);
+        useTools.setState({ tool: 'pen', ...(pen !== null ? { pen } : {}) });
         picked = null;
       }
     },
 
     cancel() {
+      if (axisDrag) { useTools.getState().setMirror({ ...useTools.getState().mirror, [axisDrag.axis]: axisDrag.from }); axisDrag = null; }
       if (moveFrom) { useSelection.getState().setRect(moveFrom.rect); controls()?.restore(); }
       selStart = null;
       moveFrom = null;
@@ -144,4 +168,8 @@ export function createCellTool(controls: () => CanvasControls | null, mirror: ()
 export const editorCanvas: { current: CanvasControls | null } = { current: null };
 
 /** The tool controller for the open editor. */
-export const editorCellTool: CellTool = createCellTool(() => editorCanvas.current, () => useTools.getState().mirror);
+export const editorCellTool: CellTool = createCellTool(
+  () => editorCanvas.current,
+  () => useTools.getState().mirror,
+  () => { const c = useEditor.getState().chart; return c ? cellAspect(c.gauge) : 1; },
+);

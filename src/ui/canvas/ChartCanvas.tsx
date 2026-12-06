@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react';
 import {
-  actualSize, fitViewport, keepOnScreen, screenToCell, zoomAt, zoomPercent, type Viewport,
+  actualSize, cellSize, fitViewport, keepOnScreen, screenToCell, zoomAt, zoomPercent, type Viewport,
 } from '../../core/view/viewport';
 import { attachGestures } from './gestures';
 import { ChartRenderer, LEFT_BAND, TOP_BAND, type RenderChart } from './renderer';
@@ -28,14 +28,18 @@ interface Props {
   label: string;
   selection?: { x: number; y: number; width: number; height: number } | null | undefined;
   mirror?: { x2: number | null; y2: number | null } | undefined;
+  mirrorActive?: boolean | undefined;
 }
 
 const STEP = 1.25;
 
+/** A position in cell units, not rounded (x = 2.5 is the middle of the third column). */
+export interface ExactPoint { x: number; y: number }
+
 export interface CellTool {
-  start(cell: { x: number; y: number }): void;
-  move(cell: { x: number; y: number }): void;
-  end(cell: { x: number; y: number }): void;
+  start(cell: { x: number; y: number }, exact: ExactPoint): void;
+  move(cell: { x: number; y: number }, exact: ExactPoint): void;
+  end(cell: { x: number; y: number }, exact: ExactPoint): void;
   cancel(): void;
 }
 
@@ -46,7 +50,7 @@ export interface CellTool {
  * drawing tools arrive in step 2.5.
  */
 export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanvas(
-  { chart, aspect, guideThickness, onCell, onZoom, label, tool, selection, mirror }, ref,
+  { chart, aspect, guideThickness, onCell, onZoom, label, tool, selection, mirror, mirrorActive }, ref,
 ) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -56,17 +60,17 @@ export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanva
   const highlight = useRef<{ x: number; y: number } | null>(null);
   const frame = useRef(0);
   const space = useRef(false);
-  const latest = useRef({ chart, aspect, guideThickness, onCell, onZoom, tool, selection, mirror });
-  latest.current = { chart, aspect, guideThickness, onCell, onZoom, tool, selection, mirror };
+  const latest = useRef({ chart, aspect, guideThickness, onCell, onZoom, tool, selection, mirror, mirrorActive });
+  latest.current = { chart, aspect, guideThickness, onCell, onZoom, tool, selection, mirror, mirrorActive };
 
   const draw = useCallback(() => {
     frame.current = 0;
     const cv = canvas.current;
     const v = view.current;
     if (!cv || !v || size.current.w === 0) return;
-    const { chart: c, aspect: a, guideThickness: t, selection: sel, mirror: m } = latest.current;
+    const { chart: c, aspect: a, guideThickness: t, selection: sel, mirror: m, mirrorActive: ma } = latest.current;
     renderer.current.draw(cv, c, v, a, size.current.w, size.current.h, {
-      guideThickness: t, highlight: sel ? null : highlight.current, selection: sel ?? null, mirror: m,
+      guideThickness: t, highlight: sel || ma ? null : highlight.current, selection: sel ?? null, mirror: m, mirrorActive: ma,
     });
   }, []);
 
@@ -124,7 +128,7 @@ export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanva
     renderer.current.setChart(chart);
     requestDraw();
   }, [chart, requestDraw]);
-  useEffect(() => { requestDraw(); }, [aspect, guideThickness, selection, mirror, requestDraw]);
+  useEffect(() => { requestDraw(); }, [aspect, guideThickness, selection, mirror, mirrorActive, requestDraw]);
 
   // Touch and mouse.
   useEffect(() => {
@@ -140,16 +144,17 @@ export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanva
       highlight.current = inside ? cell : null;
       latest.current.onCell(highlight.current);
       requestDraw();
-      return cell;
+      const { w, h } = cellSize(v, latest.current.aspect);
+      return { cell, exact: { x: (x - v.offsetX) / w, y: (y - v.offsetY) / h } };
     };
     return attachGestures(el, {
       getViewport: () => view.current!,
       setViewport: setView,
       spaceDown: () => space.current,
       tool: {
-        start: (x, y) => { const c = pick(x, y); if (c) latest.current.tool?.start(c); },
-        move: (x, y) => { const c = pick(x, y); if (c) latest.current.tool?.move(c); },
-        end: (x, y) => { const c = pick(x, y); if (c) latest.current.tool?.end(c); },
+        start: (x, y) => { const p = pick(x, y); if (p) latest.current.tool?.start(p.cell, p.exact); },
+        move: (x, y) => { const p = pick(x, y); if (p) latest.current.tool?.move(p.cell, p.exact); },
+        end: (x, y) => { const p = pick(x, y); if (p) latest.current.tool?.end(p.cell, p.exact); },
         cancel: () => latest.current.tool?.cancel(),
       },
     });

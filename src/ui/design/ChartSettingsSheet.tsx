@@ -10,11 +10,14 @@ import { Segmented, TextField } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { formatNumber } from '../format';
 import { draftToSnapshot, emptyGaugeDraft, GaugePicker } from './GaugePicker';
+import { ResizeSheet } from './ResizeSheet';
+import { TypeSwitchSheet } from './TypeSwitchSheet';
 
 /**
  * Chart settings (CR-06): name, gauge, guide interval and numbering side.
- * Everything except the name is one undoable step. Type, colors and size are
- * changed from the editor (steps 2.5 and 2.6).
+ * Everything except the name is one undoable step. Resize (ED-12) and chart
+ * type (ED-15) open from here: Cancel comes back to these settings, applying
+ * closes everything so the result is visible. Colors are changed from the palette.
  */
 export function ChartSettingsSheet({ chart, onClose }: { chart: Chart; onClose: () => void }) {
   const { t, i18n } = useTranslation('design');
@@ -24,6 +27,7 @@ export function ChartSettingsSheet({ chart, onClose }: { chart: Chart; onClose: 
   const [startSide, setStartSide] = useState<StartSide>(chart.startSide);
   const [changingGauge, setChangingGauge] = useState(false);
   const [gauge, setGauge] = useState(emptyGaugeDraft(gauges.length > 0));
+  const [sub, setSub] = useState<'resize' | 'type' | null>(null);
 
   const intervalNum = Number(interval);
   const intervalError = Number.isInteger(intervalNum) && intervalNum >= MIN_UNIT_SIZE && intervalNum <= MAX_UNIT_SIZE
@@ -41,6 +45,9 @@ export function ChartSettingsSheet({ chart, onClose }: { chart: Chart; onClose: 
     }
     onClose();
   };
+
+  if (sub === 'resize') return <ResizeSheet chart={chart} onClose={() => setSub(null)} onDone={onClose} />;
+  if (sub === 'type') return <TypeSwitchSheet chart={chart} onClose={() => setSub(null)} onDone={onClose} />;
 
   return (
     <Sheet open title={t('settings.title')} onClose={onClose} onSubmit={save}
@@ -68,6 +75,13 @@ export function ChartSettingsSheet({ chart, onClose }: { chart: Chart; onClose: 
         options={[{ value: 'right', label: t('settings.right') }, { value: 'left', label: t('settings.left') }]}
       />
       <p className="kg-note">{t('settings.startSideHint')}</p>
+      <fieldset className="kg-fieldset">
+        <legend className="kg-field__label">{t('settings.sizeAndType')}</legend>
+        <div className="kg-settings-actions">
+          <button type="button" className="kg-btn" onClick={() => setSub('resize')}>{t('edit.resize')}</button>
+          <button type="button" className="kg-btn" onClick={() => setSub('type')}>{t('edit.type')}</button>
+        </div>
+      </fieldset>
       <p className="kg-muted">{t('settings.moreInEditor')}</p>
     </Sheet>
   );

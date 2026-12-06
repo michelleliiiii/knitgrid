@@ -7,14 +7,14 @@ import { hasMissingStitches } from '../../core/chart/stitches';
 import type { Chart } from '../../core/model/types';
 import { SelectField, Toggle } from '../components/fields';
 import { Sheet } from '../components/Sheet';
-import { useApply } from './EditMenu';
+import { useApply } from './useApply';
 
 /**
  * Change chart type (D-06, ED-15, NS-05). To Simple: nothing else changes. To
  * Double knitting: keep the background and one other color; every other color
  * becomes one of the two. Missing stitches must become background first (A-19).
  */
-export function TypeSwitchSheet({ chart, onClose }: { chart: Chart; onClose: () => void }) {
+export function TypeSwitchSheet({ chart, onClose, onDone = onClose }: { chart: Chart; onClose: () => void; onDone?: (() => void) | undefined }) {
   const { t } = useTranslation('design');
   const apply = useApply(chart);
   const toDk = chart.type === 'simple';
@@ -45,7 +45,7 @@ export function TypeSwitchSheet({ chart, onClose }: { chart: Chart; onClose: () 
     <Sheet open title={t('type.title')} onClose={onClose}
       submitLabel={toDk ? t('type.toDk') : t('type.toSimple')}
       submitDisabled={(toDk && missing && !convertMissing) || (mapping && second === '')}
-      onSubmit={() => { if (run()) onClose(); }}>
+      onSubmit={() => { if (run()) onDone(); }}>
       <p>{toDk ? t('type.dkExplain') : t('type.simpleExplain')}</p>
       {toDk && missing && (
         <Toggle label={t('type.convertMissing')} hint={t('type.convertMissingHint')} checked={convertMissing} onChange={setConvertMissing} />

@@ -2,6 +2,27 @@
 
 ## Phase 2: chart editor (in progress)
 
+### Toolbar rework (owner's request after step 2.6)
+
+- Tool bar is now Pen, Fill / Pick, Insert, Select, Mirror, Transform. Every
+  option sits in the row above the tool bar, so the chart stays visible; the
+  ⋯ menu is gone.
+- Eraser removed: the background swatch is a pen color, and painting with it
+  erases (ED-02 now = pen with the background). Fill, shapes and "fill
+  selection" can use it too. Pick takes any color, background included.
+- Fill and Pick share a button, with a Fill | Pick switch above it.
+- Insert (was Shapes, ED-05/06): rectangle, ellipse, triangle, outline only
+  (no filled or square option). Reference image and small charts will go here.
+- Mirror tool (ED-08): Vertical / Horizontal on/off, copy across (→ ← ↓ ↑);
+  drag on the chart to move the nearer axis in half-cell steps (handles shown).
+  Opening it with no axis on turns on the vertical centre axis. Mirror stays on
+  with other tools; a dot on the Mirror button shows it.
+- Transform tool: rotate ⟳ ⟲ 180°, flip ↔ ↕, Missing → background (NS-04,
+  Simple charts with missing stitches), Clear chart (asks first).
+- Resize or crop and Chart type moved to Chart settings ("Size and type").
+- Removed from the UI: Replace a color (ED-09), Swap the two colors, Rows and
+  columns insert/delete (ED-11). The core functions and tests are kept.
+
 ### Step 2.6: more editing
 
 - Select tool (ED-07): drag to select, drag inside to move (one undo step);

@@ -256,7 +256,6 @@
 .kg-tool-options .kg-field { margin: 0; }
 .kg-tool-options__label { font-size: 14px; color: var(--kg-text-muted); }
 .kg-tool-options__value { min-width: 3.5em; text-align: center; font-weight: 600; }
-.kg-tool-options--hint { font-size: 13px; color: var(--kg-text-muted); }
 .kg-check--small { min-height: 36px; font-size: 14px; }
 
 .kg-palette { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
@@ -289,10 +288,19 @@
 .kg-selection-bar { display: flex; align-items: center; gap: var(--kg-space-1); overflow-x: auto; min-height: 40px; scrollbar-width: none; }
 .kg-selection-bar::-webkit-scrollbar { display: none; }
 .kg-selection-bar .kg-btn, .kg-selection-bar .kg-check, .kg-selection-bar span { flex: none; }
-.kg-axis-row { display: flex; align-items: center; gap: var(--kg-space-2); margin: calc(-1 * var(--kg-space-2)) 0 var(--kg-space-4); flex-wrap: wrap; }
-.kg-menu { display: flex; flex-direction: column; gap: var(--kg-space-2); }
-.kg-menu__title { margin: var(--kg-space-3) 0 0; font-size: 13px; font-weight: 600; color: var(--kg-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.kg-menu__title:first-child { margin-top: 0; }
+
+/* ---------- Tool options row (toolbar change, 2026-12-05) ---------- */
+.kg-tool-options__hint { flex: 1 1 10em; min-width: 0; font-size: 13px; color: var(--kg-text-muted); }
+.kg-tool-options--scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.kg-tool-options--scroll::-webkit-scrollbar { display: none; }
+.kg-tool-options--scroll > * { flex: none; }
+.kg-tool-options--scroll > .kg-tool-options__hint { flex: 1 0 12em; }
+.kg-btn--toggle[aria-pressed="true"] { background: var(--kg-accent-soft); color: var(--kg-accent); border-color: var(--kg-accent); font-weight: 600; }
+.kg-icon-btn--framed { width: 40px; height: 40px; border: 1px solid var(--kg-border); }
+.kg-settings-actions { display: flex; flex-wrap: wrap; gap: var(--kg-space-2); }
 .kg-anchor { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 4px; }
 .kg-anchor__cell { border: 1px solid var(--kg-border); border-radius: 6px; background: var(--kg-surface); cursor: pointer; }
 .kg-anchor__cell[aria-checked="true"] { background: var(--kg-accent); border-color: var(--kg-accent); }
+.kg-tool { position: relative; }
+/* Mirror drawing is on (it stays on while other tools are used). */
+.kg-tool__dot { position: absolute; top: 6px; right: calc(50% - 16px); width: 7px; height: 7px; border-radius: 50%; background: var(--kg-accent); }

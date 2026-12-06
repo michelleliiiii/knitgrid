@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { centreAxes, copyAcross, mirrorPoints, mirrorX } from '../../../src/core/chart/mirror';
+import { centreAxes, copyAcross, draggedAxis, mirrorPoints, mirrorX, nearestAxis } from '../../../src/core/chart/mirror';
 import { applyDiff } from '../../../src/core/chart/edits';
 import { hasMissingStitches, stitchChange, stitchesInRow, totalStitches } from '../../../src/core/chart/stitches';
 import { NO_STITCH } from '../../../src/core/model/constants';
@@ -77,5 +77,23 @@ describe('stitch counts (D-34, NS-06)', () => {
     expect(totalStitches(cells)).toBe(9);
     expect(hasMissingStitches(cells)).toBe(true);
     expect(hasMissingStitches(new Uint8Array(4))).toBe(false);
+  });
+});
+
+describe('dragging mirror axes (ED-08, Mirror tool)', () => {
+  it('grabs the nearer axis that is on', () => {
+    expect(nearestAxis({ x2: 10, y2: 10 }, { x: 5.2, y: 1 }, 1)).toBe('x2');
+    expect(nearestAxis({ x2: 10, y2: 10 }, { x: 1, y: 4.8 }, 1)).toBe('y2');
+    expect(nearestAxis({ x2: 10, y2: null }, { x: 0, y: 5 }, 1)).toBe('x2');
+    expect(nearestAxis({ x2: null, y2: null }, { x: 0, y: 0 }, 1)).toBeNull();
+    // Wide cells: 1 cell sideways is farther on screen than 1.5 cells down.
+    expect(nearestAxis({ x2: 10, y2: 10 }, { x: 4, y: 3.5 }, 2)).toBe('y2');
+  });
+
+  it('moves in half cells and stays inside the chart', () => {
+    expect(draggedAxis(10, 1.3, 10)).toBe(13);
+    expect(draggedAxis(10, -0.2, 10)).toBe(10);
+    expect(draggedAxis(10, 50, 10)).toBe(19);
+    expect(draggedAxis(10, -50, 10)).toBe(1);
   });
 });

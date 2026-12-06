@@ -29,6 +29,8 @@ export interface DrawOptions {
   selection?: { x: number; y: number; width: number; height: number } | null | undefined;
   /** Mirror axes in half-cell units (ED-08). */
   mirror?: { x2: number | null; y2: number | null } | undefined;
+  /** The Mirror tool is active: axes are drawn solid with drag handles. */
+  mirrorActive?: boolean | undefined;
 }
 
 interface Theme { backdrop: string; band: string; bandText: string; border: string; accent: string }
@@ -192,19 +194,26 @@ export class ChartRenderer {
       // Mirror axes (ED-08): dashed accent lines.
       if (opts.mirror && (opts.mirror.x2 !== null || opts.mirror.y2 !== null)) {
         ctx.save();
-        ctx.setLineDash([6, 4]);
-        ctx.lineWidth = 2;
+        const active = !!opts.mirrorActive;
+        if (!active) ctx.setLineDash([6, 4]);
+        ctx.lineWidth = active ? 3 : 2;
         ctx.strokeStyle = theme.accent;
+        ctx.fillStyle = theme.accent;
+        const ends: [number, number][] = [];
         ctx.beginPath();
         if (opts.mirror.x2 !== null) {
           const sx = v.offsetX + (opts.mirror.x2 / 2) * w;
           ctx.moveTo(sx, v.offsetY - 8); ctx.lineTo(sx, v.offsetY + c.height * h + 8);
+          ends.push([sx, v.offsetY - 8], [sx, v.offsetY + c.height * h + 8]);
         }
         if (opts.mirror.y2 !== null) {
           const sy = v.offsetY + (opts.mirror.y2 / 2) * h;
           ctx.moveTo(v.offsetX - 8, sy); ctx.lineTo(v.offsetX + c.width * w + 8, sy);
+          ends.push([v.offsetX - 8, sy], [v.offsetX + c.width * w + 8, sy]);
         }
         ctx.stroke();
+        // Drag handles at both ends of each axis (Mirror tool).
+        if (active) for (const [hx, hy] of ends) { ctx.beginPath(); ctx.arc(hx, hy, 7, 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
       }
 

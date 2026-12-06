@@ -1,6 +1,6 @@
 // Palette rules (plan §5.4, D-05, D-07, ED-09, ED-14).
 // - 2 to 64 colors; double knitting exactly 2; hex values unique (any case).
-// - One color is the background: never a pen color; the eraser paints it.
+// - One color is the background: the eraser is the pen with the background color.
 // - Changing the background: only to a color no cell uses; old background
 //   cells become the new background.
 // - Removing a used color needs a replacement; editing a hex recolors its cells.
