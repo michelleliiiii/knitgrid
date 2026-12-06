@@ -1,6 +1,80 @@
 # Changelog
 
-## Phase 4: row tracker (in progress)
+## Phase 5: extras (in progress)
+
+### Step 5.1: core row tags and statistics
+
+- `core/knit/tags.ts` (D-23, KNT-17): add / edit / delete tags with a check (label 1–40
+  characters, rows 1…total, from ≤ to, #RRGGBB color), kept sorted by first row;
+  "start tag at current row" makes an open tag (`open: true`, toRow = fromRow) that reaches
+  the current row until it is closed; `tagsAtRow` for the chip and highlight (KNT-14).
+- `core/chart/stats.ts` (ED-21, NS-06): stitches per color of the flattened chart, most
+  used first, missing cells counted apart; rounded percentages that add up to 100.
+- RowTag gained optional `open` (no schema bump). 460 tests.
+
+### Step 5.2: tracker extras
+
+- Tag button in the tracker header opens **Row tags** (KNT-17): "Start a tag at row N"
+  (open tag, closed later with "Close at row N"), "Add a tag with rows…" (name, optional
+  color, from / to row), tap a tag to edit or delete it. Tags at the current row show as
+  chips under the row counter (KNT-14); every tag is a bar beside the chart (open tags
+  reach the current row), up to 3 side by side.
+- Row-counter projects (KNT-16): big − Row +, "of 40" when a total is set, Finished
+  state, yarns and gauge, notes (autosaved). Total rows is set in project settings
+  (`setTotalRows`, current row kept within total + 1).
+
+### Step 5.3: stockinette preview
+
+- Preview button in the editor (PRV-01–04, NS-08): every stitch drawn as a V in its
+  color with true stitch proportions, flattened chart (inserted charts included);
+  plain blocks when a stitch is under 6 px on screen (LOD). Pan with one finger, pinch
+  or wheel to zoom, Fit. Flip vertical / flip horizontal (A-09: flip vertical turns the V
+  upside down, checked against the plan's two example pictures). Missing stitches show
+  as an empty dotted outline. A scale bar (cm or in, from Settings) follows the zoom
+  when the chart has a gauge.
+  Core geometry in `core/view/stitchPreview.ts`; only visible rows are drawn.
+
+### Step 5.4: core pixel-art import
+
+- `core/importexport/pixelArt.ts` (IMP-03–05, 07): region clamp, block sampling
+  (centre pixel or most common color), detected size when the art is scaled by whole
+  pixels, median-cut color reduction to N colors (exact colors kept when there are few),
+  merge colors, change a color; transparent pixels become the background.
+
+### Step 5.5: pixel-art wizard
+
+- Design → **Import pixel art** (IMP-01–07): choose a PNG / JPEG / GIF / WebP; drag the
+  frame over the artwork (corner handles resize it); chart type, width × height (with
+  "Use the detected size"), sampling, colors at most (DK: 2); compare picture and result,
+  tap two colors to merge, link colors to yarns, choose the background, start again;
+  gauge (or skip); name and "keep the picture as the reference image" (PNG / JPEG).
+  The reference image covers the chart's width; with non-square cells it keeps its
+  shape and is centred vertically.
+
+### Step 5.6: library thumbnails and folders
+
+- Chart list rows show a thumbnail of the flattened chart with true stitch proportions
+  (LIB-03); project list thumbnails use the project gauge.
+- Folders, one level (LIB-05): "Folders…" creates, renames and deletes folders (charts
+  in a deleted folder go back to Unfiled); exact-name repeats are refused with the reason
+  (capital letters count). Chart ⋯ → "Move to folder…". Folder filter: All charts,
+  Unfiled, each folder.
+
+### Step 5.7: statistics and PNG export
+
+- Chart settings → **Statistics** (ED-21, NS-06): stitches per color (count and %),
+  yarn names when linked, missing stitches apart; uses the chart as knitted.
+- Chart settings → **Export PNG** (ED-22): grid, guide lines, row/column numbers, color
+  key (each on/off), true stitch proportions, up to 4000 px. iPhone: Share sheet (Save
+  Image, AirDrop…); elsewhere a download. `core/view/pngLayout.ts`.
+- Small fixes found in the browser test: color swatches in the import wizard, Folders…
+  button aligned with the filter. The backup speed test (50 × 170 × 800, plan §8) now
+  has a 20 s Vitest limit around its own 10 s check (it was cut at 5 s). 481 tests.
+
+## Phase 4: row tracker (done 2026-12-06)
+
+Owner's Phase 4 test passed (iPhone checks 4.4, 4.5 and S3). The screen lock (KNT-11)
+was removed after the test: the owner found it awkward to use.
 
 ### Step 4.5: screen lock, keep awake, landscape and PC layout
 

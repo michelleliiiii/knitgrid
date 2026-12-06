@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  chartSnapshot, goToRow, replaceSnapshot, restartProgress, setConstruction, setUnitSize, setUnitsOff,
+  chartSnapshot, goToRow, replaceSnapshot, restartProgress, setConstruction, setTotalRows, setUnitSize, setUnitsOff,
   snapshotSizeChanged, totalRows,
 } from '../../core/knit/tracker';
 import { MAX_UNIT_SIZE, MIN_UNIT_SIZE } from '../../core/model/constants';
@@ -37,23 +37,26 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
   const [unitSize, setUnitSizeText] = useState(String(project.unitSize));
   const [counter, setCounter] = useState(project.stitchInRow !== null);
   const [row, setRow] = useState('');
+  const [totalText, setTotalText] = useState(project.totalRows !== undefined ? String(project.totalRows) : '');
   const [confirm, setConfirm] = useState<'restart' | 'update' | null>(null);
 
   const size = Number(unitSize);
   const sizeError = hasChart && unitsOn && (unitSize === '' || size < MIN_UNIT_SIZE || size > MAX_UNIT_SIZE)
     ? t('create.unitSizeError', { min: MIN_UNIT_SIZE, max: MAX_UNIT_SIZE }) : null;
   const total = totalRows(project);
+  const totalError = !hasChart && totalText !== '' && Number(totalText) < 1 ? t('counter.totalError') : null;
   const maxRow = total ?? 99999;
   const rowNumber = Number(row);
   const rowError = row !== '' && (rowNumber < 1 || rowNumber > maxRow) ? t('tracker.jumpError', { max: maxRow }) : null;
   const fresh = confirm === 'update' && origin ? chartSnapshot(origin) : null;
 
   const save = () => {
-    if (sizeError) return;
+    if (sizeError || totalError) return;
     update((p) => {
       let q = setConstruction(p, construction);
       if (hasChart) q = setUnitsOff(q, !unitsOn);
       if (hasChart && unitsOn) q = setUnitSize(q, size);
+      if (!hasChart) q = setTotalRows(q, totalText === '' ? null : Number(totalText));
       if (counter !== (q.stitchInRow !== null)) q = { ...q, stitchInRow: counter ? 0 : null };
       return q;
     });
@@ -68,7 +71,7 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
 
   return (
     <>
-      <Sheet open title={t('tracker.settings')} onClose={onClose} onSubmit={save} submitDisabled={!!sizeError}>
+      <Sheet open title={t('tracker.settings')} onClose={onClose} onSubmit={save} submitDisabled={!!sizeError || !!totalError}>
         <Segmented label={t('create.construction')} value={construction} onChange={setConstructionValue}
           options={[{ value: 'flat', label: t('create.flat') }, { value: 'loop', label: t('create.loop') }]} />
         {hasChart && (
@@ -79,6 +82,10 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
                 normalize={digits(2)} onChange={setUnitSizeText} error={sizeError} />
             )}
           </>
+        )}
+        {!hasChart && (
+          <TextField label={t('counter.total')} hint={t('counter.totalHint')} value={totalText} inputMode="decimal" maxLength={5}
+            normalize={digits(5)} onChange={setTotalText} error={totalError} />
         )}
         <Toggle label={t('tracker.stitchCounterOn')} hint={t('tracker.stitchCounterHint')} checked={counter} onChange={setCounter} />
 

@@ -3,14 +3,16 @@
 // write succeeded, so the screen never shows something that was not saved.
 
 import { create } from 'zustand';
-import { duplicateChart as duplicateChartCore, renameChart as renameChartCore } from '../core/library/charts';
-import { createChart as createChartCore, type NewChartParams } from '../core/model/factories';
+import {
+  duplicateChart as duplicateChartCore, moveChartToFolder, renameChart as renameChartCore, renameFolder as renameFolderCore, unfileCharts,
+} from '../core/library/charts';
+import { createChart as createChartCore, createFolder as createFolderCore, type NewChartParams } from '../core/model/factories';
 import {
   createProject as createProjectCore, duplicateProject as duplicateProjectCore, type NewProjectParams,
 } from '../core/knit/tracker';
 import { requestPersistentStorage } from '../storage/persistence';
 import type { Chart, Folder, Gauge, KnitProject, SkeinLengthUnit, StitchType, UUID, Yarn } from '../core/model/types';
-import { deleteEntity, listEntities, putEntity } from '../storage/repositories';
+import { deleteEntity, listEntities, putEntities, putEntity } from '../storage/repositories';
 import { deleteChart, deleteGaugeAndUnlink, deleteYarnAndUnlink } from '../storage/library';
 import { getDb } from './db';
 import { newId, nowIso } from './ids';
@@ -53,6 +55,12 @@ interface LibraryState {
   renameChart: (id: UUID, name: string) => Promise<void>;
   duplicateChart: (id: UUID, name: string) => Promise<Chart>;
   deleteChart: (id: UUID) => Promise<void>;
+  /** LIB-05 folders. Names must be checked with checkFolderName first. */
+  createFolder: (name: string) => Promise<Folder>;
+  renameFolder: (id: UUID, name: string) => Promise<void>;
+  /** Deletes a folder; its charts go back to Unfiled (one transaction). */
+  deleteFolder: (id: UUID) => Promise<void>;
+  moveChart: (chartId: UUID, folderId: UUID | null) => Promise<void>;
   /** Creates and saves a new chart (CR-01); asks for persistent storage after the first one (BKP-05). */
   createChart: (params: NewChartParams) => Promise<Chart>;
   /** Saves a complete chart made elsewhere (e.g. Resize → Save as a new chart). */
@@ -234,6 +242,47 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
   async deleteChart(id) {
     await deleteChart(getDb(), id);
     set({ charts: get().charts.filter((c) => c.id !== id) });
+    await changed();
+  },
+
+  async createFolder(name) {
+    const folder = createFolderCore({ id: newId(), now: nowIso() }, name.trim());
+    await putEntity(getDb(), 'folder', folder);
+    set({ folders: [...get().folders, folder] });
+    await changed();
+    return folder;
+  },
+
+  async renameFolder(id, name) {
+    const folder = get().folders.find((x) => x.id === id);
+    if (!folder) return;
+    const renamed = renameFolderCore(folder, name, nowIso());
+    if (renamed === folder) return;
+    await putEntity(getDb(), 'folder', renamed);
+    set({ folders: upsert(get().folders, renamed) });
+    await changed();
+  },
+
+  async deleteFolder(id) {
+    const db = getDb();
+    const moved = unfileCharts(get().charts, id, nowIso());
+    await db.transaction('rw', [db.folders, db.charts], async () => {
+      if (moved.length) await putEntities(db, 'chart', moved);
+      await deleteEntity(db, 'folder', id);
+    });
+    let charts = get().charts;
+    for (const c of moved) charts = upsert(charts, c);
+    set({ folders: get().folders.filter((x) => x.id !== id), charts });
+    await changed();
+  },
+
+  async moveChart(chartId, folderId) {
+    const chart = get().charts.find((c) => c.id === chartId);
+    if (!chart) return;
+    const moved = moveChartToFolder(chart, folderId, nowIso());
+    if (moved === chart) return;
+    await putEntity(getDb(), 'chart', moved);
+    set({ charts: upsert(get().charts, moved) });
     await changed();
   },
 }));

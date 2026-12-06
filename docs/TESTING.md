@@ -259,17 +259,15 @@ Use a big chart (for example the 170 × 800 one) and a small one (15 × 15).
 8. Small chart (15 × 15): cells fill the width, the whole chart is centred.
 9. Turn the phone sideways and back: the current row stays in view.
 
-## Step 4.5 check (iPhone): lock, keep awake, landscape
+## Step 4.5 check (iPhone): keep awake, landscape
 
-1. Open a chart project. Tap the **lock** (next to the gear). Tap Next, the units, the
-   chart, the back button: nothing happens; pinching does not zoom.
-2. Tap "Hold to unlock" briefly: still locked. Hold it about 1 second (it fills up):
-   unlocked.
-3. Settings → "Keep the screen on while knitting" on (default). Open the project as the
+(The screen lock was removed after the owner's test.)
+
+1. Settings → "Keep the screen on while knitting" on (default). Open the project as the
    Home Screen app and leave the phone alone longer than its auto-lock time: the screen
    stays on. Switch to another app and back: it still stays on. (Needs iOS 18.4+.)
    Close the project: the phone locks normally again.
-4. Turn the phone to landscape: strip on top, chart on the left, panel on the right with
+2. Turn the phone to landscape: strip on top, chart on the left, panel on the right with
    the stitch counter (if on), Knitting / Done / Units info and ‹ Row Next › eye. Nothing
    needs pinching to reach. Back to portrait: the usual layout.
 
@@ -318,3 +316,45 @@ Use a big chart (for example the 170 × 800 one) and a small one (15 × 15).
 9. Knit tab list: every project (chart or row counter) shows "Flat/Loop · Row 3 / 40 · 5 %"
    (row counters without a total: "Flat · Row 3") and "Opened …". ⋯ shows only Rename,
    Duplicate, Delete.
+
+## Phase 5 test (all extras; iPhone unless noted)
+
+Tags and row counter (5.2)
+1. Open a chart project. Tag button (next to the gear) → type "Heart" → Start: the tag
+   starts at the current row. Close the sheet, tap Next a few times: a "Heart" chip sits
+   under the row counter and a bar beside the chart grows with each row.
+2. Tag button again: "Heart · Rows 1–4 (open)" → "Close at row 4". Tap the tag: change
+   its name, give it a color, change the rows, Save; the bar follows. Try "Add a tag with
+   rows…" for rows 8–12. Delete one tag.
+3. Knit → New project with "No chart": big − Row +. Tap + a few times, write a note.
+   Gear → Total rows 40 → Save: "of 40" appears. Close and reopen the app: row, total
+   and note are kept. The project list shows "Flat · Row 3 / 40 · 5 %".
+
+Stockinette preview (5.3)
+4. Open a chart in Design → Preview button (top right): V stitches in true proportions.
+   Pinch to zoom, one finger to pan, Fit. Zoomed far out the V's become plain blocks.
+5. Flip vertical: the picture turns upside down and the V's point up (like the plan's
+   second example). Flip horizontal mirrors it. With a gauge there is a scale bar.
+   Try it on the 170 × 800 chart: panning and zooming stay smooth.
+
+Pixel art (5.4, 5.5)
+6. Design → Import pixel art → choose a small pixel-art picture from Photos.
+7. Drag the frame over the artwork; drag a corner to resize. Next: the detected size is
+   offered ("Use the detected size"). Try "the most common color" and fewer colors.
+8. Colors: tap one color, then another → they merge. Link a color to a yarn, choose the
+   background. Gauge (or Skip), name, keep the reference image → Create chart: the chart
+   opens in the editor with the picture faintly over it.
+
+Library (5.6)
+9. Library → Charts: every row has a small picture of the chart in true proportions.
+10. Folders… → create "Hats"; try creating "Hats" again (refused with the reason);
+    "hats" is allowed. Rename one. Chart ⋯ → Move to folder… → Hats. Folder filter
+    "Hats" shows only that chart; "Unfiled" the others. Delete the folder: the chart is
+    back in Unfiled.
+
+Statistics and PNG (5.7)
+11. In the editor: gear → Statistics: stitches and % per color (yarn names when linked).
+12. Gear → Export PNG → keep all four on → Export: the Share sheet opens → Save Image.
+    In Photos the picture has the grid, guide lines, numbers on all sides and the color
+    key, with stitches in their true shape. Try again with everything off.
+13. (PC) Export PNG downloads a file named after the chart.

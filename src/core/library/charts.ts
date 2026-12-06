@@ -46,3 +46,28 @@ export function duplicateChart(chart: Chart, stamp: { id: UUID; now: IsoDate }, 
 export function renameChart(chart: Chart, name: string, now: IsoDate): Chart {
   return { ...chart, name: name.trim(), updatedAt: now };
 }
+
+/** LIB-05 list filter: every chart, the unfiled ones, or one folder's. */
+export type FolderFilter = 'all' | 'unfiled' | UUID;
+
+export function chartsInFolder<T extends Pick<Chart, 'folderId'>>(charts: readonly T[], filter: FolderFilter): T[] {
+  if (filter === 'all') return [...charts];
+  if (filter === 'unfiled') return charts.filter((c) => c.folderId === null);
+  return charts.filter((c) => c.folderId === filter);
+}
+
+/** LIB-05: puts a chart in a folder (null = Unfiled). Unchanged when it is already there. */
+export function moveChartToFolder(chart: Chart, folderId: UUID | null, now: IsoDate): Chart {
+  return chart.folderId === folderId ? chart : { ...chart, folderId, updatedAt: now };
+}
+
+/** LIB-05: deleting a folder sends its charts back to Unfiled. Returns only the charts that changed. */
+export function unfileCharts(charts: readonly Chart[], folderId: UUID, now: IsoDate): Chart[] {
+  return charts.filter((c) => c.folderId === folderId).map((c) => ({ ...c, folderId: null, updatedAt: now }));
+}
+
+/** A folder renamed (outer spaces removed); check the name with checkFolderName first. */
+export function renameFolder<F extends { name: string; updatedAt: IsoDate }>(folder: F, name: string, now: IsoDate): F {
+  const trimmed = name.trim();
+  return trimmed === folder.name ? folder : { ...folder, name: trimmed, updatedAt: now };
+}

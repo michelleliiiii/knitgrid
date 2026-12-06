@@ -13,6 +13,8 @@ import { startKnitting } from '../knit/knitRoute';
 import { draftToSnapshot, emptyGaugeDraft, GaugePicker } from './GaugePicker';
 import { ResizeSheet } from './ResizeSheet';
 import { TypeSwitchSheet } from './TypeSwitchSheet';
+import { ExportPngSheet } from './ExportPngSheet';
+import { StatsSheet } from './StatsSheet';
 
 /**
  * Chart settings (CR-06): name, gauge, guide interval and numbering side.
@@ -28,7 +30,7 @@ export function ChartSettingsSheet({ chart, onClose }: { chart: Chart; onClose: 
   const [startSide, setStartSide] = useState<StartSide>(chart.startSide);
   const [changingGauge, setChangingGauge] = useState(false);
   const [gauge, setGauge] = useState(emptyGaugeDraft(gauges.length > 0));
-  const [sub, setSub] = useState<'resize' | 'type' | null>(null);
+  const [sub, setSub] = useState<'resize' | 'type' | 'stats' | 'png' | null>(null);
 
   const intervalNum = Number(interval);
   const intervalError = Number.isInteger(intervalNum) && intervalNum >= MIN_UNIT_SIZE && intervalNum <= MAX_UNIT_SIZE
@@ -56,6 +58,8 @@ export function ChartSettingsSheet({ chart, onClose }: { chart: Chart; onClose: 
 
   if (sub === 'resize') return <ResizeSheet chart={chart} onClose={() => setSub(null)} onDone={onClose} />;
   if (sub === 'type') return <TypeSwitchSheet chart={chart} onClose={() => setSub(null)} onDone={onClose} />;
+  if (sub === 'stats') return <StatsSheet chart={chart} onClose={() => setSub(null)} />;
+  if (sub === 'png') return <ExportPngSheet chart={chart} onClose={() => setSub(null)} />;
 
   return (
     <Sheet open title={t('settings.title')} onClose={onClose} onSubmit={save}
@@ -88,6 +92,13 @@ export function ChartSettingsSheet({ chart, onClose }: { chart: Chart; onClose: 
         <div className="kg-settings-actions">
           <button type="button" className="kg-btn" onClick={() => setSub('resize')}>{t('edit.resize')}</button>
           <button type="button" className="kg-btn" onClick={() => setSub('type')}>{t('edit.type')}</button>
+        </div>
+      </fieldset>
+      <fieldset className="kg-fieldset">
+        <legend className="kg-field__label">{t('settings.share')}</legend>
+        <div className="kg-settings-actions">
+          <button type="button" className="kg-btn" onClick={() => setSub('stats')}>{t('stats.title')}</button>
+          <button type="button" className="kg-btn" onClick={() => setSub('png')}>{t('png.title')}</button>
         </div>
       </fieldset>
       <p className="kg-muted">{t('settings.moreInEditor')}</p>

@@ -96,9 +96,6 @@
     "showRowOnly": "Show only the current row",
     "updateHint": "Takes the current version of “{{chart}}” from the Library.",
     "updateGone": "The chart this project came from is no longer in the Library.",
-    "lock": "Lock the screen",
-    "locked": "Screen locked",
-    "holdToUnlock": "Hold to unlock",
     "infoKnitting": "Knitting",
     "infoStartsRight": "row 1 from the right",
     "infoStartsLeft": "row 1 from the left",
@@ -106,5 +103,46 @@
     "infoUnits": "Units",
     "infoUnitSize_one": "{{count}} stitch",
     "infoUnitSize_other": "{{count}} stitches"
+  },
+  "tags": {
+    "title": "Row tags",
+    "startTitle": "Start a tag at row {{row}}",
+    "label": "Name",
+    "start": "Start",
+    "startHint": "The tag grows with your knitting until you close it.",
+    "empty": "No tags yet.",
+    "edit": "Edit tag {{label}}",
+    "here": "this row",
+    "close": "Close at row {{row}}",
+    "add": "Add a tag with rows…",
+    "addTitle": "New tag",
+    "editTitle": "Edit tag",
+    "colored": "Color",
+    "color": "Tag color",
+    "pickColor": "Pick a tag color",
+    "from": "From row",
+    "to": "To row",
+    "openHint": "This tag is still open: it reaches the current row until you close it.",
+    "delete": "Delete tag",
+    "range": "Rows {{from}}–{{to}}",
+    "rangeOne": "Row {{row}}",
+    "rangeOpen": "Rows {{from}}–{{to}} (open)",
+    "error": {
+      "label": "Please enter a name (up to 40 characters).",
+      "range": "Rows must be from 1 to {{max}}, with the first row not after the last.",
+      "color": "Please enter a color like #E07A5F."
+    }
+  },
+  "counter": {
+    "row": "Row",
+    "of": "of {{total}}",
+    "yarns": "Yarns",
+    "gauge": "Gauge",
+    "gaugeText": "{{stitches}} stitches × {{rows}} rows per 10 cm",
+    "notes": "Notes",
+    "notesHint": "Needle changes, pattern notes…",
+    "total": "Total rows (optional)",
+    "totalHint": "Leave empty to count without an end.",
+    "totalError": "Please enter 1 or more."
   }
 }

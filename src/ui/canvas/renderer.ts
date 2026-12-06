@@ -39,6 +39,8 @@ export interface TrackerMarks {
   current: readonly number[];
   /** Where the current row starts (the arrow points from there along the row). */
   startsAt: 'left' | 'right';
+  /** Row tags as bars at both chart sides (KNT-14): storage rows y0 (top) … y1, color or null = accent. */
+  tags?: readonly { y0: number; y1: number; color: string | null }[] | undefined;
 }
 
 const MISSING_FILL: [number, number, number] = [217, 217, 217]; // NS-02: light gray (#D9D9D9), hatched when large enough
@@ -309,6 +311,19 @@ export class ChartRenderer {
     if (b.left) ctx.fillRect(b.left - 1, 0, 1, viewH);
     if (b.right) ctx.fillRect(viewW - b.right, 0, 1, viewH);
     if (!vis) return;
+
+    // KNT-14: tags as colored bars at the outer edge of the row bands, side by side when they overlap.
+    if (tracker?.tags?.length && (b.left || b.right)) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, b.top, viewW, viewH - b.top - b.bottom); ctx.clip();
+      tracker.tags.slice(0, 3).forEach((tag, i) => {
+        const top = v.offsetY + tag.y0 * h, height = (tag.y1 - tag.y0 + 1) * h;
+        ctx.fillStyle = tag.color ?? theme.accent;
+        if (b.left) ctx.fillRect(2 + i * 5, top, 4, height);
+        if (b.right) ctx.fillRect(viewW - 6 - i * 5, top, 4, height);
+      });
+      ctx.restore();
+    }
 
     ctx.font = '11px system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillStyle = theme.bandText;

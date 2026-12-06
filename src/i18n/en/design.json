@@ -10,7 +10,8 @@
   "home": {
     "newChart": "New chart",
     "recent": "Recent charts",
-    "empty": "No charts yet. Tap New chart to start one."
+    "empty": "No charts yet. Tap New chart to start one.",
+    "importPixelArt": "Import pixel art"
   },
   "editor": {
     "back": "Back",
@@ -124,7 +125,8 @@
     "startSideHint": "Columns are numbered from this side; row 1 is the bottom row.",
     "moreInEditor": "Colors are changed from the palette in the editor.",
     "sizeAndType": "Size and type",
-    "startKnitting": "Start knitting with this chart"
+    "startKnitting": "Start knitting with this chart",
+    "share": "Statistics and export"
   },
   "tools": {
     "label": "Tools",
@@ -341,5 +343,93 @@
     "mergeAll": "Merge all",
     "mergeAllTitle": "Merge all shown inserted charts?",
     "mergeAllText": "They are painted into the chart and removed from the list; hidden ones stay. Where they overlap, the one higher in Layers wins. Missing stitches stay missing. You can undo this."
+  },
+  "preview": {
+    "open": "Stockinette preview",
+    "title": "Preview · {{name}}",
+    "close": "Close",
+    "flipVertical": "Flip vertical",
+    "flipHorizontal": "Flip horizontal",
+    "fit": "Fit",
+    "label": "Stockinette preview of {{name}}",
+    "scale": "Scale: {{length}} {{unit}}"
+  },
+  "import": {
+    "title": "Import pixel art",
+    "create": "Create chart",
+    "image": {
+      "title": "Choose a picture",
+      "help": "A pixel-art picture (PNG, JPEG, GIF or WebP) becomes an editable chart.",
+      "pick": "Choose a picture…",
+      "error": "This file could not be read as a picture.",
+      "choose": "Choose a picture first.",
+      "picked": "{{name}} · {{w}} × {{h}} px"
+    },
+    "region": {
+      "title": "The artwork",
+      "help": "Drag the frame over the artwork; drag a corner to resize it.",
+      "label": "Picture with the chosen area",
+      "whole": "Use the whole picture",
+      "size": "{{w}} × {{h}} px"
+    },
+    "size": {
+      "title": "Size and colors",
+      "useSuggestion": "Use the detected size {{w}} × {{h}}",
+      "sampling": "Each cell takes",
+      "center": "The centre pixel",
+      "common": "The most common color",
+      "maxColors": "Colors at most",
+      "maxColorsHint": "2 to {{max}}.",
+      "dkTwo": "Double knitting uses exactly 2 colors."
+    },
+    "colors": {
+      "title": "Check the colors",
+      "source": "Picture",
+      "result": "Chart {{size}}",
+      "help": "Tap a color, then another, to merge the first into the second. Link colors to yarns and choose the background.",
+      "pick": "Choose {{color}} to merge",
+      "mergeInto": "Merge into {{color}}",
+      "yarn": "Yarn",
+      "noYarn": "No yarn",
+      "background": "Background",
+      "reset": "Start the colors again",
+      "needTwo": "Double knitting needs exactly 2 colors.",
+      "needMore": "A chart needs at least 2 colors."
+    },
+    "gauge": {
+      "title": "Gauge"
+    },
+    "finish": {
+      "title": "Name",
+      "keepImage": "Keep the picture as the reference image",
+      "keepImageHint": "Shown faintly over the chart in the editor; you can hide or delete it.",
+      "noKeep": "Only PNG and JPEG pictures can be kept as the reference image.",
+      "summary": "{{w}} × {{h}} cells, {{colors}} colors."
+    }
+  },
+  "stats": {
+    "title": "Statistics",
+    "total_one": "{{count}} stitch in {{w}} × {{h}} cells.",
+    "total_other": "{{count}} stitches in {{w}} × {{h}} cells.",
+    "missing_one": "{{count}} missing stitch is not counted.",
+    "missing_other": "{{count}} missing stitches are not counted.",
+    "color": "Color",
+    "stitches": "Stitches",
+    "share": "Share",
+    "note": "Counts use the chart as knitted: inserted charts included, hidden ones left out.",
+    "stitchCount_one": "{{count}} stitch",
+    "stitchCount_other": "{{count}} stitches"
+  },
+  "png": {
+    "title": "Export PNG",
+    "export": "Export",
+    "grid": "Grid lines",
+    "guides": "Guide lines",
+    "numbers": "Row and column numbers",
+    "key": "Color key with stitch counts",
+    "note": "The picture uses the true stitch shape from the gauge. On iPhone the Share sheet opens (Save Image, AirDrop…).",
+    "shared": "Picture shared",
+    "saved": "Picture saved to Downloads",
+    "failed": "The picture could not be made."
   }
 }

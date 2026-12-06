@@ -6,16 +6,18 @@ import {
   setStitchCounter, stepStitchCounter, stitchCounterMax, toggleUnit, totalRows,
 } from '../../core/knit/tracker';
 import { cellAspect } from '../../core/gauge/aspect';
+import { tagEnd, tagsAtRow } from '../../core/knit/tags';
 import type { KnitProject } from '../../core/model/types';
 import { useLibrary } from '../../state/libraryStore';
 import { useSettings } from '../../state/settingsStore';
 import { useTracker } from '../../state/trackerStore';
 import type { RenderChart, TrackerMarks } from '../canvas/renderer';
 import { Page } from '../components/Page';
-import { EyeIcon, EyeOffIcon, GearIcon, LockIcon } from '../design/toolIcons';
+import { EyeIcon, EyeOffIcon, GearIcon, TagIcon } from '../design/toolIcons';
+import { CounterPanel } from './CounterPanel';
 import { closeProjectRoute } from './knitRoute';
 import { ProjectSettingsSheet } from './ProjectSettingsSheet';
-import { ScreenLock } from './ScreenLock';
+import { TagsSheet } from './TagsSheet';
 import { TrackerCanvas } from './TrackerCanvas';
 import { UnitStrip } from './UnitStrip';
 import { useWakeLock } from './useWakeLock';
@@ -34,6 +36,10 @@ function trackerMarks(p: KnitProject): TrackerMarks {
     done: units.filter((u) => done.has(u.index)).flatMap((u) => u.xs),
     current: open === null ? [] : units[open]?.xs ?? [],
     startsAt: rowStartSide(p.currentRow, p.construction, p.startSide),
+    // KNT-14: tags as bars at the chart sides (storage rows; row 1 is the bottom row).
+    tags: p.tags.filter((tag) => tag.fromRow <= s.height).map((tag) => ({
+      y0: yForRow(Math.min(tagEnd(tag, p.currentRow), s.height), s.height), y1: yForRow(tag.fromRow, s.height), color: tag.colorHex ?? null,
+    })),
   };
 }
 
@@ -45,8 +51,10 @@ const current = () => useTracker.getState().project;
  * stitch counter (KNT-13) below it; the chart (KNT-04 to KNT-07); and
  * ‹ / row / Next › / eye (only the current row) at the bottom (KNT-09).
  * 720 px and wider (landscape, PC; plan §7.2): the counter, project info and the
- * row controls move to a side panel beside the chart. The lock button covers the
- * screen until held (KNT-11); the screen stays on while open (KNT-12).
+ * row controls move to a side panel beside the chart. Row tags (KNT-14, KNT-17):
+ * tag button in the header, chips for the current row, bars at the chart sides.
+ * Counter-only projects show the big counter panel instead (KNT-16). The screen stays on while a
+ * project is open (KNT-12).
  */
 export function TrackerScreen({ projectId }: { projectId: string }) {
   const { t } = useTranslation('knit');
@@ -55,8 +63,8 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
   const update = useTracker((s) => s.update);
   const guideThickness = useSettings((s) => s.settings?.guideThickness ?? 2);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [tagsOpen, setTagsOpen] = useState(false);
   const [editingCount, setEditingCount] = useState<string | null>(null);
-  const [locked, setLocked] = useState(false);
   const keepAwake = useSettings((s) => s.settings?.keepAwake ?? true);
   useWakeLock(keepAwake && !!project);
 
@@ -106,6 +114,7 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
     : total === null ? t('tracker.rowNoTotal', { row: project.currentRow }) : t('tracker.row', { row: project.currentRow, total });
   const done = progress(project);
   const pctDone = done === null ? null : Math.floor(done * 100);
+  const hereTags = finished ? [] : tagsAtRow(project, project.currentRow);
   const eyeLabel = rowOnly ? t('tracker.showAll') : t('tracker.showRowOnly');
 
   const commitCount = () => {
@@ -118,8 +127,8 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
       <header className="kg-editor__top">
         <button type="button" className="kg-btn kg-btn--plain" onClick={back}>{t('tracker.back')}</button>
         <h1 className="kg-editor__title">{project.name}</h1>
-        <button type="button" className="kg-icon-btn" onClick={() => setLocked(true)}
-          aria-label={t('tracker.lock')} title={t('tracker.lock')}><LockIcon size={22} /></button>
+        <button type="button" className="kg-icon-btn" onClick={() => setTagsOpen(true)}
+          aria-label={t('tags.title')} title={t('tags.title')}><TagIcon /></button>
         <button type="button" className="kg-icon-btn" onClick={() => setSettingsOpen(true)}
           aria-label={t('tracker.settings')} title={t('tracker.settings')}><GearIcon /></button>
       </header>
@@ -136,9 +145,9 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
             <TrackerCanvas chart={renderChart} aspect={aspect} guideThickness={guideThickness}
               marks={marks} label={t('tracker.chartLabel', { name: project.name })} />
           ) : (
-            <p className="kg-tracker__big" aria-hidden="true">{finished ? '' : project.currentRow}</p>
+            <CounterPanel project={project} update={update} />
           )}
-          {finished && <p className="kg-tracker__finished" role="status">{t('tracker.finished')}</p>}
+          {finished && project.chart && <p className="kg-tracker__finished" role="status">{t('tracker.finished')}</p>}
         </div>
 
         <aside className="kg-tracker__side">
@@ -160,13 +169,24 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
                 disabled={max !== null && (project.stitchInRow ?? 0) >= max} onClick={() => update((p) => stepStitchCounter(p, 1))}>+</button>
             </div>
           )}
+          {hereTags.length > 0 && (
+            <div className="kg-tracker__chips">
+              {hereTags.map((tag) => (
+                <button key={tag.id} type="button" className="kg-chip" onClick={() => setTagsOpen(true)}
+                  title={t('tags.title')}>
+                  <span className="kg-chip__dot" style={{ background: tag.colorHex ?? 'var(--kg-accent)' }} aria-hidden="true" />
+                  {tag.label}
+                </button>
+              ))}
+            </div>
+          )}
           <dl className="kg-tracker__info">
             <dt>{t('tracker.infoKnitting')}</dt>
             <dd>{t(project.construction === 'loop' ? 'list.loop' : 'list.flat')} · {t(project.startSide === 'right' ? 'tracker.infoStartsRight' : 'tracker.infoStartsLeft')}</dd>
             {pctDone !== null && <><dt>{t('tracker.infoProgress')}</dt><dd>{t('list.percent', { percent: pctDone })}</dd></>}
             {project.chart && !project.unitsOff && <><dt>{t('tracker.infoUnits')}</dt><dd>{t('tracker.infoUnitSize', { count: project.unitSize })}</dd></>}
           </dl>
-          <nav className="kg-tracker__bar">
+          {project.chart && <nav className="kg-tracker__bar">
             <button type="button" className="kg-btn kg-tracker__prev" disabled={project.currentRow <= 1} onClick={() => update(previousRow)}
               aria-label={t('tracker.previous')} title={t('tracker.previous')}>‹</button>
             <div className="kg-tracker__row">
@@ -181,11 +201,11 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
               <button type="button" className="kg-icon-btn kg-icon-btn--framed" aria-pressed={rowOnly} title={eyeLabel} aria-label={eyeLabel}
                 onClick={() => update((p) => ({ ...p, viewMode: rowOnly ? 'whole' : 'working' }))}>{rowOnly ? <EyeOffIcon /> : <EyeIcon />}</button>
             )}
-          </nav>
+          </nav>}
         </aside>
       </div>
 
-      {locked && <ScreenLock onUnlock={() => setLocked(false)} />}
+      {tagsOpen && <TagsSheet project={project} update={update} onClose={() => setTagsOpen(false)} />}
       {settingsOpen && <ProjectSettingsSheet project={project} update={update} onClose={() => setSettingsOpen(false)} />}
     </section>
   );

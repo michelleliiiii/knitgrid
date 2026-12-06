@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { physicalSizeCm } from '../../core/gauge/aspect';
-import { filterAndSortCharts, type ChartSort } from '../../core/library/charts';
+import { flatten } from '../../core/compose/flatten';
+import { cellAspect, physicalSizeCm } from '../../core/gauge/aspect';
+import { chartsInFolder, filterAndSortCharts, type ChartSort, type FolderFilter } from '../../core/library/charts';
+import { CellsThumb } from '../components/CellsThumb';
+import { FoldersSheet, MoveToFolderSheet } from './FoldersSheet';
 import type { Chart } from '../../core/model/types';
 import { hasPrevious, restorePrevious } from '../../state/backupActions';
 import { useLibrary } from '../../state/libraryStore';
@@ -19,6 +22,7 @@ type Dialog =
   | { kind: 'actions'; chart: Chart }
   | { kind: 'rename'; chart: Chart }
   | { kind: 'delete'; chart: Chart }
+  | { kind: 'move'; chart: Chart }
   | null;
 
 /**
@@ -29,9 +33,14 @@ function ChartRow({ chart, sub, edited, onActions }: { chart: Chart; sub: string
   const { t } = useTranslation('library');
   const open = () => { window.location.hash = `${tabHash('design')}/${chart.id}`; };
   const press = useLongPress(open, onActions);
+  // LIB-03: the flattened chart (objects included) in its true cell shape.
+  const cells = useMemo(() => flatten(chart), [chart]);
   return (
     <li className="kg-row-wrap">
-      <button type="button" className="kg-row kg-row--press" {...press}>
+      <button type="button" className="kg-row kg-row--press kg-chart-row" {...press}>
+        <span className="kg-chart-row__thumb">
+          <CellsThumb width={chart.width} height={chart.height} cells={cells} palette={chart.palette} size={52} aspect={cellAspect(chart.gauge)} />
+        </span>
         <span className="kg-row__main">
           <span className="kg-row__title">{chart.name || t('charts.untitled')}</span>
           <span className="kg-row__sub">{sub}</span>
@@ -44,11 +53,15 @@ function ChartRow({ chart, sub, edited, onActions }: { chart: Chart; sub: string
   );
 }
 
-/** Chart list with search and sort (LIB-03) and chart actions (LIB-04). */
+/** Chart list with thumbnails, search, sort and folders (LIB-03, LIB-05) and chart actions (LIB-04). */
 export function ChartsView() {
   const { t, i18n } = useTranslation('library');
   const { t: tc } = useTranslation('common');
-  const { charts, renameChart, duplicateChart, deleteChart } = useLibrary();
+  const { charts, folders, renameChart, duplicateChart, deleteChart, moveChart } = useLibrary();
+  const [folder, setFolder] = useState<FolderFilter>('all');
+  const [foldersOpen, setFoldersOpen] = useState(false);
+  // A deleted folder falls back to All charts.
+  const filter: FolderFilter = folder === 'all' || folder === 'unfiled' || folders.some((x) => x.id === folder) ? folder : 'all';
   const unit = useSettings((s) => s.settings?.lengthUnit ?? 'cm');
   const toast = useToast((s) => s.show);
   const [query, setQuery] = useState('');
@@ -70,8 +83,12 @@ export function ChartsView() {
 
   const list = useMemo(() => {
     const collator = new Intl.Collator(lang, { sensitivity: 'base', numeric: true });
-    return filterAndSortCharts(charts, query, sort, collator.compare);
-  }, [charts, query, sort, lang]);
+    return filterAndSortCharts(chartsInFolder(charts, filter), query, sort, collator.compare);
+  }, [charts, filter, query, sort, lang]);
+  const folderOptions = useMemo(() => {
+    const collator = new Intl.Collator(lang, { numeric: true });
+    return [...folders].sort((a, b) => collator.compare(a.name, b.name));
+  }, [folders, lang]);
 
   const run = async (action: () => Promise<unknown>) => {
     setDialog(null);
@@ -98,6 +115,14 @@ export function ChartsView() {
             label={t('charts.sort')} value={sort} onChange={setSort}
             options={[{ value: 'date', label: t('charts.sortDate') }, { value: 'name', label: t('charts.sortName') }]}
           />
+          <SelectField<FolderFilter>
+            label={t('folders.filter')} value={filter} onChange={setFolder}
+            options={[
+              { value: 'all', label: t('folders.all') }, { value: 'unfiled', label: t('folders.unfiled') },
+              ...folderOptions.map((x) => ({ value: x.id, label: x.name })),
+            ]}
+          />
+          <button type="button" className="kg-btn kg-filters__folders" onClick={() => setFoldersOpen(true)}>{t('folders.manage')}</button>
         </div>
       )}
       {charts.length === 0 ? (
@@ -122,6 +147,9 @@ export function ChartsView() {
             </button>
             <button type="button" className="kg-btn kg-btn--block" onClick={() => { setNewName(dialog.chart.name); setDialog({ kind: 'rename', chart: dialog.chart }); }}>
               {t('charts.rename')}
+            </button>
+            <button type="button" className="kg-btn kg-btn--block" onClick={() => setDialog({ kind: 'move', chart: dialog.chart })}>
+              {t('folders.move')}
             </button>
             <button type="button" className="kg-btn kg-btn--block"
               onClick={() => void run(() => duplicateChart(dialog.chart.id, t('charts.copyName', { name: dialog.chart.name })))}>
@@ -150,6 +178,12 @@ export function ChartsView() {
             error={newName.trim() === '' ? t('charts.nameRequired') : null} />
         )}
       </Sheet>
+
+      {dialog?.kind === 'move' && (
+        <MoveToFolderSheet chart={dialog.chart} folders={folderOptions} onClose={() => setDialog(null)}
+          onMove={(folderId) => void run(() => moveChart(dialog.chart.id, folderId))} />
+      )}
+      {foldersOpen && <FoldersSheet folders={folderOptions} onClose={() => setFoldersOpen(false)} />}
 
       <ConfirmDialog
         open={dialog?.kind === 'delete'} danger title={t('charts.deleteTitle', { name: dialog?.chart.name ?? '' })}

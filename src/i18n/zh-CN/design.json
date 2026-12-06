@@ -10,7 +10,8 @@
   "home": {
     "newChart": "新建图解",
     "recent": "最近的图解",
-    "empty": "还没有图解。点击“新建图解”开始。"
+    "empty": "还没有图解。点击“新建图解”开始。",
+    "importPixelArt": "导入像素图"
   },
   "editor": {
     "back": "返回",
@@ -124,7 +125,8 @@
     "startSideHint": "从这一侧开始给列编号；第 1 行是最下面一行。",
     "moreInEditor": "颜色在编辑器的色板中更改。",
     "sizeAndType": "尺寸和类型",
-    "startKnitting": "用这个图表开始编织"
+    "startKnitting": "用这个图表开始编织",
+    "share": "统计与导出"
   },
   "tools": {
     "label": "工具",
@@ -340,5 +342,90 @@
     "mergeAll": "全部合并",
     "mergeAllTitle": "合并所有显示的插入图解？",
     "mergeAllText": "它们会被画进图解并从列表中移除；隐藏的会保留。重叠处以图层中更靠上的为准。无针格保持不变。可以撤销。"
+  },
+  "preview": {
+    "open": "平针效果预览",
+    "title": "预览 · {{name}}",
+    "close": "关闭",
+    "flipVertical": "上下翻转",
+    "flipHorizontal": "左右翻转",
+    "fit": "适合屏幕",
+    "label": "{{name}} 的平针效果预览",
+    "scale": "比例尺：{{length}} {{unit}}"
+  },
+  "import": {
+    "title": "导入像素图",
+    "create": "创建图表",
+    "image": {
+      "title": "选择图片",
+      "help": "像素图（PNG、JPEG、GIF 或 WebP）将转换为可编辑的图表。",
+      "pick": "选择图片…",
+      "error": "无法读取此文件。",
+      "choose": "请先选择图片。",
+      "picked": "{{name}} · {{w}} × {{h}} 像素"
+    },
+    "region": {
+      "title": "图案区域",
+      "help": "拖动框选图案区域；拖动角可调整大小。",
+      "label": "图片和所选区域",
+      "whole": "使用整张图片",
+      "size": "{{w}} × {{h}} 像素"
+    },
+    "size": {
+      "title": "尺寸和颜色",
+      "useSuggestion": "使用检测到的尺寸 {{w}} × {{h}}",
+      "sampling": "每格取",
+      "center": "中心像素",
+      "common": "最常见的颜色",
+      "maxColors": "最多颜色数",
+      "maxColorsHint": "2 到 {{max}}。",
+      "dkTwo": "双面编织只用 2 种颜色。"
+    },
+    "colors": {
+      "title": "检查颜色",
+      "source": "图片",
+      "result": "图表 {{size}}",
+      "help": "先点一个颜色，再点另一个，即可把第一个合并到第二个。可将颜色关联到毛线并选择背景色。",
+      "pick": "选择 {{color}} 进行合并",
+      "mergeInto": "合并到 {{color}}",
+      "yarn": "毛线",
+      "noYarn": "不关联毛线",
+      "background": "背景",
+      "reset": "重新计算颜色",
+      "needTwo": "双面编织需要正好 2 种颜色。",
+      "needMore": "图表至少需要 2 种颜色。"
+    },
+    "gauge": {
+      "title": "密度"
+    },
+    "finish": {
+      "title": "名称",
+      "keepImage": "保留图片作为参考图",
+      "keepImageHint": "在编辑器中淡淡地显示在图表上，可以隐藏或删除。",
+      "noKeep": "只有 PNG 和 JPEG 图片可以保留为参考图。",
+      "summary": "{{w}} × {{h}} 格，{{colors}} 种颜色。"
+    }
+  },
+  "stats": {
+    "title": "统计",
+    "total_other": "{{w}} × {{h}} 格中共 {{count}} 针。",
+    "missing_other": "{{count}} 个缺针未计入。",
+    "color": "颜色",
+    "stitches": "针数",
+    "share": "占比",
+    "note": "按实际编织的图表计算：包含插入的图表，不含隐藏的图表。",
+    "stitchCount_other": "{{count}} 针"
+  },
+  "png": {
+    "title": "导出 PNG",
+    "export": "导出",
+    "grid": "网格线",
+    "guides": "辅助线",
+    "numbers": "行号和列号",
+    "key": "颜色说明和针数",
+    "note": "图片按密度使用真实针目比例。在 iPhone 上会打开分享面板（存储图像、隔空投送…）。",
+    "shared": "图片已分享",
+    "saved": "图片已保存到下载",
+    "failed": "无法生成图片。"
   }
 }

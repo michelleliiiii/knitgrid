@@ -99,5 +99,7 @@ describe('backup zip (BKP-01, BKP-02)', () => {
     const report = await importBackupFile(freshDb(), backup.fileName, backup.bytes, at(30));
     expect(report.added).toHaveLength(50);
     expect(performance.now() - t).toBeLessThan(10_000);
-  });
+    // The test's own limit is 10 s (plan §8); Vitest's default 5 s cut it short when
+    // all test files run in parallel.
+  }, 20_000);
 });

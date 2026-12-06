@@ -144,7 +144,10 @@ export interface RowTag {
   label: string;
   colorHex?: string;
   fromRow: number;
+  /** Last row, inclusive. For an open tag this equals fromRow while it is open. */
   toRow: number;
+  /** Started with "Start tag at current row" and not closed yet: it reaches the current row (KNT-17). */
+  open?: boolean;
 }
 
 /** Frozen flattened chart used by a project (D-24). */

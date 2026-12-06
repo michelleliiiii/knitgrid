@@ -8,13 +8,15 @@ interface Props {
   palette: PaletteColor[];
   /** Longest side in CSS pixels. */
   size: number;
+  /** Cell width ÷ cell height (true stitch shape, LIB-03); default square. */
+  aspect?: number;
 }
 
 /**
  * A small picture of cells, one pixel per cell, scaled up (KNT-02 thumbnails).
  * Ids that are not palette colors (missing stitches, transparent) stay empty.
  */
-export function CellsThumb({ width, height, cells, palette, size }: Props) {
+export function CellsThumb({ width, height, cells, palette, size, aspect = 1 }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current;
@@ -31,7 +33,7 @@ export function CellsThumb({ width, height, cells, palette, size }: Props) {
     });
     ctx.putImageData(img, 0, 0);
   }, [width, height, cells, palette]);
-  const scale = size / Math.max(width, height);
+  const scale = size / Math.max(width * aspect, height);
   return <canvas ref={ref} className="kg-cells-thumb" aria-hidden="true"
-    style={{ width: Math.max(1, width * scale), height: Math.max(1, height * scale) }} />;
+    style={{ width: Math.max(1, width * aspect * scale), height: Math.max(1, height * scale) }} />;
 }

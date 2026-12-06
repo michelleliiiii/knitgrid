@@ -1,0 +1,101 @@
+import { useEffect, useRef, useState } from 'react';
+import { clampRegion, type Region } from '../../core/importexport/pixelArt';
+import type { DecodedImage } from './imageFile';
+
+interface Props {
+  image: DecodedImage;
+  region: Region;
+  onChange: (r: Region) => void;
+  label: string;
+}
+
+type Grab = { kind: 'move' | 'nw' | 'ne' | 'sw' | 'se'; start: { x: number; y: number }; region: Region };
+
+const HANDLE = 22;
+
+/**
+ * IMP-01: the picture with a rectangle over the artwork. Drag inside the
+ * rectangle to move it, drag a corner handle to resize it. Works with one
+ * finger or the mouse; coordinates are image pixels.
+ */
+export function RegionPicker({ image, region, onChange, label }: Props) {
+  const box = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [scale, setScale] = useState(1);
+  const grab = useRef<Grab | null>(null);
+
+  useEffect(() => {
+    const cv = canvas.current;
+    if (!cv) return;
+    cv.width = image.width;
+    cv.height = image.height;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    ctx.putImageData(new ImageData(new Uint8ClampedArray(image.data), image.width, image.height), 0, 0);
+  }, [image]);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const w = e!.contentRect.width;
+      setScale(Math.min(w / image.width, 360 / image.height, 12));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [image]);
+
+  const toImage = (e: React.PointerEvent) => {
+    const r = canvas.current!.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
+  };
+
+  /** Starts a drag; the element's data-kind says what is dragged (the frame or a corner). */
+  const down = (e: React.PointerEvent<HTMLElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const kind = (e.currentTarget.dataset.kind ?? 'move') as Grab['kind'];
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    grab.current = { kind, start: toImage(e), region };
+  };
+  const move = (e: React.PointerEvent) => {
+    const g = grab.current;
+    if (!g) return;
+    const p = toImage(e);
+    const dx = p.x - g.start.x, dy = p.y - g.start.y;
+    const r = g.region;
+    let next: Region;
+    if (g.kind === 'move') {
+      next = {
+        x: Math.min(image.width - r.width, Math.max(0, r.x + dx)),
+        y: Math.min(image.height - r.height, Math.max(0, r.y + dy)), width: r.width, height: r.height,
+      };
+    } else {
+      let x0 = r.x, y0 = r.y, x1 = r.x + r.width, y1 = r.y + r.height;
+      if (g.kind.includes('w')) x0 = Math.min(x1 - 1, Math.max(0, x0 + dx));
+      if (g.kind.includes('e')) x1 = Math.max(x0 + 1, Math.min(image.width, x1 + dx));
+      if (g.kind.includes('n')) y0 = Math.min(y1 - 1, Math.max(0, y0 + dy));
+      if (g.kind.includes('s')) y1 = Math.max(y0 + 1, Math.min(image.height, y1 + dy));
+      next = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+    }
+    onChange(clampRegion(image, next));
+  };
+  const up = () => { grab.current = null; };
+
+  const s = scale;
+  return (
+    <div ref={box} className="kg-region">
+      <div className="kg-region__frame" style={{ width: image.width * s, height: image.height * s }}
+        onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+        <canvas ref={canvas} className="kg-region__img" style={{ width: image.width * s, height: image.height * s }} role="img" aria-label={label} />
+        <div className="kg-region__rect" data-kind="move" onPointerDown={down}
+          style={{ left: region.x * s, top: region.y * s, width: region.width * s, height: region.height * s }}>
+          {(['nw', 'ne', 'sw', 'se'] as const).map((k) => (
+            <span key={k} className={`kg-region__handle kg-region__handle--${k}`} data-kind={k} onPointerDown={down}
+              style={{ width: HANDLE, height: HANDLE }} aria-hidden="true" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -310,3 +310,22 @@ export function replaceSnapshot(p: KnitProject, next: ChartSnapshot): KnitProjec
   if (q.stitchInRow !== null) q.stitchInRow = Math.min(q.stitchInRow, rowStitchCount(q));
   return q;
 }
+
+/**
+ * KNT-16: a counter-only project's optional total (null = none). A total below the
+ * current row moves the project to the Finished state (row = total + 1).
+ * Chart projects take their total from the chart and are left unchanged.
+ */
+export function setTotalRows(p: KnitProject, total: number | null): KnitProject {
+  if (p.chart) return p;
+  if (total === null) {
+    if (p.totalRows === undefined) return p;
+    const q = { ...p };
+    delete q.totalRows;
+    return q;
+  }
+  if (!Number.isInteger(total) || total < 1 || total === p.totalRows) return p;
+  const q: KnitProject = { ...p, totalRows: total };
+  if (q.currentRow > total + 1) q.currentRow = total + 1;
+  return q;
+}

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cellAspect } from '../../core/gauge/aspect';
 import { isFinished, progress, totalRows } from '../../core/knit/tracker';
 import type { KnitProject } from '../../core/model/types';
 import { useLibrary } from '../../state/libraryStore';
@@ -44,7 +45,7 @@ function ProjectRow({ project, onActions }: { project: KnitProject; onActions: (
     <li className="kg-row-wrap">
       <button type="button" className="kg-row kg-row--press kg-project-row" {...press}>
         <span className="kg-project-row__thumb">
-          {s && <CellsThumb width={s.width} height={s.height} cells={s.cells} palette={s.palette} size={44} />}
+          {s && <CellsThumb width={s.width} height={s.height} cells={s.cells} palette={s.palette} size={44} aspect={cellAspect(project.gauge ?? s.gauge)} />}
         </span>
         <span className="kg-row__main">
           <span className="kg-row__title">{project.name}</span>

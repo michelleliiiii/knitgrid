@@ -21,7 +21,8 @@ import { ChartSettingsSheet } from './ChartSettingsSheet';
 import { closeChartRoute } from './designRoute';
 import { PalettePanel } from './PalettePanel';
 import { PaletteStrip } from './PaletteStrip';
-import { GearIcon, RedoIcon, UndoIcon } from './toolIcons';
+import { GearIcon, PreviewIcon, RedoIcon, UndoIcon } from './toolIcons';
+import { PreviewScreen } from './PreviewScreen';
 import { Toolbar } from './Toolbar';
 import { ToolOptions } from './ToolOptions';
 
@@ -45,6 +46,7 @@ export function EditorScreen({ chartId }: { chartId: string }) {
   const guideThickness = useSettings((s) => s.settings?.guideThickness ?? 2);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const tool = useTools((s) => s.tool);
   const mirror = useTools((s) => s.mirror);
   const adjustImage = useTools((s) => s.tool === 'insert' && s.insert === 'image');
@@ -92,7 +94,7 @@ export function EditorScreen({ chartId }: { chartId: string }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-      if (document.querySelector('dialog[open]')) return;
+      if (document.querySelector('dialog[open], .kg-stitchview')) return;
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
       const editor = useEditor.getState();
@@ -159,6 +161,8 @@ export function EditorScreen({ chartId }: { chartId: string }) {
           aria-label={t('editor.undo')} title={t('editor.undo')}><UndoIcon /></button>
         <button type="button" className="kg-icon-btn" disabled={!canRedo} onClick={() => useEditor.getState().redo()}
           aria-label={t('editor.redo')} title={t('editor.redo')}><RedoIcon /></button>
+        <button type="button" className="kg-icon-btn" onClick={() => setPreviewOpen(true)}
+          aria-label={t('preview.open')} title={t('preview.open')}><PreviewIcon /></button>
         <button type="button" className="kg-icon-btn" onClick={() => setSettingsOpen(true)}
           aria-label={t('editor.settings')} title={t('editor.settings')}><GearIcon /></button>
       </header>
@@ -195,6 +199,7 @@ export function EditorScreen({ chartId }: { chartId: string }) {
       </footer>
 
       {settingsOpen && <ChartSettingsSheet chart={chart} onClose={() => setSettingsOpen(false)} />}
+      {previewOpen && <PreviewScreen chart={chart} onClose={() => setPreviewOpen(false)} />}
       {paletteOpen && <PalettePanel chart={chart} onClose={() => setPaletteOpen(false)} />}
     </section>
   );
