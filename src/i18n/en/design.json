@@ -336,6 +336,9 @@
     "modifyDone": "Done modifying",
     "modifyHint": "Draw on “{{name}}”; the background color makes cells see-through.",
     "merge": "Merge into chart",
-    "mergeOneText": "It is painted into the chart and removed from the list. Where it covers missing stitches, they stay missing. You can undo this."
+    "mergeOneText": "It is painted into the chart and removed from the list. Where it covers missing stitches, they stay missing. You can undo this.",
+    "mergeAll": "Merge all",
+    "mergeAllTitle": "Merge all shown inserted charts?",
+    "mergeAllText": "They are painted into the chart and removed from the list; hidden ones stay. Where they overlap, the one higher in Layers wins. Missing stitches stay missing. You can undo this."
   }
 }

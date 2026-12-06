@@ -207,6 +207,8 @@ fingers, not a desktop browser.
 | 8 | Modify → pick a color → draw on the chosen chart; draw with the background color; Done modifying | Only that chart changes; background makes see-through cells; the big chart is untouched | |
 | 9 | Merge into chart → Merge | The chart looks the same; the inserted chart is gone from the list | |
 | 10 | Undo once | It is back as before the merge | |
+| 10b | Merge all → Merge, then Undo | Every shown inserted chart is merged (hidden ones stay); Undo brings them all back | |
+| 10c | PC: arrows, rotate, flips, Modify and Merge buttons | All on one line under Add chart… | |
 | 11 | Pen: draw an extra pattern on the big chart | Smooth; inserted charts stay on top | |
 
 **B. On the phone**

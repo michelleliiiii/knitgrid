@@ -354,3 +354,9 @@
 .kg-inline-form > .kg-field { flex: 1; margin: 0; }
 .kg-object-row { flex-wrap: nowrap; gap: 6px; }
 .kg-object-row__gap { flex: 1 1 4px; }
+.kg-object-controls { display: flex; flex-direction: column; gap: var(--kg-space-1); min-width: 0; }
+/* PC: arrows, turns, Modify and Merge on one line (owner, 2026-12-06). */
+@media (min-width: 720px) {
+  .kg-object-controls { flex-direction: row; align-items: center; gap: var(--kg-space-3); }
+  .kg-object-controls > .kg-object-row:first-child .kg-object-row__gap { flex: 0 0 8px; }
+}

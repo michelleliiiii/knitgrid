@@ -24,6 +24,9 @@
   show/hide, duplicate and delete; the chosen one can be renamed. Removed:
   order buttons, lock, rotate/flip, Repeat (to be looked at later), Merge all.
 - The "Draw on it" mode and its bar are replaced by Modify.
+- Follow-up: **Merge all** (shown ones; hidden stay; confirmation, one undo step)
+  next to Merge into chart on phone and PC; on PC (≥ 720 px) the arrows /
+  rotate / flips and Modify / Merge share one line.
 - Conflict marks and the conflict bar are removed (the layer order decides).
   Core functions (`conflictCells`, `tileObject`, `mergeDown`, lock) are kept.
 
