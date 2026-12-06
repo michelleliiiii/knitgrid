@@ -8,7 +8,7 @@ import { at, exampleChart, uid } from '../fixtures/example';
 import { freshDb } from './helpers';
 
 const yarn = (id: number, over = {}) => ({
-  ...createYarn({ id: uid(id), now: at(0) }, { name: 'Merino', weight: 'DK', colorHex: '#2F8FD8' }), ...over,
+  ...createYarn({ id: uid(id), now: at(0) }, { name: 'Merino', weight: 'DK', colors: [{ id: uid(id), hex: '#2F8FD8' }] }), ...over,
 });
 const incoming = (over: Partial<IncomingData> = {}): IncomingData =>
   ({ yarns: [], gauges: [], folders: [], assets: [], charts: [], projects: [], ...over });

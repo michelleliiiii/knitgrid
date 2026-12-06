@@ -124,6 +124,9 @@
     "moreInEditor": "颜色在编辑器的色板中更改。",
     "sizeAndType": "尺寸和类型",
     "startKnitting": "用这个图表开始编织",
+    "delete": "删除图表",
+    "deleteTitle": "删除“{{name}}”？",
+    "deleteText": "此操作无法撤销。放置在其他图解中的副本和由它创建的编织项目不受影响。",
     "share": "统计与导出"
   },
   "tools": {
@@ -377,6 +380,7 @@
       "common": "最常见的颜色",
       "maxColors": "最多颜色数",
       "maxColorsHint": "2 到 {{max}}。",
+      "maxColorsError": "请输入颜色数：{{min}} 到 {{max}}。",
       "dkTwo": "双面编织只用 2 种颜色。"
     },
     "colors": {

@@ -46,8 +46,6 @@ function trackerMarks(p: KnitProject): TrackerMarks {
   };
 }
 
-const current = () => useTracker.getState().project;
-
 /** Asked once a project becomes finished (owner 2026-12-06): add a note to the project? */
 function FinishNoteSheet({ project, update, onClose }: {
   project: KnitProject; update: (change: (p: KnitProject) => KnitProject) => void; onClose: () => void;
@@ -121,13 +119,6 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
   }
   if (!project) return null;
 
-  /** Unit ticks; with auto-advance on, finishing the row moves on (KNT-09). */
-  const changeUnits = (change: (p: KnitProject) => KnitProject) => {
-    update(change);
-    const after = current();
-    if (after && useSettings.getState().settings?.autoAdvance && allUnitsDone(after)) update(nextRow);
-  };
-
   const total = totalRows(project);
   const finished = isFinished(project);
   const gauge = project.gauge ?? project.chart?.gauge;
@@ -165,7 +156,7 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
 
       {!finished && project.chart && (
         <div className="kg-tracker__top">
-          <UnitStrip project={project} onToggle={(i) => changeUnits((p) => toggleUnit(p, i))} />
+          <UnitStrip project={project} onToggle={(i) => update((p) => toggleUnit(p, i))} />
         </div>
       )}
 
@@ -183,6 +174,7 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
         <aside className="kg-tracker__side">
           {!finished && counting && (
             <div className="kg-counter" role="group" aria-label={t('tracker.stitchCounter')}>
+              <span className="kg-counter__label" aria-hidden="true">{t('tracker.stitchLabel')}</span>
               <button type="button" className="kg-btn kg-counter__btn" aria-label={t('tracker.stitchMinus')} title={t('tracker.stitchMinus')}
                 disabled={project.stitchInRow === 0} onClick={() => update((p) => stepStitchCounter(p, -1))}>−</button>
               {editingCount === null ? (
@@ -209,6 +201,11 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
                 </button>
               ))}
             </div>
+          )}
+          {finished && project.notes?.trim() && (
+            <button type="button" className="kg-tracker__note kg-tracker__note--project" onClick={() => setSettingsOpen(true)} role="note">
+              <NoteIcon /><span><strong className="kg-tracker__note-title">{t('notes.projectNotes')}</strong>{project.notes}</span>
+            </button>
           )}
           {hereNotes.map((note) => (
             <button key={note.id} type="button" className="kg-tracker__note" onClick={() => setTagsOpen(true)} role="note">

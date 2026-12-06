@@ -13,6 +13,7 @@
 // A single chart file (charts/<id>.json) can also be imported on its own.
 
 import { base64ToBytes, bytesToBase64 } from '../model/base64';
+import { folderPath } from '../model/folders';
 import { SCHEMA_VERSION } from '../model/constants';
 import { checkSchemaVersion, migrateEntity, type RawEntity } from '../model/migrations';
 import type { Asset, Chart, EntityKind, Folder, Gauge, IsoDate, KnitProject, UUID, Yarn } from '../model/types';
@@ -103,7 +104,8 @@ export function selectForExport(all: BackupData, sel: ExportSelection): BackupDa
   return {
     yarns: all.yarns.filter((y) => yarnIds.has(y.id)),
     gauges,
-    folders: all.folders.filter((f) => folderIds.has(f.id)),
+    // Folders inside folders: the folders above a chart's folder come too, so the place is kept.
+    folders: all.folders.filter((f) => [...folderIds].some((id) => folderPath(all.folders, id).some((p) => p.id === f.id))),
     charts,
     projects,
     assets: all.assets.filter((a) => assetIds.has(a.id)),

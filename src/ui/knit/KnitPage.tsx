@@ -24,13 +24,14 @@ function KnitHome() {
 
   return (
     <Page title={t('page.title')}>
-      <div className="kg-stack">
-        <p className="kg-muted">{t('page.intro')}</p>
-        <div className="kg-actions kg-actions--row">
-          <button type="button" className="kg-btn kg-btn--primary" onClick={() => setCreating({ chartId: null })}>{t('list.new')}</button>
-        </div>
-        <ProjectsView />
-      </div>
+      <ProjectsView actions={(
+        <>
+          <p className="kg-muted kg-design-actions">{t('page.intro')}</p>
+          <div className="kg-actions kg-actions--row kg-design-actions">
+            <button type="button" className="kg-btn kg-btn--primary" onClick={() => setCreating({ chartId: null })}>{t('list.new')}</button>
+          </div>
+        </>
+      )} />
       {form && <NewProjectSheet key={form.chartId ?? ''} initialChartId={form.chartId} onClose={closeForm} />}
     </Page>
   );

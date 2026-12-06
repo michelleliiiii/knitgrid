@@ -18,7 +18,7 @@
 //  (d) Otherwise create it with its own id.
 // lastOpenedAt is never compared; when two copies meet, the later one is kept.
 
-import { isFolderNameTaken, uniqueFolderName } from '../model/folders';
+import { isFolderNameTaken, parentsFirst, uniqueFolderName } from '../model/folders';
 import { isAssetId, isIsoDate } from '../model/ids';
 import type {
   Asset, Base, Chart, EntityByKind, EntityKind, Folder, Gauge, IsoDate, KnitProject, PreviousVersion, UUID, Yarn,
@@ -206,7 +206,9 @@ export function mergeImport(incoming: IncomingData, local: LocalData, opts: Impo
       if (isNew) state.add(e); else state.replace(e);
     };
 
-    for (const raw of incoming[INCOMING_KEY[kind]]) {
+    // Folders inside folders: parents first, so a child's parentId is already remapped.
+    const list = kind === 'folder' ? parentsFirst(incoming.folders) : incoming[INCOMING_KEY[kind]];
+    for (const raw of list) {
       const issues = VALIDATORS[kind](raw);
       if (issues.length) {
         const r = raw as { id?: unknown; name?: unknown } | null;
@@ -246,6 +248,13 @@ export function mergeImport(incoming: IncomingData, local: LocalData, opts: Impo
       if (sameId !== undefined) {
         if (kind !== 'project') remap[kind as RefKind].set(e.id, sameId);
         const target = state.byId.get(sameId)!;
+        // Same yarn: its colors match the local yarn's colors by hex (the fingerprint compares hexes).
+        if (kind === 'yarn') {
+          for (const c of (e as Yarn).colors) {
+            const local = (target as Yarn).colors.find((x) => x.hex.toUpperCase() === c.hex.toUpperCase());
+            if (local) remap.yarnColor.set(c.id, local.id);
+          }
+        }
         report.merged.push({ ...item(kind, e), localId: sameId });
         const merged = withLastOpened(target, laterOf(lastOpened(target), lastOpened(e)));
         if (merged !== target) write(merged, false);
@@ -294,7 +303,8 @@ export function mergeImport(incoming: IncomingData, local: LocalData, opts: Impo
  * in (b)), so the incoming folder is renamed "Name (2)" and the report says so.
  */
 function renameIfTaken(f: Folder, folders: Map<UUID, Folder>, report: ImportReport, now: IsoDate): Folder {
-  const others = [...folders.values()].filter((o) => o.id !== f.id);
+  // Names are unique among siblings: same list (scope) and same parent folder.
+  const others = [...folders.values()].filter((o) => o.id !== f.id && o.scope === f.scope && o.parentId === f.parentId);
   if (!isFolderNameTaken(f.name, others)) return f;
   const name = uniqueFolderName(f.name, others);
   report.renamed.push({ kind: 'folder', id: f.id, from: f.name, to: name });

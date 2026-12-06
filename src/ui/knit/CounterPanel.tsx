@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isFinished, nextRow, previousRow, totalRows } from '../../core/knit/tracker';
 import type { KnitProject } from '../../core/model/types';
+import { yarnColorLabel } from '../../core/library/yarns';
 import { useLibrary } from '../../state/libraryStore';
 import { Timeline, TimelineEditor, type TimelineEdit } from './TagsSheet';
 
@@ -22,7 +23,13 @@ export function CounterPanel({ project, update }: Props) {
   const [edit, setEdit] = useState<TimelineEdit>(null);
   const total = totalRows(project);
   const finished = isFinished(project);
-  const used = project.yarnIds.map((id) => yarns.find((y) => y.id === id)).filter((y) => y !== undefined);
+  // The chosen colors of the project's yarns; without a choice (old data), every color of each yarn.
+  const used = project.yarnIds.flatMap((id) => {
+    const y = yarns.find((x) => x.id === id);
+    if (!y) return [];
+    const picked = project.yarnColorIds ? y.colors.filter((c) => project.yarnColorIds!.includes(c.id)) : y.colors;
+    return (picked.length ? picked : y.colors).map((c) => ({ key: `${y.id}/${c.id}`, hex: c.hex, label: yarnColorLabel(y, c) }));
+  });
   const g = project.gauge;
 
   return (
@@ -49,8 +56,8 @@ export function CounterPanel({ project, update }: Props) {
             <dt>{t('counter.yarns')}</dt>
             <dd className="kg-counterpanel__yarns">
               {used.map((y) => (
-                <span key={y.id} className="kg-counterpanel__yarn">
-                  <span className="kg-swatch kg-swatch--small" style={{ background: y.colorHex }} aria-hidden="true" />{y.name}
+                <span key={y.key} className="kg-counterpanel__yarn">
+                  <span className="kg-swatch kg-swatch--small" style={{ background: y.hex }} aria-hidden="true" />{y.label}
                 </span>
               ))}
             </dd>

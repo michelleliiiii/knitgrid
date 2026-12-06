@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { findYarnColor, yarnColorLabel } from '../../core/library/yarns';
 import { useTranslation } from 'react-i18next';
 import type { Chart } from '../../core/model/types';
 import { pngFileName, type PngOptions } from '../../core/view/pngLayout';
@@ -22,7 +23,7 @@ export function ExportPngSheet({ chart, onClose }: { chart: Chart; onClose: () =
   const run = async () => {
     setBusy(true);
     try {
-      const canvas = renderChartPng(chart, o, guideThickness, (id) => yarns.find((y) => y.id === id)?.name,
+      const canvas = renderChartPng(chart, o, guideThickness, (id, colorId) => { const { yarn, color } = findYarnColor(yarns, id, colorId); return yarn ? yarnColorLabel(yarn, color) : undefined; },
         { stitches: (n) => t('stats.stitchCount', { count: n }) });
       const result = await shareOrDownload(canvas, pngFileName(chart.name));
       if (result !== 'cancelled') { toast(t(result === 'shared' ? 'png.shared' : 'png.saved')); onClose(); }

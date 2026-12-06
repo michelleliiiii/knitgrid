@@ -2,6 +2,48 @@
 
 ## Phase 5: extras (in progress)
 
+### Owner's fourth review (2026-12-06)
+
+- **Folders inside folders** (LIB-05), up to 10 levels, in Design and in Knit.
+  `Folder.parentId` is optional (no schema bump). Names must differ only among folders
+  next to each other. Folder ⋯ → Move to folder… shows a tree; folders that cannot be
+  chosen are greyed with the reason (into itself, more than 10 levels, name used there).
+  "+ New folder" works inside a folder; at level 10 a note says it is the last level.
+  Deleting a folder moves its charts/projects and folders up one level. Back goes to
+  the folder above. Search results say where a chart is ("In folder Hats › Winter").
+  Import: folders are taken parents first; a folder merges only with the same name under
+  the same parent; renames clash only with siblings. Exporting selected charts also takes
+  the folders above them. A missing parent or a loop (bad data) shows the folder at the top.
+- **Multiple selection** in the chart list (Design) and the project list (Knit): Select →
+  tap rows → Move… / Delete / Done (with a confirmation for Delete).
+- **Delete** in chart settings (editor gear) and in project settings, with a confirmation;
+  the chart or project is saved and closed first, then deleted.
+- **Finished project notes** are shown at the top of the tracker (tap to edit in settings).
+- **Auto-advance removed** (KNT-09 setting): ticking the last unit no longer moves on;
+  `AppSettings.autoAdvance` stays in the data, unused.
+- **Pixel-art import:** width, height and the number of colors start empty; the user types
+  them (Next stays off until they are valid). "Use the detected size" is still offered.
+  511 tests.
+
+### Owner's third review (2026-12-06)
+
+- Design: inside a folder the New chart / Import pixel art buttons are hidden.
+- Tracker: the stitch counter is labelled "Stitches".
+- **Project folders** in Knit, like the chart folders in Design (separate lists): folders
+  first, then projects in no folder; in every list the finished projects are at the
+  bottom. Project ⋯ → Move to folder…. `Folder.scope` ('project'; absent = chart folder)
+  and `KnitProject.folderId` are optional (no schema bump); folder name checks, import
+  renames and fingerprints are per list.
+- **Yarns with several colors — SCHEMA_VERSION 2.** `Yarn.colors: {id, hex, name?}[]`
+  replaces colorHex / colorName; `PaletteColor.yarnColorId` and
+  `KnitProject.yarnColorIds` link to one color. Migration 1 → 2 (core
+  `MIGRATIONS[1]`; the old color becomes the only color with id = yarn id) runs on
+  backups and, through Dexie version 2, on the data stored in the browser. Every color
+  picker (new chart, palette, pixel-art import, new project) lists each color as
+  "Yarn · Color"; statistics and PNG use the same label. Removing a color in use asks
+  first; charts keep the hex and lose only the color link. Import maps the colors of a
+  merged yarn by hex. 500 tests.
+
 ### Owner's second review (2026-12-06)
 
 - Pixel-art crop: two fingers always zoom the page (in and out), also when they start on

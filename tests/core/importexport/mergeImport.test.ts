@@ -9,7 +9,7 @@ import { at, exampleChart, uid } from '../../fixtures/example';
 const NOW = at(30);
 
 const yarn = (id: number, over: Partial<Yarn> = {}): Yarn => ({
-  ...createYarn({ id: uid(id), now: at(0) }, { name: 'Merino', weight: 'DK', colorHex: '#2F8FD8' }), ...over,
+  ...createYarn({ id: uid(id), now: at(0) }, { name: 'Merino', weight: 'DK', colors: [{ id: uid(id), hex: '#2F8FD8' }] }), ...over,
 });
 const gauge = (id: number, yarnId: number | null, over: Partial<Gauge> = {}): Gauge => ({
   ...createGauge({ id: uid(id), now: at(0) }, {

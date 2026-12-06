@@ -6,6 +6,7 @@ import { useLibrary } from '../../state/libraryStore';
 import { formatNumber } from '../format';
 import { CellShape } from './CellShape';
 import { GaugeForm } from './GaugeForm';
+import { YarnSwatches } from './YarnSwatches';
 
 /** Gauge list (LIB-02). */
 export function GaugesView() {
@@ -42,7 +43,7 @@ export function GaugesView() {
                       {[type, g.needleSize, yarn?.name].filter(Boolean).join(' · ')}
                     </span>
                   </span>
-                  {yarn && <span className="kg-swatch kg-swatch--small" style={{ background: yarn.colorHex }} aria-hidden="true" />}
+                  {yarn && <YarnSwatches yarn={yarn} small max={4} />}
                 </button>
               </li>
             );

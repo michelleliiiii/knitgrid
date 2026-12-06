@@ -15,14 +15,14 @@ import { pngLayout, type PngOptions } from '../../core/view/pngLayout';
 const FONT = 'system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
 
 /** Label of a palette color in the key: its name, else the hex value. */
-export function colorLabel(chart: Chart, id: number, yarnName: (yarnId: string) => string | undefined): string {
+export function colorLabel(chart: Chart, id: number, yarnName: (yarnId: string, colorId?: string) => string | undefined): string {
   const p = chart.palette.find((c) => c.id === id);
   if (!p) return '?';
-  return p.name ?? (p.yarnId ? yarnName(p.yarnId) : undefined) ?? p.hex;
+  return p.name ?? (p.yarnId ? yarnName(p.yarnId, p.yarnColorId) : undefined) ?? p.hex;
 }
 
 export function renderChartPng(
-  chart: Chart, o: PngOptions, guideThickness: number, yarnName: (yarnId: string) => string | undefined,
+  chart: Chart, o: PngOptions, guideThickness: number, yarnName: (yarnId: string, colorId?: string) => string | undefined,
   text: { stitches: (n: number) => string },
 ): HTMLCanvasElement {
   const cells = flatten(chart);

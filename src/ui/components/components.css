@@ -395,6 +395,7 @@
   min-width: 64px; min-height: var(--kg-touch); background: none; border: 0; color: var(--kg-text);
   font: inherit; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: text;
 }
+.kg-counter__label { font-size: 14px; font-weight: 600; color: var(--kg-text-muted); }
 .kg-counter__max { font-size: 13px; font-weight: 400; color: var(--kg-text-muted); }
 .kg-counter__input { width: 80px; text-align: center; font-size: 18px; }
 .kg-units { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
@@ -462,6 +463,8 @@
 .kg-counterpanel__notes-head .kg-card__title { margin: 0; }
 /* A note pinned to the current row (owner 2026-12-06). */
 .kg-tracker__note { order: -1; display: flex; align-items: flex-start; gap: var(--kg-space-2); width: 100%; text-align: start; font: inherit; color: var(--kg-text); background: var(--kg-accent-soft); border: 0; border-bottom: 1px solid var(--kg-border); padding: var(--kg-space-2) var(--kg-space-3); white-space: pre-wrap; cursor: pointer; }
+.kg-tracker__note--project { max-height: 40vh; overflow-y: auto; }
+.kg-tracker__note-title { display: block; }
 .kg-tracker__note svg { flex: none; margin-top: 2px; color: var(--kg-accent); }
 @media (min-width: 720px) {
   .kg-tracker__side > .kg-tracker__chips { order: 0; justify-content: flex-start; padding: 0; border: 0; background: none; }
@@ -521,6 +524,13 @@
 .kg-chart-row__thumb { flex: none; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; }
 .kg-chart-row__thumb .kg-cells-thumb { box-shadow: 0 0 0 1px var(--kg-border); }
 .kg-folder-thumb { color: var(--kg-accent); background: var(--kg-accent-soft); border-radius: var(--kg-radius); }
+.kg-yarn-swatches { display: inline-flex; flex: none; align-items: center; }
+.kg-yarn-swatches > .kg-swatch + .kg-swatch { margin-left: -8px; box-shadow: 0 0 0 2px var(--kg-surface); }
+.kg-yarn-swatches__more { margin-left: 4px; font-size: 12px; color: var(--kg-text-muted); }
+.kg-yarn-color { display: grid; grid-template-columns: 1fr 1fr auto; align-items: start; gap: var(--kg-space-2); }
+.kg-yarn-color__remove { min-width: var(--kg-touch); margin-top: 22px; font-size: 22px; }
+@media (max-width: 480px) { .kg-yarn-color { grid-template-columns: 1fr auto; } .kg-yarn-color > .kg-field:nth-child(2) { grid-column: 1; } }
+.kg-design-actions { margin-bottom: var(--kg-space-3); }
 .kg-folder-head { display: flex; align-items: center; gap: var(--kg-space-2); margin-bottom: var(--kg-space-3); }
 .kg-folder-head__name { flex: 1; min-width: 0; margin: 0; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kg-folder-head .kg-btn--plain { padding-left: 0; }
@@ -534,3 +544,20 @@
 .kg-stats th:first-child { text-align: left; font-weight: 400; }
 .kg-stats thead th { color: var(--kg-text-muted); font-size: 13px; font-weight: 600; }
 .kg-stats__color { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Multiple selection in the chart and project lists (owner 2026-12-06). */
+.kg-select-mark {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--kg-text-muted);
+  display: inline-flex; align-items: center; justify-content: center; color: var(--kg-accent-contrast);
+}
+.kg-select-mark--on { background: var(--kg-accent); border-color: var(--kg-accent); }
+.kg-select-bar {
+  position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; flex-wrap: wrap; gap: var(--kg-space-2);
+  margin-top: var(--kg-space-3); padding: var(--kg-space-2) var(--kg-space-3);
+  background: var(--kg-surface); border: 1px solid var(--kg-border); border-radius: var(--kg-radius);
+}
+.kg-select-bar__count { flex: 1; min-width: 90px; font-weight: 600; }
+.kg-list-tools { display: flex; align-items: center; flex-wrap: wrap; gap: var(--kg-space-2); margin-bottom: var(--kg-space-3); }
+.kg-list-tools > .kg-muted { margin: 0; }
+.kg-choice:disabled { cursor: default; opacity: 0.55; }
+.kg-choice__why { margin-inline-start: auto; font-size: 13px; }

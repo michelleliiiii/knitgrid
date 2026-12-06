@@ -8,7 +8,7 @@
   },
   "yarns": {
     "add": "添加毛线",
-    "empty": "还没有毛线。添加你使用的毛线；每种毛线只有一种颜色。",
+    "empty": "还没有毛线。添加你常用的毛线；一种毛线可以有多个颜色。",
     "newTitle": "新毛线",
     "editTitle": "编辑毛线",
     "name": "名称",
@@ -38,7 +38,8 @@
     "errors": {
       "nameRequired": "请输入名称。",
       "hex": "请按 #RRGGBB 格式输入颜色，例如 #2F8FD8。",
-      "skein": "请同时填写长度和重量（大于 0），或两项都留空。"
+      "skein": "请同时填写长度和重量（大于 0），或两项都留空。",
+      "duplicateColor": "有两个颜色相同。同一种毛线的颜色必须不同。"
     },
     "weights": {
       "lace": "Lace 蕾丝线",
@@ -49,7 +50,15 @@
       "aran": "Aran 中粗线（偏粗）",
       "bulky": "Bulky 粗线",
       "super-bulky": "Super bulky 极粗线"
-    }
+    },
+    "colors": "颜色",
+    "colorsHint": "这种毛线你有的所有颜色。",
+    "colorN": "颜色 {{n}}",
+    "addColor": "添加颜色",
+    "removeColor": "删除颜色 {{n}}",
+    "removeColorsTitle": "删除正在使用的颜色？",
+    "colorCount_other": "{{count}} 个颜色",
+    "removeColorsText_other": "有 {{count}} 个图解或项目使用了删除的颜色。它们保留颜色，只去掉和这个毛线颜色的关联。"
   },
   "gauges": {
     "add": "添加密度",
@@ -173,10 +182,10 @@
     "count_other": "{{count}} 个图表",
     "taken": "已有名为“{{name}}”的文件夹。文件夹名称不能相同（区分大小写）。",
     "deleteTitle": "删除文件夹“{{name}}”？",
-    "deleteText": "其中的图表不会被删除，会移回图表主列表。",
+    "deleteText": "其中的图表和文件夹不会被删除，会上移一层。",
     "move": "移动到文件夹…",
     "moveTitle": "将“{{name}}”移动到",
-    "noneYet": "可在图表列表顶部点“新建文件夹”创建文件夹。",
+    "noneYet": "可在列表顶部点“新建文件夹”创建文件夹。",
     "newFolder": "新建文件夹",
     "newTitle": "新建文件夹",
     "renameTitle": "重命名文件夹",
@@ -186,6 +195,26 @@
     "folderEmpty": "此文件夹是空的。要放入图表，请点图表的 ⋯ → 移动到文件夹…",
     "inFolder": "位于文件夹 {{name}}",
     "more": "文件夹 {{name}} 的更多操作",
-    "open": "打开"
+    "open": "打开",
+    "listLabel": "文件夹",
+    "subfolders_other": "{{count}} 个文件夹",
+    "backTo": "返回 {{name}}",
+    "topLevel": "主列表（不放入文件夹）",
+    "moveSelf": "不能移到自身里面",
+    "moveTooDeep": "会超过 {{max}} 层",
+    "moveTaken": "那里已有同名文件夹",
+    "maxDepth": "文件夹最多 {{max}} 层，这里已是最后一层。"
+  },
+  "select": {
+    "start": "选择",
+    "bar": "已选项目",
+    "count_other": "已选 {{count}} 个",
+    "move": "移动…",
+    "delete": "删除",
+    "done": "完成",
+    "hintCharts": "点按图表来选择。",
+    "hintProjects": "点按项目来选择。",
+    "moveTitle_other": "将 {{count}} 个图表移动到",
+    "deleteCharts_other": "删除 {{count}} 个图表？"
   }
 }

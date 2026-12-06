@@ -7,7 +7,7 @@ import {
 import { emptyRemap, rewriteChart, rewriteReferences } from '../../../src/core/importexport/references';
 import { at, exampleChart, uid } from '../../fixtures/example';
 
-const yarn = createYarn({ id: uid(1), now: at(0) }, { name: 'Merino Sky', weight: 'DK', colorHex: '#2F8FD8' });
+const yarn = createYarn({ id: uid(1), now: at(0) }, { name: 'Merino Sky', weight: 'DK', colors: [{ id: uid(1), hex: '#2F8FD8' }] });
 
 function chartProject(over: Partial<KnitProject> = {}): KnitProject {
   const c = exampleChart();
@@ -43,12 +43,12 @@ describe('contentKey: all content (agreed §5.6 change)', () => {
 
 describe('fingerprint: narrow, for different ids (plan §5.6 table)', () => {
   it('excludes ids, timestamps and other excluded fields', () => {
-    expect(fingerprint('yarn', { ...yarn, id: uid(2), updatedAt: at(9), notes: 'soft', colorName: 'Sky' }))
+    expect(fingerprint('yarn', { ...yarn, id: uid(2), updatedAt: at(9), notes: 'soft', colors: [{ id: uid(7), hex: '#2F8FD8', name: 'Sky' }] }))
       .toBe(fingerprint('yarn', yarn));
   });
 
   it('normalizes yarn name case/space and hex case', () => {
-    expect(fingerprint('yarn', { ...yarn, name: '  merino   SKY ', colorHex: '#2f8fd8' })).toBe(fingerprint('yarn', yarn));
+    expect(fingerprint('yarn', { ...yarn, name: '  merino   SKY ', colors: [{ id: uid(8), hex: '#2f8fd8' }] })).toBe(fingerprint('yarn', yarn));
     expect(fingerprint('yarn', { ...yarn, weight: 'Worsted' })).not.toBe(fingerprint('yarn', yarn));
   });
 

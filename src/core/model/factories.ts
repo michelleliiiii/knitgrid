@@ -6,8 +6,8 @@ import {
   DEFAULT_BACKUP_REMINDER_DAYS, DEFAULT_GUIDE_THICKNESS, DEFAULT_UNIT_SIZE, SCHEMA_VERSION,
 } from './constants';
 import type {
-  AppLanguage, AppSettings, Chart, ChartType, Folder, Gauge, GaugeSnapshot, IsoDate, KnitProject,
-  PaletteColor, StartSide, StitchType, UUID, Yarn,
+  AppLanguage, AppSettings, Chart, ChartType, Folder, FolderScope, Gauge, GaugeSnapshot, IsoDate, KnitProject,
+  PaletteColor, StartSide, StitchType, UUID, Yarn, YarnColor,
 } from './types';
 import { validateChart, type ValidationIssue } from './validate';
 
@@ -66,9 +66,9 @@ export function createChart({ id, now }: Stamp, p: NewChartParams): Chart {
 
 export function createYarn(
   { id, now }: Stamp,
-  p: { name: string; weight: string; colorHex: string; colorName?: string; notes?: string },
+  p: { name: string; weight: string; colors: YarnColor[]; notes?: string },
 ): Yarn {
-  return { id, createdAt: now, updatedAt: now, ...p };
+  return { id, createdAt: now, updatedAt: now, ...p, colors: p.colors.map((c) => ({ ...c })) };
 }
 
 export function createGauge(
@@ -82,8 +82,10 @@ export function createGauge(
   return { id, createdAt: now, updatedAt: now, yarnId, ...rest };
 }
 
-export function createFolder({ id, now }: Stamp, name: string): Folder {
-  return { id, createdAt: now, updatedAt: now, name };
+export function createFolder({ id, now }: Stamp, name: string, scope?: FolderScope): Folder {
+  const f: Folder = { id, createdAt: now, updatedAt: now, name };
+  if (scope !== undefined) f.scope = scope;
+  return f;
 }
 
 /** A counter-only project (D-23). Chart projects are created in Phase 4 (KNT-01). */

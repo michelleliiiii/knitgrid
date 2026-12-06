@@ -6,6 +6,7 @@ import type { Chart } from '../../core/model/types';
 import { useLibrary } from '../../state/libraryStore';
 import { Sheet } from '../components/Sheet';
 import { colorLabel } from './exportPng';
+import { findYarnColor, yarnColorLabel } from '../../core/library/yarns';
 
 /** ED-21: stitches per color of the flattened chart; missing stitches counted apart (NS-06). */
 export function StatsSheet({ chart, onClose }: { chart: Chart; onClose: () => void }) {
@@ -13,7 +14,10 @@ export function StatsSheet({ chart, onClose }: { chart: Chart; onClose: () => vo
   const yarns = useLibrary((s) => s.yarns);
   const stats = useMemo(() => chartStats(flatten(chart)), [chart]);
   const pct = roundedPercents(stats.colors);
-  const yarnName = (id: string) => yarns.find((y) => y.id === id)?.name;
+  const yarnName = (id: string, colorId?: string) => {
+    const { yarn, color } = findYarnColor(yarns, id, colorId);
+    return yarn ? yarnColorLabel(yarn, color) : undefined;
+  };
   const hex = (id: number) => chart.palette.find((p) => p.id === id)?.hex ?? '#FF00FF';
 
   return (

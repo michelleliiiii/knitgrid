@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SCHEMA_VERSION } from '../../../src/core/model/constants';
 import { NO_STITCH, TRANSPARENT } from '../../../src/core/model/constants';
 import { createCounterProject, createFolder, createGauge, createYarn, defaultSettings } from '../../../src/core/model/factories';
 import type { Chart, KnitProject, PlacedChart } from '../../../src/core/model/types';
@@ -106,7 +107,7 @@ describe('validateChart', () => {
   });
 
   it('refuses a schema version newer than this app', () => {
-    expect(codes(validateChart({ ...exampleChart(), schemaVersion: 2 }))).toEqual(['schemaVersion:range']);
+    expect(codes(validateChart({ ...exampleChart(), schemaVersion: SCHEMA_VERSION + 1 }))).toEqual(['schemaVersion:range']);
   });
 
   it('checks the reference image', () => {
@@ -140,19 +141,21 @@ describe('validateChart', () => {
 });
 
 describe('validateYarn / validateGauge / validateFolder', () => {
-  const yarn = createYarn({ id: ID.a, now: NOW }, { name: 'Merino', weight: 'DK', colorHex: '#2F8FD8' });
+  const yarn = createYarn({ id: ID.a, now: NOW }, { name: 'Merino', weight: 'DK', colors: [{ id: ID.a, hex: '#2F8FD8' }] });
   const gauge = createGauge({ id: ID.b, now: NOW }, { stitchType: 'double-knitting', needleSize: '3.5 mm', stitchesPer10cm: 22, rowsPer10cm: 30 });
 
   it('accepts valid entities', () => {
     expect(validateYarn(yarn)).toEqual([]);
-    expect(validateYarn({ ...yarn, colorName: 'Sky', notes: 'soft' })).toEqual([]);
+    expect(validateYarn({ ...yarn, colors: [{ id: ID.a, hex: '#2F8FD8', name: 'Sky' }], notes: 'soft' })).toEqual([]);
     expect(validateGauge(gauge)).toEqual([]);
     expect(validateGauge({ ...gauge, yarnId: ID.a })).toEqual([]);
     expect(validateFolder(createFolder({ id: ID.c, now: NOW }, 'Scarf'))).toEqual([]);
   });
 
   it('rejects bad values', () => {
-    expect(codes(validateYarn({ ...yarn, name: '  ', colorHex: '#12' }))).toEqual(['name:emptyName', 'colorHex:hex']);
+    expect(codes(validateYarn({ ...yarn, name: '  ', colors: [{ id: ID.a, hex: '#12' }] }))).toEqual(['name:emptyName', 'colors.0.hex:hex']);
+    expect(codes(validateYarn({ ...yarn, colors: [] }))).toEqual(['colors:type']);
+    expect(codes(validateYarn({ ...yarn, colors: [{ id: ID.a, hex: '#000000' }, { id: ID.a, hex: '#FFFFFF' }] }))).toEqual(['colors.1.id:duplicateId']);
     expect(codes(validateGauge({ ...gauge, stitchesPer10cm: 0, stitchType: 'garter' }))).toEqual([
       'stitchType:enum', 'stitchesPer10cm:range',
     ]);

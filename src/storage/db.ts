@@ -1,7 +1,8 @@
 // IndexedDB through Dexie (plan §4.2, §5.1): one table per entity type.
 // Cells and image bytes are stored natively as Uint8Array.
 
-import { Dexie, type EntityTable, type Table } from 'dexie';
+import { Dexie, type EntityTable, type Table, type Transaction } from 'dexie';
+import { migrateEntity, type RawEntity } from '../core/model/migrations';
 import type {
   AppSettings, Asset, Chart, EntityByKind, EntityKind, Folder, Gauge, KnitProject, PreviousVersion, Yarn,
 } from '../core/model/types';
@@ -27,17 +28,36 @@ export class KnitGridDb extends Dexie {
     super(name);
     // Dexie's version numbers are independent of SCHEMA_VERSION (the data shape).
     // Only indexed fields are listed; all other fields are stored as well.
-    this.version(1).stores({
-      yarns: 'id, name',
-      gauges: 'id, yarnId',
-      folders: 'id, name',
-      charts: 'id, folderId, updatedAt',
-      assets: 'id',
-      projects: 'id, updatedAt',
-      settings: 'id',
-      previousVersions: '[kind+entityId], kind',
-    });
+    this.version(1).stores(STORES);
+    // Data shape 1 -> 2 (yarns with several colors, owner 2026-12-06): migrate what is stored.
+    this.version(2).stores(STORES).upgrade((tx) => upgradeData(tx, 1));
   }
+}
+
+const STORES = {
+  yarns: 'id, name',
+  gauges: 'id, yarnId',
+  folders: 'id, name',
+  charts: 'id, folderId, updatedAt',
+  assets: 'id',
+  projects: 'id, updatedAt',
+  settings: 'id',
+  previousVersions: '[kind+entityId], kind',
+};
+
+/** Runs the core migrations (core/model/migrations) over every stored entity and previous version. */
+async function upgradeData(tx: Transaction, from: number): Promise<void> {
+  const step = (kind: EntityKind, value: RawEntity): RawEntity => {
+    const r = migrateEntity(kind, value, from);
+    return r.ok ? r.data : value;
+  };
+  const tables: [string, EntityKind][] = [['yarns', 'yarn'], ['charts', 'chart'], ['projects', 'project']];
+  for (const [table, kind] of tables) {
+    await tx.table(table).toCollection().modify((value: RawEntity, ref: { value: RawEntity }) => { ref.value = step(kind, value); });
+  }
+  await tx.table('previousVersions').toCollection().modify((v: { kind: EntityKind; data: RawEntity }) => {
+    v.data = step(v.kind, v.data);
+  });
 }
 
 /** Table holding each entity kind. */

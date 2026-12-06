@@ -1,7 +1,7 @@
 // Reserved values, limits and defaults (plan §5.2, §8, §13.1).
 
 /** Current shape of all persisted data. Bump only together with a migration (plan §4.4). */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /** Cell value inside placed objects only: lower layers show through. */
 export const TRANSPARENT = 255;
@@ -22,6 +22,8 @@ export const MAX_CHART_WIDTH = 500;
 export const MAX_CHART_HEIGHT = 2000;
 
 export const MAX_OBJECTS = 200; // A-16
+/** Folders inside folders: at most this many levels (owner 2026-12-06). */
+export const MAX_FOLDER_DEPTH = 10;
 export const MIN_UNIT_SIZE = 2; // A-16, also the guide interval range
 export const MAX_UNIT_SIZE = 50;
 export const DEFAULT_UNIT_SIZE = 5; // D-18, D-20

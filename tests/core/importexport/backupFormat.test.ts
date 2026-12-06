@@ -115,7 +115,8 @@ describe('buildBackupFiles / parseBackupFiles', () => {
 describe('single chart file (plan §5.5)', () => {
   it('reads the Appendix A chart file', () => {
     const parsed = parseSingleChart(JSON.stringify(exampleJson));
-    expect(parsed.incoming.charts).toEqual([exampleChart()]);
+    // Appendix A is schema 1: it is migrated to the current version on reading.
+    expect(parsed.incoming.charts).toEqual([{ ...exampleChart(), schemaVersion: SCHEMA_VERSION }]);
   });
   it('refuses other JSON and newer versions', () => {
     expectCode(() => parseSingleChart('{"name":"x"}'), 'notABackup');

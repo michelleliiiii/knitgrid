@@ -9,7 +9,7 @@ import { sampleLibrary } from '../fixtures/library';
 import { uid } from '../fixtures/example';
 import type { KnitGridDb } from '../../src/storage/db';
 
-const yarnDraft: YarnDraft = { name: ' Merino ', weight: 'dk', colorHex: '#2f8fd8', colorName: '', notes: ' soft ', skein: null };
+const yarnDraft: YarnDraft = { name: ' Merino ', weight: 'dk', colors: [{ hex: '#2f8fd8', name: '' }], notes: ' soft ', skein: null };
 const gaugeDraft = (yarnId: string | null): GaugeDraft => ({
   yarnId, stitchType: 'double-knitting', stitchTypeLabel: 'ignored', needleSize: ' 3.5 mm ', stitchesPer10cm: 22, rowsPer10cm: 30,
 });
@@ -26,8 +26,8 @@ describe('library store', () => {
   it('creates a yarn: trimmed, hex upper case, empty optional fields left out, saved to the database', async () => {
     const y = await useLibrary.getState().saveYarn(yarnDraft);
     expect(isUuid(y.id)).toBe(true);
-    expect(y).toMatchObject({ name: 'Merino', weight: 'dk', colorHex: '#2F8FD8', notes: 'soft' });
-    expect('colorName' in y).toBe(false);
+    expect(y).toMatchObject({ name: 'Merino', weight: 'dk', notes: 'soft' });
+    expect(y.colors).toEqual([{ id: expect.any(String), hex: '#2F8FD8' }]);
     expect(await listEntities(db, 'yarn')).toEqual([y]);
     expect(useLibrary.getState().yarns).toEqual([y]);
   });

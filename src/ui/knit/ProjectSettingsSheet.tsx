@@ -12,12 +12,16 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Segmented, TextField, Toggle } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
+import { useTracker } from '../../state/trackerStore';
+import { closeProjectRoute } from './knitRoute';
 
 /** One project action: a full-width button with a line under it saying what it does. */
-function ProjectAction({ label, hint, disabled = false, onClick }: { label: string; hint: string; disabled?: boolean; onClick: () => void }) {
+function ProjectAction({ label, hint, disabled = false, danger = false, onClick }: {
+  label: string; hint: string; disabled?: boolean; danger?: boolean; onClick: () => void;
+}) {
   return (
     <div className="kg-field">
-      <button type="button" className="kg-btn kg-btn--block" disabled={disabled} onClick={onClick}>{label}</button>
+      <button type="button" className={`kg-btn kg-btn--block${danger ? ' kg-btn--danger-plain' : ''}`} disabled={disabled} onClick={onClick}>{label}</button>
       <p className="kg-field__hint">{hint}</p>
     </div>
   );
@@ -52,7 +56,7 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
   const [row, setRow] = useState('');
   const [totalText, setTotalText] = useState(project.totalRows !== undefined ? String(project.totalRows) : '');
   const [notes, setNotes] = useState(project.notes ?? '');
-  const [confirm, setConfirm] = useState<'restart' | 'update' | 'finish' | null>(null);
+  const [confirm, setConfirm] = useState<'restart' | 'update' | 'finish' | 'delete' | null>(null);
   const finished = isFinished(project);
 
   const size = Number(unitSize);
@@ -77,6 +81,15 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
       return q;
     });
     onClose();
+  };
+
+  // Delete from the tracker (owner 2026-12-06): saved and closed first so autosave cannot bring it back.
+  const deleteProject = async () => {
+    setConfirm(null);
+    onClose();
+    await useTracker.getState().close();
+    await useLibrary.getState().deleteProject(project.id);
+    closeProjectRoute();
   };
 
   const jump = () => {
@@ -126,6 +139,7 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
           <ProjectAction label={t('tracker.finish')} disabled={finished} onClick={() => setConfirm('finish')}
             hint={finished ? t('tracker.finishDone') : t(hasChart ? 'tracker.finishHint' : 'tracker.finishHintCounter')} />
           <ProjectAction label={t('list.restart')} onClick={() => setConfirm('restart')} hint={t('tracker.restartHint')} />
+          <ProjectAction label={t('tracker.deleteProject')} danger onClick={() => setConfirm('delete')} hint={t('tracker.deleteHint')} />
         </fieldset>
       </Sheet>
 
@@ -133,6 +147,11 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
         onCancel={() => setConfirm(null)}
         onConfirm={() => { setConfirm(null); update(finishProject); onClose(); toast(t('tracker.finishedToast')); }}>
         <p>{total === null ? t('tracker.finishTextCounter', { row: project.currentRow }) : t('tracker.finishText', { total })}</p>
+      </ConfirmDialog>
+
+      <ConfirmDialog open={confirm === 'delete'} danger title={t('list.deleteTitle', { name: project.name })} confirmLabel={t('list.delete')}
+        onCancel={() => setConfirm(null)} onConfirm={() => void deleteProject()}>
+        <p>{t('list.deleteText')}</p>
       </ConfirmDialog>
 
       <ConfirmDialog open={confirm === 'restart'} title={t('list.restartTitle', { name: project.name })} confirmLabel={t('list.restartConfirm')}

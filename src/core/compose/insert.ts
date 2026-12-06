@@ -57,7 +57,9 @@ export function matchColors(source: SourceChart, host: Pick<ChartContent, 'palet
   const matched = new Map<number, number>();
   const unmatched: PaletteColor[] = [];
   for (const c of sourceColorsUsed(source)) {
-    const byYarn = c.yarnId ? host.palette.find((p) => p.yarnId === c.yarnId) : undefined;
+    const byYarn = c.yarnId
+      ? host.palette.find((p) => p.yarnId === c.yarnId && (p.yarnColorId ?? null) === (c.yarnColorId ?? null))
+      : undefined;
     const hit = byYarn ?? host.palette.find((p) => sameHex(p.hex, c.hex));
     if (hit) matched.set(c.id, hit.id); else unmatched.push(c);
   }
@@ -80,7 +82,9 @@ export function addSourceColors(
   for (const c of match.unmatched) {
     const id = nextColorId(palette);
     if (id === null) return { ok: false, error: 'paletteFull' };
-    palette.push({ id, hex: c.hex, ...(c.yarnId ? { yarnId: c.yarnId } : {}), ...(c.name ? { name: c.name } : {}) });
+    palette.push({
+      id, hex: c.hex, ...(c.yarnId ? { yarnId: c.yarnId } : {}), ...(c.yarnColorId ? { yarnColorId: c.yarnColorId } : {}), ...(c.name ? { name: c.name } : {}),
+    });
     mapping.set(c.id, id);
   }
   return { ok: true, content: { ...host, palette }, mapping };

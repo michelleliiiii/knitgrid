@@ -310,8 +310,8 @@ Use a big chart (for example the 170 × 800 one) and a small one (15 × 15).
      on the start side).
    - Update chart (after changing the source chart in Design) → confirm: the tracker shows
      the new chart. If the source chart was deleted, the button is greyed with a note.
-7. Settings → General → "Go to the next row when all units are done" on: ticking the last
-   unit moves to the next row by itself. Turn it off again if you prefer.
+7. (Removed in the fourth review: there is no auto-advance any more; tick the last unit,
+   then tap Next yourself.)
 8. Close and reopen the app: row, ticked units, unit settings and counter are restored.
 9. Knit tab list: every project (chart or row counter) shows "Flat/Loop · Row 3 / 40 · 5 %"
    (row counters without a total: "Flat · Row 3") and "Opened …". ⋯ shows only Rename,
@@ -381,3 +381,33 @@ Project actions and finished projects (owner's review after the Phase 5 build)
 17. Finish a project (gear → Finish, or + / Next past the last row): "Project finished"
     asks for a note to the project. Write one → Save note: it is in gear → Project notes.
     Cancel also works and asks nothing more.
+Third review (folders for projects, yarn colors)
+18. Open the app after updating: every chart, yarn and project from before is still there
+    (the stored data is upgraded to shape 2). Library → Yarns: each yarn shows "1 color".
+19. Edit a yarn → + Add color → a second color and a name (e.g. Red) → Save: "2 colors"
+    and two swatches. New chart → colors: "Yarn · White" and "Yarn · Red" are separate
+    choices. Same in the editor's palette (From yarn), the pixel-art import and New project.
+20. Remove a color that a chart uses → Save asks first; the chart keeps the color.
+21. Design → open a folder: no New chart / Import buttons; ‹ Charts brings them back.
+22. Knit → + New folder → "Socks"; project ⋯ → Move to folder… → Socks. The main list
+    shows the folder (2 projects, Edited …) then the projects in no folder. Inside the
+    folder: projects being knitted first, "Finished" at the bottom. Folder ⋯ → Rename,
+    Delete (its projects go back to the main list). Design does not show "Socks".
+23. In a project with the stitch counter on, the counter reads "Stitches − 0 +".
+Fourth review (folders in folders, selection, delete, notes)
+24. Design → open a folder → + New folder "Winter": it appears inside. Open it: the back
+    button says "‹ <the folder above>". Ten levels deep, the New folder button is replaced
+    by a note.
+25. Folder ⋯ → Move to folder…: a tree of folders; the folder itself and folders inside it
+    are greyed ("Not into itself"). Move it to the main list and back.
+26. Delete a folder that holds a folder and charts: they all move up one level.
+27. Design → Select → tick two charts → Move… → pick a folder: both move. Select → tick →
+    Delete → confirm: both are gone. Same in Knit with projects.
+28. Editor gear → Delete chart → confirm: back on the Design list, the chart is gone.
+    Tracker gear → Delete project → confirm: back on the Knit list, the project is gone.
+29. Finish a project with project notes: the notes show at the top of the tracker; tap
+    them to edit in the settings.
+30. Tick every unit of a row: the tracker stays on that row (no auto-advance); Settings
+    has no "Go to the next row" switch.
+31. Import pixel art → after the crop step: width, height and "Colors at most" are empty
+    and Next is off until all three are filled in (colors 2 to 64).

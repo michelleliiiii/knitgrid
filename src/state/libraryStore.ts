@@ -4,16 +4,18 @@
 
 import { create } from 'zustand';
 import {
-  duplicateChart as duplicateChartCore, moveChartToFolder, renameChart as renameChartCore, renameFolder as renameFolderCore, unfileCharts,
+  duplicateChart as duplicateChartCore, moveChartToFolder, moveProjectToFolder, renameChart as renameChartCore, renameFolder as renameFolderCore, unfileCharts, unfileProjects,
 } from '../core/library/charts';
+import { liftSubfolders, setFolderParent } from '../core/model/folders';
 import { createChart as createChartCore, createFolder as createFolderCore, type NewChartParams } from '../core/model/factories';
 import {
   createProject as createProjectCore, duplicateProject as duplicateProjectCore, type NewProjectParams,
 } from '../core/knit/tracker';
 import { requestPersistentStorage } from '../storage/persistence';
-import type { Chart, Folder, Gauge, KnitProject, SkeinLengthUnit, StitchType, UUID, Yarn } from '../core/model/types';
+import type { Chart, Folder, FolderScope, Gauge, KnitProject, SkeinLengthUnit, StitchType, UUID, Yarn } from '../core/model/types';
 import { deleteEntity, listEntities, putEntities, putEntity } from '../storage/repositories';
-import { deleteChart, deleteGaugeAndUnlink, deleteYarnAndUnlink } from '../storage/library';
+import { deleteChart, deleteGaugeAndUnlink, deleteYarnAndUnlink, saveYarnAndUnlink } from '../storage/library';
+import { validateYarn } from '../core/model/validate';
 import { getDb } from './db';
 import { newId, nowIso } from './ids';
 import { useSettings } from './settingsStore';
@@ -24,8 +26,8 @@ const changed = () => useSettings.getState().settings && useSettings.getState().
 export interface YarnDraft {
   name: string;
   weight: string;
-  colorHex: string;
-  colorName: string;
+  /** The yarn's colors; a color without id is new (owner 2026-12-06: several colors per yarn). */
+  colors: { id?: UUID; hex: string; name: string }[];
   notes: string;
   /** Length and weight from the label, or null when not given. */
   skein: { length: number; unit: SkeinLengthUnit; grams: number } | null;
@@ -56,11 +58,20 @@ interface LibraryState {
   duplicateChart: (id: UUID, name: string) => Promise<Chart>;
   deleteChart: (id: UUID) => Promise<void>;
   /** LIB-05 folders. Names must be checked with checkFolderName first. */
-  createFolder: (name: string) => Promise<Folder>;
+  /** No scope = chart folder (Design); 'project' = project folder (Knit). */
+  createFolder: (name: string, scope?: FolderScope, parentId?: UUID | null) => Promise<Folder>;
+  /** Moves a folder (with everything in it) into another folder; check with checkFolderMove first. */
+  moveFolder: (id: UUID, parentId: UUID | null) => Promise<void>;
+  /** Multiple selection (owner 2026-12-06): several charts or projects at once. */
+  moveCharts: (ids: readonly UUID[], folderId: UUID | null) => Promise<void>;
+  moveProjects: (ids: readonly UUID[], folderId: UUID | null) => Promise<void>;
+  deleteCharts: (ids: readonly UUID[]) => Promise<void>;
+  deleteProjects: (ids: readonly UUID[]) => Promise<void>;
   renameFolder: (id: UUID, name: string) => Promise<void>;
-  /** Deletes a folder; its charts go back to Unfiled (one transaction). */
+  /** Deletes a folder; its charts or projects and the folders inside it move up one level (one transaction). */
   deleteFolder: (id: UUID) => Promise<void>;
   moveChart: (chartId: UUID, folderId: UUID | null) => Promise<void>;
+  moveProject: (projectId: UUID, folderId: UUID | null) => Promise<void>;
   /** Creates and saves a new chart (CR-01); asks for persistent storage after the first one (BKP-05). */
   createChart: (params: NewChartParams) => Promise<Chart>;
   /** Saves a complete chart made elsewhere (e.g. Resize → Save as a new chart). */
@@ -120,13 +131,15 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
       updatedAt: now,
       name: draft.name.trim(),
       weight: draft.weight.trim(),
-      colorHex: draft.colorHex.toUpperCase(),
-      ...optional('colorName', draft.colorName),
+      colors: draft.colors.map((c) => ({ id: c.id ?? newId(), hex: c.hex.toUpperCase(), ...optional('name', c.name) })),
       ...optional('notes', draft.notes),
       ...(draft.skein ? { skeinLength: draft.skein.length, skeinLengthUnit: draft.skein.unit, skeinGrams: draft.skein.grams } : {}),
     };
-    await putEntity(getDb(), 'yarn', yarn);
-    set({ yarns: upsert(get().yarns, yarn) });
+    const issues = validateYarn(yarn);
+    if (issues.length) throw new Error(`Invalid yarn: ${JSON.stringify(issues)}`);
+    await saveYarnAndUnlink(getDb(), yarn, now);
+    if (existing && existing.colors.some((c) => !yarn.colors.some((n) => n.id === c.id))) await get().load(); // unlinked colors
+    else set({ yarns: upsert(get().yarns, yarn) });
     await changed();
     return yarn;
   },
@@ -245,8 +258,9 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     await changed();
   },
 
-  async createFolder(name) {
-    const folder = createFolderCore({ id: newId(), now: nowIso() }, name.trim());
+  async createFolder(name, scope, parentId = null) {
+    let folder = createFolderCore({ id: newId(), now: nowIso() }, name.trim(), scope);
+    if (parentId !== null) folder = { ...folder, parentId };
     await putEntity(getDb(), 'folder', folder);
     set({ folders: [...get().folders, folder] });
     await changed();
@@ -265,14 +279,86 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
 
   async deleteFolder(id) {
     const db = getDb();
-    const moved = unfileCharts(get().charts, id, nowIso());
-    await db.transaction('rw', [db.folders, db.charts], async () => {
+    const now = nowIso();
+    const { changed: lifted, parentId } = liftSubfolders(get().folders, id, now);
+    const moved = unfileCharts(get().charts, id, now, parentId);
+    const movedProjects = unfileProjects(get().projects, id, now, parentId);
+    await db.transaction('rw', [db.folders, db.charts, db.projects], async () => {
+      if (lifted.length) await putEntities(db, 'folder', lifted);
       if (moved.length) await putEntities(db, 'chart', moved);
+      if (movedProjects.length) await putEntities(db, 'project', movedProjects);
       await deleteEntity(db, 'folder', id);
     });
     let charts = get().charts;
     for (const c of moved) charts = upsert(charts, c);
-    set({ folders: get().folders.filter((x) => x.id !== id), charts });
+    let projects = get().projects;
+    for (const p of movedProjects) projects = upsert(projects, p);
+    let folders = get().folders.filter((x) => x.id !== id);
+    for (const f of lifted) folders = upsert(folders, f);
+    set({ folders, charts, projects });
+    await changed();
+  },
+
+  async moveFolder(id, parentId) {
+    const folder = get().folders.find((x) => x.id === id);
+    if (!folder) return;
+    const moved = setFolderParent(folder, parentId, nowIso());
+    if (moved === folder) return;
+    await putEntity(getDb(), 'folder', moved);
+    set({ folders: upsert(get().folders, moved) });
+    await changed();
+  },
+
+  async moveCharts(ids, folderId) {
+    const now = nowIso();
+    const moved: Chart[] = [];
+    for (const c of get().charts) {
+      const m = ids.includes(c.id) ? moveChartToFolder(c, folderId, now) : c;
+      if (m !== c) moved.push(m);
+    }
+    if (!moved.length) return;
+    await putEntities(getDb(), 'chart', moved);
+    let charts = get().charts;
+    for (const c of moved) charts = upsert(charts, c);
+    set({ charts });
+    await changed();
+  },
+
+  async moveProjects(ids, folderId) {
+    const now = nowIso();
+    const moved: KnitProject[] = [];
+    for (const p of get().projects) {
+      const m = ids.includes(p.id) ? moveProjectToFolder(p, folderId, now) : p;
+      if (m !== p) moved.push(m);
+    }
+    if (!moved.length) return;
+    await putEntities(getDb(), 'project', moved);
+    let projects = get().projects;
+    for (const p of moved) projects = upsert(projects, p);
+    set({ projects });
+    await changed();
+  },
+
+  async deleteCharts(ids) {
+    for (const id of ids) await deleteChart(getDb(), id);
+    set({ charts: get().charts.filter((c) => !ids.includes(c.id)) });
+    await changed();
+  },
+
+  async deleteProjects(ids) {
+    const db = getDb();
+    await db.transaction('rw', db.projects, async () => { for (const id of ids) await deleteEntity(db, 'project', id); });
+    set({ projects: get().projects.filter((p) => !ids.includes(p.id)) });
+    await changed();
+  },
+
+  async moveProject(projectId, folderId) {
+    const project = get().projects.find((p) => p.id === projectId);
+    if (!project) return;
+    const moved = moveProjectToFolder(project, folderId, nowIso());
+    if (moved === project) return;
+    await putEntity(getDb(), 'project', moved);
+    set({ projects: upsert(get().projects, moved) });
     await changed();
   },
 

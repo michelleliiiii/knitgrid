@@ -6,10 +6,12 @@ import { MAX_UNIT_SIZE, MIN_UNIT_SIZE } from '../../core/model/constants';
 import type { Chart, StartSide } from '../../core/model/types';
 import { useEditor } from '../../state/editorStore';
 import { useLibrary } from '../../state/libraryStore';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Segmented, TextField } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { formatNumber } from '../format';
 import { startKnitting } from '../knit/knitRoute';
+import { closeChartRoute } from './designRoute';
 import { draftToSnapshot, emptyGaugeDraft, GaugePicker } from './GaugePicker';
 import { ResizeSheet } from './ResizeSheet';
 import { TypeSwitchSheet } from './TypeSwitchSheet';
@@ -31,6 +33,7 @@ export function ChartSettingsSheet({ chart, onClose }: { chart: Chart; onClose: 
   const [changingGauge, setChangingGauge] = useState(false);
   const [gauge, setGauge] = useState(emptyGaugeDraft(gauges.length > 0));
   const [sub, setSub] = useState<'resize' | 'type' | 'stats' | 'png' | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const intervalNum = Number(interval);
   const intervalError = Number.isInteger(intervalNum) && intervalNum >= MIN_UNIT_SIZE && intervalNum <= MAX_UNIT_SIZE
@@ -56,12 +59,22 @@ export function ChartSettingsSheet({ chart, onClose }: { chart: Chart; onClose: 
     void useEditor.getState().close();
   };
 
+  // Delete from the editor (owner 2026-12-06): the chart is saved and closed first so autosave cannot bring it back.
+  const deleteChart = async () => {
+    setConfirmDelete(false);
+    onClose();
+    await useEditor.getState().close();
+    await useLibrary.getState().deleteChart(chart.id);
+    closeChartRoute();
+  };
+
   if (sub === 'resize') return <ResizeSheet chart={chart} onClose={() => setSub(null)} onDone={onClose} />;
   if (sub === 'type') return <TypeSwitchSheet chart={chart} onClose={() => setSub(null)} onDone={onClose} />;
   if (sub === 'stats') return <StatsSheet chart={chart} onClose={() => setSub(null)} />;
   if (sub === 'png') return <ExportPngSheet chart={chart} onClose={() => setSub(null)} />;
 
   return (
+    <>
     <Sheet open title={t('settings.title')} onClose={onClose} onSubmit={save}
       submitDisabled={!!intervalError || !!nameError || !newGauge}>
       <TextField label={t('wizard.name.label')} value={name} onChange={setName} maxLength={80} error={nameError} />
@@ -103,6 +116,12 @@ export function ChartSettingsSheet({ chart, onClose }: { chart: Chart; onClose: 
       </fieldset>
       <p className="kg-muted">{t('settings.moreInEditor')}</p>
       <button type="button" className="kg-btn kg-btn--block" onClick={startFromChart}>{t('settings.startKnitting')}</button>
+      <button type="button" className="kg-btn kg-btn--block kg-btn--danger-plain" onClick={() => setConfirmDelete(true)}>{t('settings.delete')}</button>
     </Sheet>
+    <ConfirmDialog open={confirmDelete} danger title={t('settings.deleteTitle', { name: chart.name })} confirmLabel={t('settings.delete')}
+      onCancel={() => setConfirmDelete(false)} onConfirm={() => void deleteChart()}>
+      <p>{t('settings.deleteText')}</p>
+    </ConfirmDialog>
+    </>
   );
 }

@@ -124,6 +124,9 @@
     "moreInEditor": "Colors are changed from the palette in the editor.",
     "sizeAndType": "Size and type",
     "startKnitting": "Start knitting with this chart",
+    "delete": "Delete chart",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteText": "This cannot be undone. Copies placed in other charts and knitting projects made from it are not affected.",
     "share": "Statistics and export"
   },
   "tools": {
@@ -378,6 +381,7 @@
       "common": "The most common color",
       "maxColors": "Colors at most",
       "maxColorsHint": "2 to {{max}}.",
+      "maxColorsError": "Enter the number of colors: {{min}} to {{max}}.",
       "dkTwo": "Double knitting uses exactly 2 colors."
     },
     "colors": {

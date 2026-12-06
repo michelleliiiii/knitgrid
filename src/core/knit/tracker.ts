@@ -42,6 +42,8 @@ export interface NewProjectParams {
   construction: Construction;
   startSide: StartSide;
   yarnIds?: UUID[];
+  /** The chosen colors of those yarns (schema 2). */
+  yarnColorIds?: UUID[];
   gaugeId?: UUID | null;
   gauge?: GaugeSnapshot;
   unitSize?: number;
@@ -71,6 +73,7 @@ export function createProject({ id, now }: { id: UUID; now: IsoDate }, p: NewPro
     viewMode: 'whole',
     tags: [],
   };
+  if (p.yarnColorIds) project.yarnColorIds = [...p.yarnColorIds];
   const gauge = p.gauge ?? p.chart?.gauge;
   if (gauge) project.gauge = { ...gauge };
   if (!p.chart && p.totalRows !== undefined) project.totalRows = p.totalRows;

@@ -18,7 +18,7 @@ describe('yarn usage and unlinking (LIB-06)', () => {
     const out = unlinkYarn(uid(2), lib, at(9));
     expect(out.gauges).toEqual([{ ...lib.gauges[0], yarnId: null, updatedAt: at(9) }]);
     expect(out.charts).toHaveLength(1);
-    expect(out.charts[0]!.palette).toEqual([{ id: 0, hex: '#FFFFFF', yarnId: uid(1) }, { id: 1, hex: '#2F8FD8' }]);
+    expect(out.charts[0]!.palette).toEqual([{ id: 0, hex: '#FFFFFF', yarnId: uid(1), yarnColorId: uid(1) }, { id: 1, hex: '#2F8FD8' }]);
     expect(out.projects[0]!.yarnIds).toEqual([uid(1)]);
     for (const g of out.gauges) expect(validateGauge(g)).toEqual([]);
     for (const c of out.charts) expect(validateChart(c)).toEqual([]);

@@ -1,62 +1,33 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { chartsInFolder, filterAndSortCharts, folderEntries, type ChartSort, type FolderEntry } from '../../core/library/charts';
-import type { Chart, Folder, UUID } from '../../core/model/types';
+import { chartsInFolder, filterAndSortCharts, folderEntries, type ChartSort } from '../../core/library/charts';
+import { childFolders, foldersOfScope } from '../../core/model/folders';
+import type { Chart, UUID } from '../../core/model/types';
 import { hasPrevious, restorePrevious } from '../../state/backupActions';
 import { useLibrary } from '../../state/libraryStore';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SelectField, TextField } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
-import { useLongPress } from '../components/useLongPress';
 import { tabHash } from '../app/routes';
-import { formatDateTime } from '../format';
 import { startKnitting } from '../knit/knitRoute';
 import { ChartRow } from './ChartRow';
-import { FolderNameSheet, MoveToFolderSheet } from './FoldersSheet';
+import {
+  FolderHead, folderPathText, FolderRow, FolderSheets, MoveToFolderSheet, NewFolderButton, useFolderCount, type FolderDialog,
+} from './FoldersSheet';
+import { SelectBar } from './SelectBar';
 
 type Dialog =
   | { kind: 'actions'; chart: Chart }
   | { kind: 'rename'; chart: Chart }
   | { kind: 'delete'; chart: Chart }
   | { kind: 'move'; chart: Chart }
-  | { kind: 'newFolder' }
-  | { kind: 'folderActions'; folder: Folder }
-  | { kind: 'renameFolder'; folder: Folder }
-  | { kind: 'deleteFolder'; folder: Folder }
+  | { kind: 'moveSelected' }
+  | { kind: 'deleteSelected' }
   | null;
 
 /** The open folder survives switching tabs (opening a chart and coming back). */
 let lastFolderId: UUID | null = null;
-
-function FolderIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
-      <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" />
-    </svg>
-  );
-}
-
-/** A folder in the chart list: tap opens it; hold or ⋯ shows Rename and Delete. */
-function FolderRow({ entry, onOpen, onActions }: { entry: FolderEntry<Folder>; onOpen: () => void; onActions: () => void }) {
-  const { t, i18n } = useTranslation('library');
-  const press = useLongPress(onOpen, onActions);
-  const name = entry.folder.name;
-  return (
-    <li className="kg-row-wrap">
-      <button type="button" className="kg-row kg-row--press kg-chart-row" {...press}>
-        <span className="kg-chart-row__thumb kg-folder-thumb"><FolderIcon /></span>
-        <span className="kg-row__main">
-          <span className="kg-row__title">{name}</span>
-          <span className="kg-row__sub">{t('folders.count', { count: entry.count })}</span>
-          <span className="kg-row__sub">{t('charts.edited', { date: formatDateTime(entry.updatedAt, i18n.language) })}</span>
-        </span>
-      </button>
-      <button type="button" className="kg-row__more-btn" onClick={onActions}
-        aria-label={t('folders.more', { name })} title={t('folders.more', { name })}>⋯</button>
-    </li>
-  );
-}
 
 /**
  * Chart list like a file system (LIB-03, LIB-05, owner 2026-12-06): the main
@@ -64,10 +35,16 @@ function FolderRow({ entry, onOpen, onActions }: { entry: FolderEntry<Folder>; o
  * it, "‹ Charts" goes back. Searching from the main list finds charts in every
  * folder. Chart actions (LIB-04) by holding a row or its ⋯ button.
  */
-export function ChartsView() {
+export function ChartsView({ actions }: { /** Shown above the main list only, not inside a folder (owner 2026-12-06). */ actions?: ReactNode }) {
   const { t, i18n } = useTranslation('library');
   const { t: tc } = useTranslation('common');
-  const { charts, folders, renameChart, duplicateChart, deleteChart, moveChart, createFolder, renameFolder, deleteFolder } = useLibrary();
+  const {
+    charts, folders: allFolders, renameChart, duplicateChart, deleteChart, moveChart, createFolder, renameFolder, moveFolder, deleteFolder,
+    moveCharts, deleteCharts,
+  } = useLibrary();
+  // Design shows chart folders only; project folders belong to Knit (owner 2026-12-06).
+  const folders = useMemo(() => foldersOfScope(allFolders, undefined), [allFolders]);
+  const [folderDialog, setFolderDialog] = useState<FolderDialog>(null);
   const [openId, setOpenId] = useState<UUID | null>(lastFolderId);
   const toast = useToast((s) => s.show);
   const [query, setQuery] = useState('');
@@ -76,6 +53,9 @@ export function ChartsView() {
   const [newName, setNewName] = useState('');
   /** Id of the chart known to have a previous version (BKP-03). */
   const [restorableId, setRestorableId] = useState<string | null>(null);
+  /** Select mode (owner 2026-12-06): the ids of the ticked charts, or null when not selecting. */
+  const [selected, setSelected] = useState<Set<UUID> | null>(null);
+  const folderCount = useFolderCount((count) => t('folders.count', { count }));
   const actionsFor = dialog?.kind === 'actions' ? dialog.chart.id : null;
   const canRestore = actionsFor !== null && restorableId === actionsFor;
   // A deleted folder falls back to the main list.
@@ -87,6 +67,13 @@ export function ChartsView() {
     setOpenId(id);
     setQuery('');
   };
+  const toggle = (id: UUID) => setSelected((s) => {
+    if (!s) return s;
+    const next = new Set(s);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  const picked = selected ? [...selected].filter((id) => charts.some((c) => c.id === id)) : [];
 
   // BKP-03: offer "Restore previous version" when an import kept one for this chart.
   useEffect(() => {
@@ -95,23 +82,24 @@ export function ChartsView() {
     return () => { live = false; };
   }, [actionsFor]);
 
-  const sortedFolders = useMemo(() => {
-    const collator = new Intl.Collator(lang, { numeric: true });
-    return [...folders].sort((a, b) => collator.compare(a.name, b.name));
-  }, [folders, lang]);
-
   const view = useMemo(() => {
     const collator = new Intl.Collator(lang, { sensitivity: 'base', numeric: true });
     const q = query.trim().toLowerCase();
     if (current) {
-      return { folders: [], charts: filterAndSortCharts(chartsInFolder(charts, current.id), query, sort, collator.compare) };
+      // Folders inside folders (owner 2026-12-06): the open folder's own folders, then its charts.
+      const inner = folderEntries(childFolders(folders, current.id), charts, sort, collator.compare, folders)
+        .filter((e) => !q || e.folder.name.toLowerCase().includes(q));
+      return { folders: inner, charts: filterAndSortCharts(chartsInFolder(charts, current.id), query, sort, collator.compare) };
     }
-    const entries = folderEntries(folders, charts, sort, collator.compare).filter((e) => !q || e.folder.name.toLowerCase().includes(q));
-    // From the main list a search looks in every folder.
-    return { folders: entries, charts: filterAndSortCharts(q ? charts : chartsInFolder(charts, 'unfiled'), query, sort, collator.compare) };
+    // From the main list a search looks in every folder, at every level.
+    const entries = folderEntries(q ? folders : childFolders(folders, null), charts, sort, collator.compare, folders)
+      .filter((e) => !q || e.folder.name.toLowerCase().includes(q));
+    // A chart whose folder is gone counts as having none.
+    const known = new Set(folders.map((f) => f.id));
+    const unfiled = charts.filter((c) => c.folderId === null || !known.has(c.folderId));
+    return { folders: entries, charts: filterAndSortCharts(q ? charts : unfiled, query, sort, collator.compare) };
   }, [charts, folders, current, query, sort, lang]);
 
-  const folderName = (id: UUID | null) => (id ? folders.find((f) => f.id === id)?.name : undefined);
 
   const run = async (action: () => Promise<unknown>) => {
     setDialog(null);
@@ -124,18 +112,17 @@ export function ChartsView() {
   };
 
   const nothing = view.folders.length === 0 && view.charts.length === 0;
+  const inFolderNote = (id: UUID | null | undefined) => {
+    const where = folderPathText(folders, id);
+    return where ? t('folders.inFolder', { name: where }) : undefined;
+  };
 
   return (
     <section aria-label={t('page.charts')}>
+      {!current && actions}
       {current && (
-        <div className="kg-folder-head">
-          <button type="button" className="kg-btn kg-btn--plain" onClick={() => openFolder(null)} aria-label={t('folders.backLabel')}>
-            ‹ {t('folders.back')}
-          </button>
-          <h2 className="kg-folder-head__name">{current.name}</h2>
-          <button type="button" className="kg-row__more-btn" onClick={() => setDialog({ kind: 'folderActions', folder: current })}
-            aria-label={t('folders.more', { name: current.name })} title={t('folders.more', { name: current.name })}>⋯</button>
-        </div>
+        <FolderHead folder={current} folders={folders} backText={t('folders.back')} backLabel={t('folders.backLabel')}
+          onBack={openFolder} onActions={() => setFolderDialog({ kind: 'actions', folder: current })} />
       )}
       {(charts.length > 0 || folders.length > 0) && (
         <div className="kg-filters">
@@ -146,11 +133,14 @@ export function ChartsView() {
           />
         </div>
       )}
-      {!current && (
-        <div className="kg-actions kg-actions--row kg-folder-new">
-          <button type="button" className="kg-btn" onClick={() => setDialog({ kind: 'newFolder' })}>+ {t('folders.newFolder')}</button>
-        </div>
-      )}
+      <div className="kg-list-tools">
+        {selected ? <p className="kg-muted">{t('select.hintCharts')}</p> : (
+          <>
+            <NewFolderButton folders={folders} openId={current?.id ?? null} onClick={() => setFolderDialog({ kind: 'new' })} />
+            {view.charts.length > 0 && <button type="button" className="kg-btn" onClick={() => setSelected(new Set())}>{t('select.start')}</button>}
+          </>
+        )}
+      </div>
 
       {charts.length === 0 && folders.length === 0 ? (
         <p className="kg-empty">{t('charts.empty')}</p>
@@ -159,19 +149,21 @@ export function ChartsView() {
       ) : (
         <ul className="kg-list">
           {view.folders.map((e) => (
-            <FolderRow key={e.folder.id} entry={e} onOpen={() => openFolder(e.folder.id)}
-              onActions={() => setDialog({ kind: 'folderActions', folder: e.folder })} />
+            <FolderRow key={e.folder.id} entry={e} countText={folderCount(e)} onOpen={() => { setSelected(null); openFolder(e.folder.id); }}
+              note={!current && query.trim() ? inFolderNote(e.folder.parentId) : undefined}
+              onActions={() => setFolderDialog({ kind: 'actions', folder: e.folder })} />
           ))}
-          {view.charts.map((c) => {
-            const inFolder = !current ? folderName(c.folderId) : undefined;
-            return (
-              <ChartRow key={c.id} chart={c}
-                onOpen={() => { window.location.hash = `${tabHash('design')}/${c.id}`; }}
-                onActions={() => setDialog({ kind: 'actions', chart: c })}
-                {...(inFolder ? { note: t('folders.inFolder', { name: inFolder }) } : {})} />
-            );
-          })}
+          {view.charts.map((c) => (
+            <ChartRow key={c.id} chart={c} selected={selected ? selected.has(c.id) : undefined}
+              onOpen={() => { if (selected) toggle(c.id); else window.location.hash = `${tabHash('design')}/${c.id}`; }}
+              onActions={() => setDialog({ kind: 'actions', chart: c })}
+              note={!current ? inFolderNote(c.folderId) : undefined} />
+          ))}
         </ul>
+      )}
+      {selected && (
+        <SelectBar count={picked.length} onMove={() => setDialog({ kind: 'moveSelected' })} onDelete={() => setDialog({ kind: 'deleteSelected' })}
+          onDone={() => setSelected(null)} />
       )}
 
       <Sheet open={dialog?.kind === 'actions'} title={dialog?.kind === 'actions' ? dialog.chart.name : ''} onClose={() => setDialog(null)}>
@@ -215,46 +207,28 @@ export function ChartsView() {
       </Sheet>
 
       {dialog?.kind === 'move' && (
-        <MoveToFolderSheet chart={dialog.chart} folders={sortedFolders} onClose={() => setDialog(null)}
-          onMove={(folderId) => void run(() => moveChart(dialog.chart.id, folderId))} />
+        <MoveToFolderSheet title={t('folders.moveTitle', { name: dialog.chart.name })} folderId={dialog.chart.folderId} folders={folders}
+          onClose={() => setDialog(null)} onMove={(folderId) => void run(() => moveChart(dialog.chart.id, folderId))} />
       )}
-
-      <Sheet open={dialog?.kind === 'folderActions'} title={dialog?.kind === 'folderActions' ? dialog.folder.name : ''} onClose={() => setDialog(null)}>
-        {dialog?.kind === 'folderActions' && (
-          <div className="kg-actions">
-            {current?.id !== dialog.folder.id && (
-              <button type="button" className="kg-btn kg-btn--block" onClick={() => { setDialog(null); openFolder(dialog.folder.id); }}>
-                {t('folders.open')}
-              </button>
-            )}
-            <button type="button" className="kg-btn kg-btn--block" onClick={() => setDialog({ kind: 'renameFolder', folder: dialog.folder })}>
-              {t('folders.rename')}
-            </button>
-            <button type="button" className="kg-btn kg-btn--block kg-btn--danger-plain" onClick={() => setDialog({ kind: 'deleteFolder', folder: dialog.folder })}>
-              {tc('action.delete')}
-            </button>
-          </div>
-        )}
-      </Sheet>
-      {dialog?.kind === 'newFolder' && (
-        <FolderNameSheet folders={folders} onClose={() => setDialog(null)} onSave={(name) => void run(() => createFolder(name))} />
-      )}
-      {dialog?.kind === 'renameFolder' && (
-        <FolderNameSheet folders={folders} folder={dialog.folder} onClose={() => setDialog(null)}
-          onSave={(name) => void run(() => renameFolder(dialog.folder.id, name))} />
+      {dialog?.kind === 'moveSelected' && (
+        <MoveToFolderSheet title={t('select.moveTitle', { count: picked.length })} folderId={undefined} folders={folders}
+          onClose={() => setDialog(null)}
+          onMove={(folderId) => void run(async () => { await moveCharts(picked, folderId); setSelected(null); })} />
       )}
       <ConfirmDialog
-        open={dialog?.kind === 'deleteFolder'} danger title={t('folders.deleteTitle', { name: dialog?.kind === 'deleteFolder' ? dialog.folder.name : '' })}
+        open={dialog?.kind === 'deleteSelected'} danger title={t('select.deleteCharts', { count: picked.length })}
         confirmLabel={tc('action.delete')} onCancel={() => setDialog(null)}
-        onConfirm={() => {
-          if (dialog?.kind !== 'deleteFolder') return;
-          const id = dialog.folder.id;
-          if (openId === id) openFolder(null);
-          void run(() => deleteFolder(id));
-        }}
+        onConfirm={() => void run(async () => { await deleteCharts(picked); setSelected(null); })}
       >
-        <p>{t('folders.deleteText')}</p>
+        <p>{t('charts.deleteText')}</p>
       </ConfirmDialog>
+
+      <FolderSheets dialog={folderDialog} setDialog={setFolderDialog} folders={folders} openId={current?.id ?? null}
+        onOpen={openFolder} deleteText={t('folders.deleteText')}
+        onCreate={(name, parentId) => void run(() => createFolder(name, undefined, parentId))}
+        onRename={(id, name) => void run(() => renameFolder(id, name))}
+        onMove={(id, parentId) => void run(() => moveFolder(id, parentId))}
+        onDelete={(id) => void run(() => deleteFolder(id))} />
 
       <ConfirmDialog
         open={dialog?.kind === 'delete'} danger title={t('charts.deleteTitle', { name: dialog?.kind === 'delete' ? dialog.chart.name : '' })}

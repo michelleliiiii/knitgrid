@@ -114,7 +114,10 @@
     "finishConfirm": "完成",
     "finishedToast": "项目已完成",
     "restartHint": "回到第 1 行，所有完成标记都会清除。",
-    "restartedToast": "进度已重新开始"
+    "deleteProject": "删除项目",
+    "deleteHint": "项目和进度都会被删除。“设计”中的图表不受影响。",
+    "restartedToast": "进度已重新开始",
+    "stitchLabel": "针数"
   },
   "tags": {
     "label": "名称",
@@ -173,5 +176,16 @@
     "finishText": "恭喜！要给这个项目加个备注吗？比如改了什么、剩下多少线、送给谁。",
     "finishPlaceholder": "你的备注",
     "finishSave": "保存备注"
+  },
+  "folders": {
+    "back": "项目",
+    "backLabel": "返回所有项目",
+    "count_other": "{{count}} 个项目",
+    "empty": "这个文件夹是空的。要添加项目，请用项目的 ⋯ → 移到文件夹…",
+    "deleteText": "里面的项目和文件夹不会被删除，会上移一层。"
+  },
+  "select": {
+    "moveTitle_other": "将 {{count}} 个项目移动到",
+    "deleteTitle_other": "删除 {{count}} 个项目？"
   }
 }

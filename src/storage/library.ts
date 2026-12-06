@@ -1,21 +1,39 @@
 // Library operations that touch several tables, each in one transaction.
 
-import { unlinkGauge, unlinkYarn } from '../core/library/yarns';
-import type { IsoDate, UUID } from '../core/model/types';
+import { unlinkGauge, unlinkYarn, unlinkYarnColors } from '../core/library/yarns';
+import type { IsoDate, UUID, Yarn } from '../core/model/types';
 import type { KnitGridDb } from './db';
 
 /** Deletes a yarn; gauges, chart colors and projects keep their values and lose the link (LIB-06). */
 export async function deleteYarnAndUnlink(db: KnitGridDb, yarnId: UUID, now: IsoDate): Promise<void> {
   await db.transaction('rw', [db.yarns, db.gauges, db.charts, db.projects], async () => {
+    const yarn = await db.yarns.get(yarnId);
     const changed = unlinkYarn(yarnId, {
       gauges: await db.gauges.toArray(),
       charts: await db.charts.toArray(),
       projects: await db.projects.toArray(),
-    }, now);
+    }, now, yarn?.colors.map((c) => c.id) ?? []);
     await db.gauges.bulkPut(changed.gauges);
     await db.charts.bulkPut(changed.charts);
     await db.projects.bulkPut(changed.projects);
     await db.yarns.delete(yarnId);
+  });
+}
+
+/**
+ * Saves a yarn. Colors removed from it are unlinked in the same transaction:
+ * chart colors keep their hex and yarn link, projects drop them (owner 2026-12-06).
+ */
+export async function saveYarnAndUnlink(db: KnitGridDb, yarn: Yarn, now: IsoDate): Promise<void> {
+  await db.transaction('rw', [db.yarns, db.charts, db.projects], async () => {
+    const old = await db.yarns.get(yarn.id);
+    const removed = (old?.colors ?? []).filter((c) => !yarn.colors.some((n) => n.id === c.id)).map((c) => c.id);
+    if (removed.length) {
+      const changed = unlinkYarnColors(yarn.id, removed, { charts: await db.charts.toArray(), projects: await db.projects.toArray() }, now);
+      await db.charts.bulkPut(changed.charts);
+      await db.projects.bulkPut(changed.projects);
+    }
+    await db.yarns.put(yarn);
   });
 }
 

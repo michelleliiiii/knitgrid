@@ -17,9 +17,7 @@
     "px_one": "{{count}} pixel",
     "px_other": "{{count}} pixels",
     "keepAwake": "Keep the screen on while knitting",
-    "keepAwakeHint": "While a project is open in the Knit tab. Needs iOS 18.4 or later for the Home Screen app.",
-    "autoAdvance": "Go to the next row when all units are done",
-    "autoAdvanceHint": "When you tick the last unit of a row, the tracker moves on (you can undo for 5 seconds)."
+    "keepAwakeHint": "While a project is open in the Knit tab. Needs iOS 18.4 or later for the Home Screen app."
   },
   "backup": {
     "title": "Backup",

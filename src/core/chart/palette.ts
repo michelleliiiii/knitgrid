@@ -58,7 +58,7 @@ function mapCells(c: ChartContent, map: Map<number, number>): ChartContent {
   };
 }
 
-export function addColor(c: ChartContent, hex: string, link: { yarnId?: UUID; name?: string } = {}): OpResult {
+export function addColor(c: ChartContent, hex: string, link: { yarnId?: UUID; yarnColorId?: UUID; name?: string } = {}): OpResult {
   if (c.type === 'double-knitting') return fail('doubleKnittingFixedPalette');
   if (!isHexColor(normalizeHexSafe(hex))) return fail('invalidHex');
   const h = normalizeHex(hex);
@@ -91,7 +91,7 @@ export function removeColor(c: ChartContent, id: number, replacementId?: number)
 }
 
 /** Changes a color's hex (its cells change with it). Removes a yarn link unless one is given. */
-export function editColor(c: ChartContent, id: number, hex: string, link: { yarnId?: UUID; name?: string } = {}): OpResult {
+export function editColor(c: ChartContent, id: number, hex: string, link: { yarnId?: UUID; yarnColorId?: UUID; name?: string } = {}): OpResult {
   if (!has(c, id)) return fail('unknownColor');
   const h = normalizeHexSafe(hex);
   if (!h) return fail('invalidHex');

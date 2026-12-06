@@ -12,13 +12,15 @@ import { ColorField, Segmented, TextField } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
 import { sizeIn } from '../format';
+import { choiceKey, paletteChoiceKey, paletteLink, useYarnColorChoices } from '../library/yarnChoice';
+import type { YarnColorChoice } from '../../core/library/yarns';
 import { openChart } from './designRoute';
 import { draftToSnapshot, emptyGaugeDraft, GaugePicker, type GaugeDraft } from './GaugePicker';
 
 const STEPS = ['name', 'type', 'colors', 'background', 'gauge', 'size'] as const;
 type Step = (typeof STEPS)[number];
 
-interface ColorDraft { hex: string; yarnId?: string; name?: string }
+interface ColorDraft { hex: string; yarnId?: string; yarnColorId?: string; name?: string }
 
 const digits = (text: string, max: number) => text.replace(/\D/g, '').slice(0, max);
 /** Relative brightness 0..1, to suggest the lightest color as background. */
@@ -31,7 +33,8 @@ function brightness(hex: string): number {
 export function NewChartWizard({ onClose }: { onClose: () => void }) {
   const { t, i18n } = useTranslation('design');
   const { t: tc } = useTranslation('common');
-  const { yarns, gauges, createChart } = useLibrary();
+  const { gauges, createChart } = useLibrary();
+  const choices = useYarnColorChoices();
   const unit = useSettings((s) => s.settings?.lengthUnit ?? 'cm');
   const toast = useToast((s) => s.show);
 
@@ -88,10 +91,12 @@ export function NewChartWizard({ onClose }: { onClose: () => void }) {
   const index = STEPS.indexOf(step);
   const last = index === STEPS.length - 1;
 
-  const toggleYarn = (y: { id: string; colorHex: string; name: string }) => {
-    if (colors.some((c) => c.yarnId === y.id)) { setColors(colors.filter((c) => c.yarnId !== y.id)); return; }
-    if (colors.some((c) => sameHex(c.hex, y.colorHex))) { toast(t('wizard.colors.duplicate'), 'error'); return; }
-    setColors([...colors, { hex: y.colorHex.toUpperCase(), yarnId: y.id, name: y.name }]);
+  /** Each color of each yarn is its own choice, shown with the yarn name (owner 2026-12-06). */
+  const toggleYarn = (y: YarnColorChoice) => {
+    const key = choiceKey(y.yarn.id, y.color.id);
+    if (colors.some((c) => paletteChoiceKey(c) === key)) { setColors(colors.filter((c) => paletteChoiceKey(c) !== key)); return; }
+    if (colors.some((c) => sameHex(c.hex, y.color.hex))) { toast(t('wizard.colors.duplicate'), 'error'); return; }
+    setColors([...colors, { hex: y.color.hex.toUpperCase(), ...paletteLink(y) }]);
   };
 
   const addCustom = () => {
@@ -109,7 +114,8 @@ export function NewChartWizard({ onClose }: { onClose: () => void }) {
     try {
       // Palette ids 0..n-1 in the order chosen (D-07).
       const palette: PaletteColor[] = colors.map((c, i) => ({
-        id: i, hex: c.hex, ...(c.yarnId ? { yarnId: c.yarnId } : {}), ...(c.name ? { name: c.name } : {}),
+        id: i, hex: c.hex, ...(c.yarnId ? { yarnId: c.yarnId } : {}), ...(c.yarnColorId ? { yarnColorId: c.yarnColorId } : {}),
+        ...(c.name ? { name: c.name } : {}),
       }));
       const chart = await createChart({
         name: name.trim(), type, width: size.w, height: size.h, gauge: snap, palette,
@@ -182,18 +188,19 @@ export function NewChartWizard({ onClose }: { onClose: () => void }) {
               ))}
             </ul>
           )}
-          {yarns.length > 0 && (
+          {choices.length > 0 && (
             <fieldset className="kg-fieldset">
               <legend className="kg-field__label">{t('wizard.colors.fromYarns')}</legend>
               <ul className="kg-chips">
-                {yarns.map((y) => {
-                  const on = colors.some((c) => c.yarnId === y.id);
+                {choices.map((y) => {
+                  const key = choiceKey(y.yarn.id, y.color.id);
+                  const on = colors.some((c) => paletteChoiceKey(c) === key);
                   return (
-                    <li key={y.id}>
+                    <li key={key}>
                       <button type="button" className={`kg-chip kg-chip--toggle${on ? ' kg-chip--on' : ''}`} aria-pressed={on}
                         disabled={!on && full} onClick={() => toggleYarn(y)}>
-                        <span className="kg-swatch kg-swatch--small" style={{ background: y.colorHex }} aria-hidden="true" />
-                        <span>{y.name}</span>
+                        <span className="kg-swatch kg-swatch--small" style={{ background: y.color.hex }} aria-hidden="true" />
+                        <span>{y.label}</span>
                       </button>
                     </li>
                   );

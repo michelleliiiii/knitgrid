@@ -9,14 +9,15 @@ import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
 import { draftToSnapshot, emptyGaugeDraft, GaugePicker, type GaugeDraft } from '../design/GaugePicker';
 import { YarnForm } from '../library/YarnForm';
+import { choiceKey, findChoice, paletteChoiceKey, useYarnColorChoices } from '../library/yarnChoice';
 import { openProject } from './knitRoute';
 
 const MAX_TOTAL_ROWS = 99999;
 const digits = (max: number) => (v: string) => v.replace(/\D/g, '').slice(0, max);
 
-/** Yarns linked to the chart's palette colors (KNT-01 "suggested from the chart's palette links"). */
-function suggestedYarns(chart: Chart | undefined): UUID[] {
-  return chart ? [...new Set(chart.palette.flatMap((p) => (p.yarnId ? [p.yarnId] : [])))] : [];
+/** Yarn colors linked to the chart's palette ("yarnId/colorId"; KNT-01 "suggested from the chart's palette links"). */
+function suggestedYarns(chart: Chart | undefined): string[] {
+  return chart ? [...new Set(chart.palette.map(paletteChoiceKey).filter((k) => k !== ''))] : [];
 }
 
 /**
@@ -37,7 +38,9 @@ export function NewProjectSheet({ initialChartId, onClose }: { initialChartId: s
   const [name, setName] = useState(firstChart?.name ?? '');
   const [construction, setConstruction] = useState<Construction>('flat');
   const [startSide, setStartSide] = useState<StartSide>(firstChart?.startSide ?? 'right');
-  const [yarnIds, setYarnIds] = useState<UUID[]>(suggestedYarns(firstChart));
+  /** Chosen yarn colors as "yarnId/colorId" (owner 2026-12-06: each color of a yarn is picked on its own). */
+  const [yarnIds, setYarnIds] = useState<string[]>(suggestedYarns(firstChart));
+  const choices = useYarnColorChoices();
   /** The gauge comes from the picker: chart projects "not the chart's", counter-only "Add a gauge". */
   const [ownGauge, setOwnGauge] = useState(false);
   const [gauge, setGauge] = useState<GaugeDraft>(emptyGaugeDraft(gauges.length > 0));
@@ -77,7 +80,8 @@ export function NewProjectSheet({ initialChartId, onClose }: { initialChartId: s
     setBusy(true);
     try {
       const p = await createProject({
-        name: name.trim(), chart: chart ?? null, construction, startSide, yarnIds, gaugeId, unitSize: unit,
+        name: name.trim(), chart: chart ?? null, construction, startSide, gaugeId, unitSize: unit,
+        ...chosenYarns(),
         ...(pickedGauge ? { gauge: pickedGauge } : {}),
         ...(!chart && total !== undefined ? { totalRows: total } : {}),
       });
@@ -90,7 +94,12 @@ export function NewProjectSheet({ initialChartId, onClose }: { initialChartId: s
     }
   };
 
-  const toggleYarn = (id: UUID, on: boolean) => setYarnIds(on ? [...yarnIds, id] : yarnIds.filter((y) => y !== id));
+  const toggleYarn = (key: string, on: boolean) => setYarnIds(on ? [...yarnIds, key] : yarnIds.filter((y) => y !== key));
+  /** The project stores the yarns and, separately, the chosen colors. */
+  const chosenYarns = (): { yarnIds: UUID[]; yarnColorIds: UUID[] } => {
+    const picked = yarnIds.map((k) => findChoice(choices, k)).filter((c) => c !== undefined);
+    return { yarnIds: [...new Set(picked.map((c) => c.yarn.id))], yarnColorIds: picked.map((c) => c.color.id) };
+  };
 
   return (
     <>
@@ -112,13 +121,16 @@ export function NewProjectSheet({ initialChartId, onClose }: { initialChartId: s
           {yarns.length === 0 ? <p className="kg-muted">{t('create.noYarns')}</p> : (
             <>
               {chart && <p className="kg-note">{t('create.yarnsHint')}</p>}
-              {yarns.map((y) => (
-                <label key={y.id} className="kg-check kg-check--small">
-                  <input type="checkbox" checked={yarnIds.includes(y.id)} onChange={(e) => toggleYarn(y.id, e.target.checked)} />
-                  <span className="kg-swatch" style={{ background: y.colorHex }} aria-hidden="true" />
-                  <span>{y.name}</span>
-                </label>
-              ))}
+              {choices.map((c) => {
+                const key = choiceKey(c.yarn.id, c.color.id);
+                return (
+                  <label key={key} className="kg-check kg-check--small">
+                    <input type="checkbox" checked={yarnIds.includes(key)} onChange={(e) => toggleYarn(key, e.target.checked)} />
+                    <span className="kg-swatch" style={{ background: c.color.hex }} aria-hidden="true" />
+                    <span>{c.label}</span>
+                  </label>
+                );
+              })}
             </>
           )}
           <button type="button" className="kg-btn kg-btn--small" onClick={() => setAddingYarn(true)}>{t('create.newYarn')}</button>
@@ -141,7 +153,7 @@ export function NewProjectSheet({ initialChartId, onClose }: { initialChartId: s
         )}
       </Sheet>
       {addingYarn && (
-        <YarnForm yarn={null} onClose={() => setAddingYarn(false)} onSaved={(y) => setYarnIds((ids) => [...ids, y.id])} />
+        <YarnForm yarn={null} onClose={() => setAddingYarn(false)} onSaved={(y) => setYarnIds((ids) => [...ids, ...y.colors.map((c) => choiceKey(y.id, c.id))])} />
       )}
     </>
   );

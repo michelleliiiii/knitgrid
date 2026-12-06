@@ -18,14 +18,14 @@ describe('repositories', () => {
     const db = freshDb();
     const bad = { ...exampleChart(), cells: new Uint8Array(3) };
     await expect(putEntity(db, 'chart', bad)).rejects.toThrow(InvalidEntityError);
-    const y = createYarn({ id: uid(1), now: at(0) }, { name: 'A', weight: 'DK', colorHex: '#000000' });
-    await expect(putEntities(db, 'yarn', [y, { ...y, id: uid(2), colorHex: 'black' }])).rejects.toThrow();
+    const y = createYarn({ id: uid(1), now: at(0) }, { name: 'A', weight: 'DK', colors: [{ id: uid(1), hex: '#000000' }] });
+    await expect(putEntities(db, 'yarn', [y, { ...y, id: uid(2), colors: [{ id: uid(2), hex: 'black' }] }])).rejects.toThrow();
     expect(await listEntities(db, 'yarn')).toEqual([]);
   });
 
   it('lists, replaces and deletes', async () => {
     const db = freshDb();
-    const y = createYarn({ id: uid(1), now: at(0) }, { name: 'A', weight: 'DK', colorHex: '#000000' });
+    const y = createYarn({ id: uid(1), now: at(0) }, { name: 'A', weight: 'DK', colors: [{ id: uid(1), hex: '#000000' }] });
     await putEntities(db, 'yarn', [y, { ...y, id: uid(2), name: 'B' }]);
     await putEntity(db, 'yarn', { ...y, name: 'A2', updatedAt: at(1) });
     expect((await listEntities(db, 'yarn')).map((x) => x.name).sort()).toEqual(['A2', 'B']);

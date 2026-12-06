@@ -4,6 +4,7 @@ import type { Yarn } from '../../core/model/types';
 import { useLibrary } from '../../state/libraryStore';
 import { YarnForm } from './YarnForm';
 import { weightLabel } from './weights';
+import { YarnSwatches } from './YarnSwatches';
 
 /** Yarn list (LIB-01). Tap a yarn to edit it. */
 export function YarnsView() {
@@ -26,7 +27,7 @@ export function YarnsView() {
           {sorted.map((y) => (
             <li key={y.id}>
               <button type="button" className="kg-row" onClick={() => setEditing(y)}>
-                <span className="kg-swatch" style={{ background: y.colorHex }} aria-hidden="true" />
+                <YarnSwatches yarn={y} />
                 <span className="kg-row__main">
                   <span className="kg-row__title kg-selectable">{y.name}</span>
                   <span className="kg-row__sub">
@@ -35,7 +36,7 @@ export function YarnsView() {
                       y.skeinLength !== undefined && y.skeinLengthUnit && y.skeinGrams !== undefined
                         ? t('yarns.skeinSummary', { length: y.skeinLength, unit: t(`yarns.skeinUnits.${y.skeinLengthUnit}`), grams: y.skeinGrams })
                         : null,
-                      y.colorName, y.colorHex,
+                      t('yarns.colorCount', { count: y.colors.length }),
                     ].filter(Boolean).join(' · ')}
                   </span>
                 </span>

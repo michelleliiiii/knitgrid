@@ -6,7 +6,7 @@ import type { OpResult } from '../../core/chart/result';
 import { isHexColor } from '../../core/model/color';
 import type { Chart, PaletteColor } from '../../core/model/types';
 import { useEditor } from '../../state/editorStore';
-import { useLibrary } from '../../state/libraryStore';
+import { choiceKey, findChoice, paletteChoiceKey, paletteLink, useYarnColorChoices } from '../library/yarnChoice';
 import { ColorField, SelectField } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
@@ -21,7 +21,7 @@ const NO_YARN = '__none__';
  */
 export function PalettePanel({ chart, onClose }: { chart: Chart; onClose: () => void }) {
   const { t } = useTranslation('design');
-  const yarns = useLibrary((s) => s.yarns);
+  const choices = useYarnColorChoices();
   const toast = useToast((s) => s.show);
   const [mode, setMode] = useState<Mode>({ kind: 'list' });
   const [hex, setHex] = useState('#2F8FD8');
@@ -35,10 +35,12 @@ export function PalettePanel({ chart, onClose }: { chart: Chart; onClose: () => 
     return true;
   };
 
-  const yarn = yarns.find((y) => y.id === yarnId);
-  const link = yarn ? { yarnId: yarn.id, name: yarn.name } : {};
-  const chosenHex = yarn ? yarn.colorHex : hex;
-  const yarnOptions = [{ value: NO_YARN, label: t('palette.customColor') }, ...yarns.map((y) => ({ value: y.id, label: y.name }))];
+  // Each color of each yarn is a choice, "Merino · Red" (owner 2026-12-06).
+  const yarn = findChoice(choices, yarnId);
+  const link = yarn ? paletteLink(yarn) : {};
+  const chosenHex = yarn ? yarn.color.hex : hex;
+  const yarnOptions = [{ value: NO_YARN, label: t('palette.customColor') },
+    ...choices.map((c) => ({ value: choiceKey(c.yarn.id, c.color.id), label: c.label }))];
 
   if (mode.kind === 'edit' || mode.kind === 'add') {
     const editing = mode.kind === 'edit';
@@ -89,7 +91,7 @@ export function PalettePanel({ chart, onClose }: { chart: Chart; onClose: () => 
               </span>
               <span className="kg-palette-row__actions">
                 <button type="button" className="kg-btn kg-btn--small"
-                  onClick={() => { setHex(p.hex); setYarnId(p.yarnId ?? NO_YARN); setMode({ kind: 'edit', color: p }); }}>
+                  onClick={() => { setHex(p.hex); setYarnId(paletteChoiceKey(p) || NO_YARN); setMode({ kind: 'edit', color: p }); }}>
                   {t('palette.edit')}
                 </button>
                 {!bg && (

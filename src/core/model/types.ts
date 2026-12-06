@@ -11,13 +11,23 @@ export interface Base {
   updatedAt: IsoDate;
 }
 
+/** One color of a yarn (owner 2026-12-06, schema 2). id is unique within the yarn. */
+export interface YarnColor {
+  id: UUID;
+  /** "#RRGGBB" */
+  hex: string;
+  name?: string;
+}
+
 export interface Yarn extends Base {
   name: string;
   /** Free text or picker value: "fingering", "DK", "worsted"... */
   weight: string;
-  /** "#RRGGBB", exactly one color per yarn. */
-  colorHex: string;
-  colorName?: string;
+  /**
+   * The colors this yarn comes in, at least one (owner 2026-12-06; schema 1 had
+   * one colorHex / colorName per yarn — migrated to one color whose id = the yarn id).
+   */
+  colors: YarnColor[];
   notes?: string;
   /**
    * Length and weight from the yarn label, e.g. 380 m per 100 g (owner addition,
@@ -49,7 +59,17 @@ export interface Gauge extends Base {
 /** Single level, no nesting (A-06). */
 export interface Folder extends Base {
   name: string;
+  /**
+   * Which list the folder belongs to (owner 2026-12-06): absent = a chart folder
+   * (Design), 'project' = a project folder (Knit). Optional, no schema bump.
+   */
+  scope?: FolderScope;
+  /** The folder it is in (owner 2026-12-06: folders inside folders, at most 10 levels). Absent = top level. Optional, no schema bump. */
+  parentId?: UUID;
 }
+
+export const FOLDER_SCOPES = ['project'] as const;
+export type FolderScope = (typeof FOLDER_SCOPES)[number];
 
 export const CHART_TYPES = ['simple', 'double-knitting'] as const;
 export type ChartType = (typeof CHART_TYPES)[number];
@@ -62,6 +82,8 @@ export interface PaletteColor {
   id: number;
   hex: string;
   yarnId?: UUID;
+  /** Which color of the linked yarn (schema 2). */
+  yarnColorId?: UUID;
   name?: string;
 }
 
@@ -180,6 +202,8 @@ export interface KnitProject extends Base {
   /** null = counter-only project (D-23). */
   chart: ChartSnapshot | null;
   yarnIds: UUID[];
+  /** The chosen colors of those yarns (YarnColor ids; schema 2, optional). */
+  yarnColorIds?: UUID[];
   gaugeId: UUID | null;
   gauge?: GaugeSnapshot;
   construction: Construction;
@@ -201,6 +225,8 @@ export interface KnitProject extends Base {
   /** Units turned off in the project settings: the top shows the whole row, nothing to tick. */
   unitsOff?: boolean;
   tags: RowTag[];
+  /** Project folder (owner 2026-12-06; optional, absent = no folder). */
+  folderId?: UUID;
   /** Notes pinned to rows (optional, no schema bump; owner 2026-12-06). */
   rowNotes?: RowNote[];
   /** Notes for the whole project (project settings, and the question after finishing). */

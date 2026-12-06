@@ -11,9 +11,39 @@ export type MigrationStep = Partial<Record<EntityKind | 'settings', (data: RawEn
 
 /**
  * MIGRATIONS[n] upgrades data from version n to n + 1. Kinds without an entry are
- * unchanged by that step. Empty while SCHEMA_VERSION is 1; every new entry needs a test.
+ * unchanged by that step. Every entry needs a test.
  */
-export const MIGRATIONS: Readonly<Record<number, MigrationStep>> = {};
+export const MIGRATIONS: Readonly<Record<number, MigrationStep>> = {
+  // 1 -> 2 (owner 2026-12-06): a yarn has a list of colors. The old single color
+  // becomes the yarn's only color, with id = the yarn's id, so palette links
+  // (yarnId) gain yarnColorId = yarnId and projects pick that color.
+  1: {
+    yarn: (y) => {
+      const { colorHex, colorName, ...rest } = y;
+      const color: RawEntity = { id: y.id, hex: colorHex };
+      if (typeof colorName === 'string') color.name = colorName;
+      return { ...rest, colors: [color] };
+    },
+    chart: (c) => ({ ...c, palette: linkColors(c.palette) }),
+    project: (p) => {
+      const out: RawEntity = { ...p };
+      const chart = p.chart as RawEntity | null | undefined;
+      if (chart && typeof chart === 'object') out.chart = { ...chart, palette: linkColors(chart.palette) };
+      if (Array.isArray(p.yarnIds) && p.yarnColorIds === undefined) out.yarnColorIds = [...(p.yarnIds as unknown[])];
+      return out;
+    },
+  },
+};
+
+/** Schema 1 → 2: a palette color linked to a yarn links to that yarn's (only) color. */
+function linkColors(palette: unknown): unknown {
+  if (!Array.isArray(palette)) return palette;
+  return palette.map((c: unknown) => {
+    if (!c || typeof c !== 'object') return c;
+    const p = c as RawEntity;
+    return typeof p.yarnId === 'string' && p.yarnColorId === undefined ? { ...p, yarnColorId: p.yarnId } : p;
+  });
+}
 
 export type VersionCheck = 'current' | 'older' | 'newer' | 'invalid';
 

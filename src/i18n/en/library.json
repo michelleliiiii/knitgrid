@@ -8,7 +8,7 @@
   },
   "yarns": {
     "add": "Add yarn",
-    "empty": "No yarns yet. Add the yarns you knit with; each yarn has one color.",
+    "empty": "No yarns yet. Add the yarns you knit with; a yarn can have several colors.",
     "newTitle": "New yarn",
     "editTitle": "Edit yarn",
     "name": "Name",
@@ -38,7 +38,8 @@
     "errors": {
       "nameRequired": "Enter a name.",
       "hex": "Enter a color as #RRGGBB, for example #2F8FD8.",
-      "skein": "Enter both the length and the weight (greater than 0), or leave both empty."
+      "skein": "Enter both the length and the weight (greater than 0), or leave both empty.",
+      "duplicateColor": "Two colors are the same. Each color of a yarn must be different."
     },
     "weights": {
       "lace": "Lace",
@@ -49,7 +50,17 @@
       "aran": "Aran",
       "bulky": "Bulky",
       "super-bulky": "Super bulky"
-    }
+    },
+    "colors": "Colors",
+    "colorsHint": "All the colors you have of this yarn.",
+    "colorN": "Color {{n}}",
+    "addColor": "Add color",
+    "removeColor": "Remove color {{n}}",
+    "removeColorsTitle": "Remove colors in use?",
+    "colorCount_one": "{{count}} color",
+    "colorCount_other": "{{count}} colors",
+    "removeColorsText_one": "{{count}} chart or project uses a removed color. It keeps the color; only the link to this yarn color is removed.",
+    "removeColorsText_other": "{{count}} charts or projects use the removed colors. They keep the colors; only the link to these yarn colors is removed."
   },
   "gauges": {
     "add": "Add gauge",
@@ -181,10 +192,10 @@
     "count_other": "{{count}} charts",
     "taken": "A folder named “{{name}}” already exists. Folder names must be different (capital letters count).",
     "deleteTitle": "Delete folder “{{name}}”?",
-    "deleteText": "The charts in it are not deleted; they move to the main chart list.",
+    "deleteText": "The charts and folders in it are not deleted; they move up one level.",
     "move": "Move to folder…",
     "moveTitle": "Move “{{name}}” to",
-    "noneYet": "Create a folder with New folder at the top of the chart list.",
+    "noneYet": "Create a folder with New folder at the top of the list.",
     "newFolder": "New folder",
     "newTitle": "New folder",
     "renameTitle": "Rename folder",
@@ -194,6 +205,30 @@
     "folderEmpty": "This folder is empty. To add a chart, use the chart’s ⋯ → Move to folder…",
     "inFolder": "In folder {{name}}",
     "more": "More for folder {{name}}",
-    "open": "Open"
+    "open": "Open",
+    "listLabel": "Folders",
+    "subfolders_one": "{{count}} folder",
+    "subfolders_other": "{{count}} folders",
+    "backTo": "Back to {{name}}",
+    "topLevel": "Main list (no folder)",
+    "moveSelf": "Not into itself",
+    "moveTooDeep": "More than {{max}} levels",
+    "moveTaken": "Name already used there",
+    "maxDepth": "Folders can go {{max}} levels deep; this is the last level."
+  },
+  "select": {
+    "start": "Select",
+    "bar": "Selected items",
+    "count_one": "{{count}} selected",
+    "count_other": "{{count}} selected",
+    "move": "Move…",
+    "delete": "Delete",
+    "done": "Done",
+    "hintCharts": "Tap charts to select them.",
+    "hintProjects": "Tap projects to select them.",
+    "moveTitle_one": "Move {{count}} chart to",
+    "moveTitle_other": "Move {{count}} charts to",
+    "deleteCharts_one": "Delete {{count}} chart?",
+    "deleteCharts_other": "Delete {{count}} charts?"
   }
 }

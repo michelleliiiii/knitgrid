@@ -2,13 +2,14 @@
 // references between them, an object on a chart, a reference image and a project.
 import { sha256Hex } from '../../src/core/importexport/sha256';
 import type { BackupData } from '../../src/core/importexport/backupFormat';
-import { NO_STITCH, TRANSPARENT } from '../../src/core/model/constants';
+import { NO_STITCH, SCHEMA_VERSION, TRANSPARENT } from '../../src/core/model/constants';
 import { at, exampleChart, uid } from './example';
 
 export function sampleLibrary(): BackupData {
   const imageBytes = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3, 4]);
   const assetId = sha256Hex(imageBytes);
-  const base = exampleChart();
+  // Appendix A is a schema-1 file; the library holds current data.
+  const base = { ...exampleChart(), schemaVersion: SCHEMA_VERSION };
   const shaped = {
     ...base,
     id: uid(31),
@@ -19,9 +20,9 @@ export function sampleLibrary(): BackupData {
   };
   return {
     yarns: [
-      { id: uid(1), createdAt: at(0), updatedAt: at(0), name: 'Merino White', weight: 'DK', colorHex: '#FFFFFF' },
-      { id: uid(2), createdAt: at(0), updatedAt: at(0), name: 'Merino Blue', weight: 'DK', colorHex: '#2F8FD8', notes: '毛线' },
-      { id: uid(3), createdAt: at(0), updatedAt: at(0), name: 'Unused', weight: 'Fingering', colorHex: '#000000' },
+      { id: uid(1), createdAt: at(0), updatedAt: at(0), name: 'Merino White', weight: 'DK', colors: [{ id: uid(1), hex: '#FFFFFF' }] },
+      { id: uid(2), createdAt: at(0), updatedAt: at(0), name: 'Merino Blue', weight: 'DK', colors: [{ id: uid(2), hex: '#2F8FD8' }], notes: '毛线' },
+      { id: uid(3), createdAt: at(0), updatedAt: at(0), name: 'Unused', weight: 'Fingering', colors: [{ id: uid(3), hex: '#000000' }] },
     ],
     gauges: [{
       id: uid(10), createdAt: at(0), updatedAt: at(0), yarnId: uid(2), stitchType: 'double-knitting',
@@ -32,7 +33,7 @@ export function sampleLibrary(): BackupData {
       {
         ...base,
         id: uid(30),
-        palette: [{ id: 0, hex: '#FFFFFF', yarnId: uid(1) }, { id: 1, hex: '#2F8FD8', yarnId: uid(2) }],
+        palette: [{ id: 0, hex: '#FFFFFF', yarnId: uid(1), yarnColorId: uid(1) }, { id: 1, hex: '#2F8FD8', yarnId: uid(2), yarnColorId: uid(2) }],
         gauge: { stitchesPer10cm: 22, rowsPer10cm: 30, sourceGaugeId: uid(10) },
         referenceImage: { assetId, pixelWidth: 4, pixelHeight: 3, x: 1, y: 1, scale: 0.5, opacity: 0.4, visible: true },
         objects: [{

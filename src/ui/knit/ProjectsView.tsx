@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cellAspect } from '../../core/gauge/aspect';
 import { isFinished, progress, totalRows } from '../../core/knit/tracker';
-import type { KnitProject } from '../../core/model/types';
+import { folderEntries } from '../../core/library/charts';
+import { childFolders, foldersOfScope } from '../../core/model/folders';
+import type { KnitProject, UUID } from '../../core/model/types';
 import { useLibrary } from '../../state/libraryStore';
 import { CellsThumb } from '../components/CellsThumb';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -11,10 +13,15 @@ import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
 import { useLongPress } from '../components/useLongPress';
 import { formatDateTime } from '../format';
+import {
+  FolderHead, FolderRow, FolderSheets, MoveToFolderSheet, NewFolderButton, useFolderCount, type FolderDialog,
+} from '../library/FoldersSheet';
+import { SelectBar, SelectMark } from '../library/SelectBar';
 import { openProject } from './knitRoute';
 
 type Dialog =
-  | { kind: 'actions' | 'rename' | 'delete'; project: KnitProject }
+  | { kind: 'actions' | 'rename' | 'delete' | 'move'; project: KnitProject }
+  | { kind: 'moveSelected' | 'deleteSelected'; project?: undefined }
   | null;
 
 /**
@@ -35,15 +42,24 @@ function useProgressText() {
   };
 }
 
-/** One project: a tap opens it; holding it (or ⋯) shows the actions (same as the chart list). */
-function ProjectRow({ project, onActions }: { project: KnitProject; onActions: () => void }) {
+/**
+ * One project: a tap opens it; holding it (or ⋯) shows the actions (same as the chart list).
+ * In select mode (owner 2026-12-06) the row is a checkbox and a tap calls onToggle.
+ */
+function ProjectRow({ project, onActions, selected, onToggle }: {
+  project: KnitProject; onActions: () => void; selected?: boolean | undefined; onToggle?: () => void;
+}) {
   const { t, i18n } = useTranslation('knit');
   const progressText = useProgressText();
-  const press = useLongPress(() => openProject(project.id), onActions);
+  const selecting = selected !== undefined;
+  const tap = selecting && onToggle ? onToggle : () => openProject(project.id);
+  const press = useLongPress(tap, selecting ? tap : onActions);
   const s = project.chart;
   return (
     <li className="kg-row-wrap">
-      <button type="button" className="kg-row kg-row--press kg-project-row" {...press}>
+      <button type="button" className="kg-row kg-row--press kg-project-row" {...press}
+        {...(selecting ? { role: 'checkbox', 'aria-checked': selected } : {})}>
+        {selecting && <SelectMark on={selected} />}
         <span className="kg-project-row__thumb">
           {s && <CellsThumb width={s.width} height={s.height} cells={s.cells} palette={s.palette} size={44} aspect={cellAspect(project.gauge ?? s.gauge)} />}
         </span>
@@ -55,23 +71,61 @@ function ProjectRow({ project, onActions }: { project: KnitProject; onActions: (
           </span>
         </span>
       </button>
-      <button type="button" className="kg-row__more-btn" onClick={onActions}
-        aria-label={t('list.more', { name: project.name })} title={t('list.more', { name: project.name })}>⋯</button>
+      {!selecting && (
+        <button type="button" className="kg-row__more-btn" onClick={onActions}
+          aria-label={t('list.more', { name: project.name })} title={t('list.more', { name: project.name })}>⋯</button>
+      )}
     </li>
   );
 }
 
-/** Project list (KNT-02): newest opened first; open, rename, duplicate, delete. Restart and update chart live in the tracker settings. */
-export function ProjectsView() {
+/** The open project folder survives switching tabs (opening a project and coming back). */
+let lastFolderId: UUID | null = null;
+
+/**
+ * Project list (KNT-02), with project folders like the chart list in Design
+ * (owner 2026-12-06): the main list shows the folders, then the projects in no
+ * folder; tap a folder to open it. In every list the projects being knitted
+ * come first and the finished ones are in their own list at the bottom.
+ * Newest opened first; open, rename, move, duplicate, delete. Restart and
+ * update chart live in the tracker settings.
+ */
+export function ProjectsView({ actions }: { /** Shown above the main list only, not inside a folder. */ actions?: ReactNode }) {
   const { t } = useTranslation('knit');
+  const { t: tl } = useTranslation('library');
   const { t: tc } = useTranslation('common');
   const toast = useToast((s) => s.show);
-  const { projects, saveProject, duplicateProject, deleteProject } = useLibrary();
+  const {
+    projects, folders: allFolders, saveProject, duplicateProject, deleteProject, moveProject, createFolder, renameFolder, moveFolder, deleteFolder,
+    moveProjects, deleteProjects,
+  } = useLibrary();
+  const folders = useMemo(() => foldersOfScope(allFolders, 'project'), [allFolders]);
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [folderDialog, setFolderDialog] = useState<FolderDialog>(null);
   const [newName, setNewName] = useState('');
+  const [openId, setOpenId] = useState<UUID | null>(lastFolderId);
+  /** Select mode (owner 2026-12-06): the ticked projects, or null when not selecting. */
+  const [selected, setSelected] = useState<Set<UUID> | null>(null);
+  const current = openId ? folders.find((f) => f.id === openId) ?? null : null;
+  const openFolder = (id: UUID | null) => { lastFolderId = id; setOpenId(id); setSelected(null); };
+  const toggle = (id: UUID) => setSelected((s) => {
+    if (!s) return s;
+    const next = new Set(s);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  const picked = selected ? [...selected].filter((id) => projects.some((x) => x.id === id)) : [];
+  const folderCount = useFolderCount((count) => t('folders.count', { count }));
 
-  const list = useMemo(() => [...projects].sort((a, b) =>
-    (b.lastOpenedAt ?? b.updatedAt).localeCompare(a.lastOpenedAt ?? a.updatedAt)), [projects]);
+  // Folder rows (folders inside folders, owner 2026-12-06): newest activity first.
+  const entries = useMemo(
+    () => folderEntries(childFolders(folders, current?.id ?? null), projects, 'date', (a, b) => a.localeCompare(b), folders),
+    [current, folders, projects]);
+  const list = useMemo(() => {
+    const known = new Set(folders.map((f) => f.id));
+    const here = projects.filter((p) => current ? p.folderId === current.id : !p.folderId || !known.has(p.folderId));
+    return here.sort((a, b) => (b.lastOpenedAt ?? b.updatedAt).localeCompare(a.lastOpenedAt ?? a.updatedAt));
+  }, [projects, folders, current]);
   const working = list.filter((x) => !isFinished(x));
   const done = list.filter((x) => isFinished(x));
 
@@ -88,25 +142,57 @@ export function ProjectsView() {
 
   const p = dialog?.project;
 
+  const nothing = list.length === 0 && entries.length === 0;
+
   return (
     <section>
-      {list.length === 0 ? <p className="kg-empty">{t('list.empty')}</p> : (
+      {current ? (
+        <FolderHead folder={current} folders={folders} backText={t('folders.back')} backLabel={t('folders.backLabel')}
+          onBack={openFolder} onActions={() => setFolderDialog({ kind: 'actions', folder: current })} />
+      ) : actions}
+      <div className="kg-list-tools">
+        {selected ? <p className="kg-muted">{tl('select.hintProjects')}</p> : (
+          <>
+            <NewFolderButton folders={folders} openId={current?.id ?? null} onClick={() => setFolderDialog({ kind: 'new' })} />
+            {list.length > 0 && <button type="button" className="kg-btn" onClick={() => setSelected(new Set())}>{tl('select.start')}</button>}
+          </>
+        )}
+      </div>
+      {nothing ? <p className="kg-empty">{current ? t('folders.empty') : t('list.empty')}</p> : (
         <>
+          {entries.length > 0 && (
+            <ul className="kg-list" aria-label={tl('folders.listLabel')}>
+              {entries.map((e) => (
+                <FolderRow key={e.folder.id} entry={e} countText={folderCount(e)}
+                  onOpen={() => openFolder(e.folder.id)} onActions={() => setFolderDialog({ kind: 'actions', folder: e.folder })} />
+              ))}
+            </ul>
+          )}
           {/* Projects being knitted first; finished ones in their own list at the bottom (owner 2026-12-06). */}
           {working.length > 0 && (
             <ul className="kg-list" aria-label={t('page.working')}>
-              {working.map((x) => <ProjectRow key={x.id} project={x} onActions={() => setDialog({ kind: 'actions', project: x })} />)}
+              {working.map((x) => (
+                <ProjectRow key={x.id} project={x} onActions={() => setDialog({ kind: 'actions', project: x })}
+                  selected={selected ? selected.has(x.id) : undefined} onToggle={() => toggle(x.id)} />
+              ))}
             </ul>
           )}
           {done.length > 0 && (
             <section className="kg-projects-finished">
               <h2 className="kg-card__title">{t('page.finishedList')}</h2>
               <ul className="kg-list">
-                {done.map((x) => <ProjectRow key={x.id} project={x} onActions={() => setDialog({ kind: 'actions', project: x })} />)}
+                {done.map((x) => (
+                  <ProjectRow key={x.id} project={x} onActions={() => setDialog({ kind: 'actions', project: x })}
+                    selected={selected ? selected.has(x.id) : undefined} onToggle={() => toggle(x.id)} />
+                ))}
               </ul>
             </section>
           )}
         </>
+      )}
+      {selected && (
+        <SelectBar count={picked.length} onMove={() => setDialog({ kind: 'moveSelected' })} onDelete={() => setDialog({ kind: 'deleteSelected' })}
+          onDone={() => setSelected(null)} />
       )}
 
       <Sheet open={dialog?.kind === 'actions'} title={p?.name ?? ''} onClose={() => setDialog(null)}>
@@ -114,6 +200,9 @@ export function ProjectsView() {
           <div className="kg-actions">
             <button type="button" className="kg-btn kg-btn--block" onClick={() => { setNewName(p.name); setDialog({ kind: 'rename', project: p }); }}>
               {t('list.rename')}
+            </button>
+            <button type="button" className="kg-btn kg-btn--block" onClick={() => setDialog({ kind: 'move', project: p })}>
+              {tl('folders.move')}
             </button>
             <button type="button" className="kg-btn kg-btn--block"
               onClick={() => void run(() => duplicateProject(p.id, t('list.copyName', { name: p.name })))}>
@@ -134,6 +223,28 @@ export function ProjectsView() {
             error={newName.trim() === '' ? t('list.nameRequired') : null} />
         )}
       </Sheet>
+
+      {dialog?.kind === 'move' && p && (
+        <MoveToFolderSheet title={tl('folders.moveTitle', { name: p.name })} folderId={p.folderId ?? null} folders={folders}
+          onClose={() => setDialog(null)} onMove={(folderId) => void run(() => moveProject(p.id, folderId))} />
+      )}
+      {dialog?.kind === 'moveSelected' && (
+        <MoveToFolderSheet title={t('select.moveTitle', { count: picked.length })} folderId={undefined} folders={folders}
+          onClose={() => setDialog(null)}
+          onMove={(folderId) => void run(async () => { await moveProjects(picked, folderId); setSelected(null); })} />
+      )}
+      <ConfirmDialog open={dialog?.kind === 'deleteSelected'} danger title={t('select.deleteTitle', { count: picked.length })}
+        confirmLabel={tc('action.delete')} onCancel={() => setDialog(null)}
+        onConfirm={() => void run(async () => { await deleteProjects(picked); setSelected(null); })}>
+        <p>{t('list.deleteText')}</p>
+      </ConfirmDialog>
+
+      <FolderSheets dialog={folderDialog} setDialog={setFolderDialog} folders={folders} openId={current?.id ?? null}
+        onOpen={openFolder} deleteText={t('folders.deleteText')}
+        onCreate={(name, parentId) => void run(() => createFolder(name, 'project', parentId))}
+        onRename={(id, name) => void run(() => renameFolder(id, name))}
+        onMove={(id, parentId) => void run(() => moveFolder(id, parentId))}
+        onDelete={(id) => void run(() => deleteFolder(id))} />
 
       <ConfirmDialog open={dialog?.kind === 'delete'} danger title={t('list.deleteTitle', { name: p?.name ?? '' })}
         confirmLabel={tc('action.delete')} onCancel={() => setDialog(null)}

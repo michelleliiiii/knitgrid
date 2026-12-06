@@ -20,6 +20,7 @@ import { openChart } from './designRoute';
 import { draftToSnapshot, emptyGaugeDraft, GaugePicker, type GaugeDraft } from './GaugePicker';
 import { decodeForImport, readImageFile, type DecodedImage } from './imageFile';
 import { RegionPicker } from './RegionPicker';
+import { choiceKey, findChoice, paletteLink, useYarnColorChoices } from '../library/yarnChoice';
 
 const STEPS = ['image', 'region', 'size', 'colors', 'gauge', 'finish'] as const;
 type Step = (typeof STEPS)[number];
@@ -27,6 +28,7 @@ const digits = (max: number) => (v: string) => v.replace(/\D/g, '').slice(0, max
 const WHITE = 0xffffff;
 
 /** Colors after reduction, each optionally linked to a yarn (IMP-05). */
+/** yarnIds[i]: the chosen yarn color as "yarnId/colorId" (see ui/library/yarnChoice). */
 interface Colors extends Reduced { yarnIds: (string | undefined)[] }
 
 function hasTransparency(img: DecodedImage, r: Region): boolean {
@@ -62,7 +64,8 @@ function RegionThumb({ image, region, size }: { image: DecodedImage; region: Reg
 export function PixelImportWizard({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('design');
   const { t: tc } = useTranslation('common');
-  const { yarns, gauges, addChart } = useLibrary();
+  const { gauges, addChart } = useLibrary();
+  const choices = useYarnColorChoices();
   const toast = useToast((s) => s.show);
   const [step, setStep] = useState<Step>('image');
   const [file, setFile] = useState<File | null>(null);
@@ -73,7 +76,7 @@ export function PixelImportWizard({ onClose }: { onClose: () => void }) {
   const [cols, setCols] = useState('');
   const [rows, setRows] = useState('');
   const [mode, setMode] = useState<SampleMode>('center');
-  const [maxColors, setMaxColors] = useState('6');
+  const [maxColors, setMaxColors] = useState('');
   const [colors, setColors] = useState<Colors | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const [background, setBackground] = useState(0);
@@ -85,6 +88,7 @@ export function PixelImportWizard({ onClose }: { onClose: () => void }) {
 
   const w = Number(cols), h = Number(rows);
   const n = type === 'double-knitting' ? DK_PALETTE_SIZE : Math.max(MIN_PALETTE_SIZE, Math.min(MAX_PALETTE_SIZE, Number(maxColors) || 0));
+  const maxColorsBad = type === 'simple' && (maxColors === '' || Number(maxColors) < MIN_PALETTE_SIZE || Number(maxColors) > MAX_PALETTE_SIZE);
   const suggestion = useMemo(() => (image ? suggestSize(image, region) : null), [image, region]);
   const snap = draftToSnapshot(gauge, gauges);
   const canKeepImage = file !== null && /^image\/(png|jpeg)$/.test(file.type);
@@ -98,9 +102,9 @@ export function PixelImportWizard({ onClose }: { onClose: () => void }) {
     setImage(img);
     const whole = { x: 0, y: 0, width: img.width, height: img.height };
     setRegion(whole);
-    const s = suggestSize(img, whole);
-    setCols(String(Math.min(MAX_CHART_WIDTH, s?.cols ?? Math.min(img.width, 60))));
-    setRows(String(Math.min(MAX_CHART_HEIGHT, s?.rows ?? Math.round(Math.min(img.width, 60) * img.height / img.width))));
+    // Owner 2026-12-06: size and number of colors are typed by the user; the detected size is only offered.
+    setCols('');
+    setRows('');
     setName(f.name.replace(/\.[^.]+$/, '').slice(0, 80));
   };
 
@@ -129,10 +133,10 @@ export function PixelImportWizard({ onClose }: { onClose: () => void }) {
 
   const mapYarn = (i: number, yarnId: string) => {
     if (!colors) return;
-    const y = yarns.find((x) => x.id === yarnId);
+    const y = findChoice(choices, yarnId);
     const palette = [...colors.palette];
     const yarnIds = [...colors.yarnIds];
-    if (y) { palette[i] = hexToRgb(y.colorHex); yarnIds[i] = y.id; } else yarnIds[i] = undefined;
+    if (y) { palette[i] = hexToRgb(y.color.hex); yarnIds[i] = yarnId; } else yarnIds[i] = undefined;
     const same = y ? palette.findIndex((c, k) => k !== i && c === palette[i]) : -1;
     if (same >= 0) {
       const m = mergeColors({ palette, indexes: colors.indexes }, i, same);
@@ -148,7 +152,8 @@ export function PixelImportWizard({ onClose }: { onClose: () => void }) {
     image: image ? null : t('import.image.choose'),
     region: null,
     size: w < 1 || h < 1 ? t('wizard.size.enter')
-      : w > MAX_CHART_WIDTH || h > MAX_CHART_HEIGHT ? t('wizard.size.tooLarge', { w: MAX_CHART_WIDTH, h: MAX_CHART_HEIGHT }) : null,
+      : w > MAX_CHART_WIDTH || h > MAX_CHART_HEIGHT ? t('wizard.size.tooLarge', { w: MAX_CHART_WIDTH, h: MAX_CHART_HEIGHT })
+        : maxColorsBad ? t('import.size.maxColorsError', { min: MIN_PALETTE_SIZE, max: MAX_PALETTE_SIZE }) : null,
     colors: colorsProblem,
     gauge: snap ? null : t('wizard.gauge.incomplete'),
     finish: name.trim() ? null : t('wizard.name.required'),
@@ -161,8 +166,8 @@ export function PixelImportWizard({ onClose }: { onClose: () => void }) {
     setBusy(true);
     try {
       const palette: PaletteColor[] = colors.palette.map((rgb, i) => {
-        const y = colors.yarnIds[i] ? yarns.find((x) => x.id === colors.yarnIds[i]) : undefined;
-        return { id: i, hex: rgbToHex(rgb), ...(y ? { yarnId: y.id, name: y.name } : {}) };
+        const y = colors.yarnIds[i] ? findChoice(choices, colors.yarnIds[i]!) : undefined;
+        return { id: i, hex: rgbToHex(rgb), ...(y ? paletteLink(y) : {}) };
       });
       const base = createChart({ id: newId(), now: nowIso() }, {
         name: name.trim(), type, width: w, height: h, gauge: snap, palette, backgroundColorId: background,
@@ -258,7 +263,8 @@ export function PixelImportWizard({ onClose }: { onClose: () => void }) {
             options={[{ value: 'center', label: t('import.size.center') }, { value: 'common', label: t('import.size.common') }]} />
           {type === 'simple'
             ? <TextField label={t('import.size.maxColors')} hint={t('import.size.maxColorsHint', { max: MAX_PALETTE_SIZE })} value={maxColors}
-                inputMode="decimal" maxLength={2} normalize={digits(2)} onChange={setMaxColors} />
+                inputMode="decimal" maxLength={2} normalize={digits(2)} onChange={setMaxColors}
+                error={maxColors !== '' && maxColorsBad ? t('import.size.maxColorsError', { min: MIN_PALETTE_SIZE, max: MAX_PALETTE_SIZE }) : null} />
             : <p className="kg-note">{t('import.size.dkTwo')}</p>}
         </>
       )}
@@ -282,11 +288,11 @@ export function PixelImportWizard({ onClose }: { onClose: () => void }) {
                   <span className="kg-swatch" style={{ background: rgbToHex(c) }} aria-hidden="true" />
                 </button>
                 <span className="kg-import-color__hex">{rgbToHex(c)}</span>
-                {yarns.length > 0 && (
+                {choices.length > 0 && (
                   <select className="kg-input kg-import-color__yarn" value={colors.yarnIds[i] ?? ''} aria-label={t('import.colors.yarn')}
                     onChange={(e) => mapYarn(i, e.target.value)}>
                     <option value="">{t('import.colors.noYarn')}</option>
-                    {yarns.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}
+                    {choices.map((c) => <option key={choiceKey(c.yarn.id, c.color.id)} value={choiceKey(c.yarn.id, c.color.id)}>{c.label}</option>)}
                   </select>
                 )}
                 <label className="kg-import-color__bg">

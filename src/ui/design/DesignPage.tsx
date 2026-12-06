@@ -23,13 +23,12 @@ function DesignHome() {
 
   return (
     <Page title={t('page.title')}>
-      <div className="kg-stack">
-        <div className="kg-actions kg-actions--row">
+      <ChartsView actions={(
+        <div className="kg-actions kg-actions--row kg-design-actions">
           <button type="button" className="kg-btn kg-btn--primary" onClick={() => setCreating(true)}>{t('home.newChart')}</button>
           <button type="button" className="kg-btn" onClick={() => setImporting(true)}>{t('home.importPixelArt')}</button>
         </div>
-        <ChartsView />
-      </div>
+      )} />
       {creating && <NewChartWizard onClose={() => setCreating(false)} />}
       {importing && <PixelImportWizard onClose={() => setImporting(false)} />}
     </Page>

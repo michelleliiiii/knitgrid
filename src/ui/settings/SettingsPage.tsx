@@ -75,10 +75,6 @@ export function SettingsPage() {
             label={t('general.keepAwake')} checked={settings.keepAwake} hint={t('general.keepAwakeHint')}
             onChange={(keepAwake) => void save({ keepAwake })}
           />
-          <Toggle
-            label={t('general.autoAdvance')} checked={settings.autoAdvance} hint={t('general.autoAdvanceHint')}
-            onChange={(autoAdvance) => void save({ autoAdvance })}
-          />
         </section>
 
         <section className="kg-card">

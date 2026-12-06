@@ -2,25 +2,34 @@
 // return new objects and never mutate their input.
 
 import type {
-  Chart, ChartSnapshot, EntityByKind, EntityKind, Gauge, GaugeSnapshot, KnitProject, PaletteColor, UUID,
+  Chart, ChartSnapshot, EntityByKind, EntityKind, Folder, Gauge, GaugeSnapshot, KnitProject, PaletteColor, UUID,
 } from '../model/types';
 
 /** Kinds that other entities refer to. */
 export type RefKind = 'yarn' | 'gauge' | 'folder' | 'chart';
 
-/** incoming id -> final local id, per kind. Ids not in a map stay unchanged. */
-export type Remap = Record<RefKind, Map<UUID, UUID>>;
+/**
+ * incoming id -> final local id, per kind. Ids not in a map stay unchanged.
+ * yarnColor: incoming yarn color id -> the local yarn's color with the same hex,
+ * for yarns merged into a local yarn (schema 2).
+ */
+export type Remap = Record<RefKind | 'yarnColor', Map<UUID, UUID>>;
 
 export function emptyRemap(): Remap {
-  return { yarn: new Map(), gauge: new Map(), folder: new Map(), chart: new Map() };
+  return { yarn: new Map(), gauge: new Map(), folder: new Map(), chart: new Map(), yarnColor: new Map() };
 }
 
-function map(remap: Remap, kind: RefKind, id: UUID): UUID {
+function map(remap: Remap, kind: RefKind | 'yarnColor', id: UUID): UUID {
   return remap[kind].get(id) ?? id;
 }
 
 function palette(remap: Remap, colors: PaletteColor[]): PaletteColor[] {
-  return colors.map((c) => (c.yarnId === undefined ? c : { ...c, yarnId: map(remap, 'yarn', c.yarnId) }));
+  return colors.map((c) => {
+    if (c.yarnId === undefined) return c;
+    const out: PaletteColor = { ...c, yarnId: map(remap, 'yarn', c.yarnId) };
+    if (c.yarnColorId !== undefined) out.yarnColorId = map(remap, 'yarnColor', c.yarnColorId);
+    return out;
+  });
 }
 
 function gaugeSnapshot(remap: Remap, g: GaugeSnapshot): GaugeSnapshot {
@@ -64,6 +73,8 @@ export function rewriteProject(p: KnitProject, remap: Remap): KnitProject {
     gaugeId: p.gaugeId === null ? null : map(remap, 'gauge', p.gaugeId),
   };
   if (p.gauge !== undefined) out.gauge = gaugeSnapshot(remap, p.gauge);
+  if (p.folderId !== undefined) out.folderId = map(remap, 'folder', p.folderId);
+  if (p.yarnColorIds !== undefined) out.yarnColorIds = [...new Set(p.yarnColorIds.map((id) => map(remap, 'yarnColor', id)))];
   return out;
 }
 
@@ -72,6 +83,10 @@ export function rewriteReferences<K extends EntityKind>(kind: K, e: EntityByKind
     case 'gauge': return rewriteGauge(e as Gauge, remap) as EntityByKind[K];
     case 'chart': return rewriteChart(e as Chart, remap) as EntityByKind[K];
     case 'project': return rewriteProject(e as KnitProject, remap) as EntityByKind[K];
-    default: return e; // yarns and folders refer to nothing
+    case 'folder': {
+      const f = e as Folder;
+      return (f.parentId === undefined ? f : { ...f, parentId: map(remap, 'folder', f.parentId) }) as EntityByKind[K];
+    }
+    default: return e; // yarns refer to nothing
   }
 }

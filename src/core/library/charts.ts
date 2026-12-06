@@ -1,6 +1,7 @@
 // Chart list and chart actions (LIB-03, LIB-04).
 
-import type { Chart, IsoDate, UUID } from '../model/types';
+import { childFolders, folderSubtree } from '../model/folders';
+import type { Chart, Folder, IsoDate, KnitProject, UUID } from '../model/types';
 
 export type ChartSort = 'date' | 'name';
 
@@ -50,9 +51,10 @@ export function renameChart(chart: Chart, name: string, now: IsoDate): Chart {
 /** LIB-05 list filter: every chart, the unfiled ones, or one folder's. */
 export type FolderFilter = 'all' | 'unfiled' | UUID;
 
-export function chartsInFolder<T extends Pick<Chart, 'folderId'>>(charts: readonly T[], filter: FolderFilter): T[] {
+/** Works for charts (folderId null = none) and projects (folderId absent = none). */
+export function chartsInFolder<T extends { folderId?: UUID | null | undefined }>(charts: readonly T[], filter: FolderFilter): T[] {
   if (filter === 'all') return [...charts];
-  if (filter === 'unfiled') return charts.filter((c) => c.folderId === null);
+  if (filter === 'unfiled') return charts.filter((c) => (c.folderId ?? null) === null);
   return charts.filter((c) => c.folderId === filter);
 }
 
@@ -61,9 +63,23 @@ export function moveChartToFolder(chart: Chart, folderId: UUID | null, now: IsoD
   return chart.folderId === folderId ? chart : { ...chart, folderId, updatedAt: now };
 }
 
-/** LIB-05: deleting a folder sends its charts back to Unfiled. Returns only the charts that changed. */
-export function unfileCharts(charts: readonly Chart[], folderId: UUID, now: IsoDate): Chart[] {
-  return charts.filter((c) => c.folderId === folderId).map((c) => ({ ...c, folderId: null, updatedAt: now }));
+/** Puts a project in a project folder (null = none; owner 2026-12-06). Unchanged when it is already there. */
+export function moveProjectToFolder(p: KnitProject, folderId: UUID | null, now: IsoDate): KnitProject {
+  if ((p.folderId ?? null) === folderId) return p;
+  const q: KnitProject = { ...p, updatedAt: now };
+  if (folderId === null) delete q.folderId;
+  else q.folderId = folderId;
+  return q;
+}
+
+/** Deleting a project folder moves its projects up to `to` (its parent; null = main list). Returns only the changed projects. */
+export function unfileProjects(projects: readonly KnitProject[], folderId: UUID, now: IsoDate, to: UUID | null = null): KnitProject[] {
+  return projects.filter((p) => p.folderId === folderId).map((p) => moveProjectToFolder(p, to, now));
+}
+
+/** LIB-05: deleting a folder moves its charts up to `to` (its parent; null = main list). Returns only the charts that changed. */
+export function unfileCharts(charts: readonly Chart[], folderId: UUID, now: IsoDate, to: UUID | null = null): Chart[] {
+  return charts.filter((c) => c.folderId === folderId).map((c) => ({ ...c, folderId: to, updatedAt: now }));
 }
 
 /** A folder renamed (outer spaces removed); check the name with checkFolderName first. */
@@ -74,9 +90,11 @@ export function renameFolder<F extends { name: string; updatedAt: IsoDate }>(fol
 
 export interface FolderEntry<F> {
   folder: F;
-  /** Charts in the folder. */
+  /** Charts (or projects) directly in the folder. */
   count: number;
-  /** Last edited: the newest of the folder itself and its charts. */
+  /** Folders directly inside it. */
+  folders: number;
+  /** Last edited: the newest of the folder, the folders inside it and their charts, at any level. */
   updatedAt: IsoDate;
 }
 
@@ -85,20 +103,28 @@ export interface FolderEntry<F> {
  * file system): each folder with its chart count and last-edited date, sorted
  * like the charts ('date' = last edited first, 'name' = alphabetical).
  */
-export function folderEntries<F extends { id: UUID; name: string; updatedAt: IsoDate }>(
+export function folderEntries<F extends Pick<Folder, 'id' | 'name' | 'updatedAt' | 'scope' | 'parentId'>>(
   folders: readonly F[],
-  charts: readonly Pick<Chart, 'folderId' | 'updatedAt'>[],
+  charts: readonly { folderId?: UUID | null | undefined; updatedAt: IsoDate }[],
   sort: ChartSort,
   compareNames: (a: string, b: string) => number = (a, b) => (a < b ? -1 : a > b ? 1 : 0),
+  /** Every folder of the list (folders inside folders); defaults to `folders`. */
+  all: readonly F[] = folders,
 ): FolderEntry<F>[] {
+  const byId = new Map(all.map((f) => [f.id, f]));
   const entries = folders.map((folder) => {
+    const tree = folderSubtree(all, folder.id);
     let count = 0, latest = folder.updatedAt;
+    for (const id of tree) {
+      const f = byId.get(id);
+      if (f && Date.parse(f.updatedAt) > Date.parse(latest)) latest = f.updatedAt;
+    }
     for (const c of charts) {
-      if (c.folderId !== folder.id) continue;
-      count++;
+      if (!c.folderId || !tree.has(c.folderId)) continue;
+      if (c.folderId === folder.id) count++;
       if (Date.parse(c.updatedAt) > Date.parse(latest)) latest = c.updatedAt;
     }
-    return { folder, count, updatedAt: latest };
+    return { folder, count, folders: childFolders(all, folder.id).length, updatedAt: latest };
   });
   return entries.sort((a, b) => {
     if (sort === 'name') return compareNames(a.folder.name, b.folder.name) || (a.folder.id < b.folder.id ? -1 : 1);

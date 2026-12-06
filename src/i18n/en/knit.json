@@ -116,7 +116,10 @@
     "finishConfirm": "Finish",
     "finishedToast": "Project finished",
     "restartHint": "Back to row 1; all done marks are cleared.",
-    "restartedToast": "Progress restarted"
+    "deleteProject": "Delete project",
+    "deleteHint": "The project and its progress are deleted. The chart in Design is not affected.",
+    "restartedToast": "Progress restarted",
+    "stitchLabel": "Stitches"
   },
   "tags": {
     "label": "Name",
@@ -175,5 +178,19 @@
     "finishText": "Congratulations! Do you want to add a note to the project — what you changed, the yarn left over, who it is for?",
     "finishPlaceholder": "Your notes",
     "finishSave": "Save note"
+  },
+  "folders": {
+    "back": "Projects",
+    "backLabel": "Back to all projects",
+    "count_one": "{{count}} project",
+    "count_other": "{{count}} projects",
+    "empty": "This folder is empty. To add a project, use the project’s ⋯ → Move to folder…",
+    "deleteText": "The projects and folders in it are not deleted; they move up one level."
+  },
+  "select": {
+    "moveTitle_one": "Move {{count}} project to",
+    "moveTitle_other": "Move {{count}} projects to",
+    "deleteTitle_one": "Delete {{count}} project?",
+    "deleteTitle_other": "Delete {{count}} projects?"
   }
 }

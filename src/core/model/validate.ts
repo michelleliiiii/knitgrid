@@ -12,7 +12,7 @@ import {
 import { isHexColor } from './color';
 import { isAssetId, isIsoDate, isUuid } from './ids';
 import {
-  CHART_TYPES, CONSTRUCTIONS, LANGUAGES, LENGTH_UNITS, SKEIN_LENGTH_UNITS, START_SIDES, STITCH_TYPES, THEMES, VIEW_MODES,
+  CHART_TYPES, CONSTRUCTIONS, FOLDER_SCOPES, LANGUAGES, LENGTH_UNITS, SKEIN_LENGTH_UNITS, START_SIDES, STITCH_TYPES, THEMES, VIEW_MODES,
   type AppSettings, type Chart, type ChartType, type Folder, type Gauge, type KnitProject, type Yarn,
 } from './types';
 
@@ -142,6 +142,7 @@ function checkPalette(c: Checker, o: Obj, path: string, type: ChartType | undefi
       hexes.add(h);
     }
     c.uuid(color, 'yarnId', cp, { optional: true });
+    c.uuid(color, 'yarnColorId', cp, { optional: true });
     c.string(color, 'name', cp, { optional: true });
   });
   if (c.number(o, 'backgroundColorId', path, { min: MIN_PALETTE_ID, max: MAX_PALETTE_ID, integer: true })) {
@@ -181,8 +182,19 @@ export function validateYarn(v: unknown): ValidationIssue[] {
   c.base(v, '');
   c.string(v, 'name', '', { nonEmpty: true });
   c.string(v, 'weight', '');
-  c.hex(v, 'colorHex', '');
-  c.string(v, 'colorName', '', { optional: true });
+  if (!Array.isArray(v.colors) || v.colors.length === 0) c.add('colors', v.colors === undefined ? 'required' : 'type');
+  else {
+    const ids = new Set<unknown>();
+    v.colors.forEach((color: unknown, i) => {
+      const p = join('colors', i);
+      if (!c.object(color, p)) return;
+      c.uuid(color, 'id', p);
+      if (ids.has(color.id)) c.add(join(p, 'id'), 'duplicateId');
+      ids.add(color.id);
+      c.hex(color, 'hex', p);
+      c.string(color, 'name', p, { optional: true });
+    });
+  }
   c.string(v, 'notes', '', { optional: true });
   // Skein length and weight: all three or none.
   const skein = [v.skeinLength, v.skeinLengthUnit, v.skeinGrams].filter((x) => x !== undefined).length;
@@ -212,6 +224,8 @@ export function validateFolder(v: unknown): ValidationIssue[] {
   if (!c.object(v, '')) return c.issues;
   c.base(v, '');
   c.string(v, 'name', '', { nonEmpty: true });
+  if (v.scope !== undefined) c.enumValue(v, 'scope', '', FOLDER_SCOPES);
+  c.uuid(v, 'parentId', '', { optional: true });
   return c.issues;
 }
 
@@ -304,6 +318,10 @@ export function validateKnitProject(v: unknown): ValidationIssue[] {
   }
   if (!Array.isArray(v.yarnIds)) c.add('yarnIds', v.yarnIds === undefined ? 'required' : 'type');
   else v.yarnIds.forEach((id, i) => { if (!isUuid(id)) c.add(join('yarnIds', i), 'uuid'); });
+  if (v.yarnColorIds !== undefined) {
+    if (!Array.isArray(v.yarnColorIds)) c.add('yarnColorIds', 'type');
+    else v.yarnColorIds.forEach((id, i) => { if (!isUuid(id)) c.add(join('yarnColorIds', i), 'uuid'); });
+  }
   c.uuid(v, 'gaugeId', '', { nullable: true });
   if (v.gauge !== undefined) checkGaugeSnapshot(c, v.gauge, 'gauge');
   c.enumValue(v, 'construction', '', CONSTRUCTIONS);
@@ -336,6 +354,7 @@ export function validateKnitProject(v: unknown): ValidationIssue[] {
     if (okFrom && okTo && (tag.fromRow as number) > (tag.toRow as number)) c.add(p, 'tagRange');
     if (tag.open !== undefined) c.boolean(tag, 'open', p);
   });
+  c.uuid(v, 'folderId', '', { optional: true });
   if (v.rowNotes !== undefined) {
     if (!Array.isArray(v.rowNotes)) c.add('rowNotes', 'type');
     else v.rowNotes.forEach((note: unknown, i) => {

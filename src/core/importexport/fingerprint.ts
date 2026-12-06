@@ -42,12 +42,15 @@ export function normalizeNeedleSize(size: string): string {
 }
 
 const paletteFields = (p: PaletteColor[]) =>
-  p.map((c) => ({ id: c.id, hex: c.hex.toUpperCase(), yarnId: c.yarnId ?? null }));
+  p.map((c) => ({ id: c.id, hex: c.hex.toUpperCase(), yarnId: c.yarnId ?? null, yarnColorId: c.yarnColorId ?? null }));
+
+/** A yarn's colors as a sorted list of hex values (color ids and names left out). */
+const yarnHexes = (y: Yarn) => [...new Set(y.colors.map((c) => c.hex.toUpperCase()))].sort();
 
 // ---------------------------------------------------------------- fingerprints
 
 function yarnFields(y: Yarn) {
-  return { name: normalizeName(y.name), weight: y.weight.trim(), colorHex: y.colorHex.toUpperCase() };
+  return { name: normalizeName(y.name), weight: y.weight.trim(), colors: yarnHexes(y) };
 }
 
 function gaugeFields(g: Gauge) {
@@ -66,7 +69,13 @@ function gaugeFields(g: Gauge) {
  * folder only when their names match exactly (case-sensitive, outer spaces ignored).
  */
 function folderFields(f: Folder) {
-  return { name: folderNameKey(f.name) };
+  // A chart folder and a project folder with the same name are different folders.
+  // Folders inside folders: the same name in another parent is another folder.
+  return {
+    name: folderNameKey(f.name),
+    ...(f.scope === undefined ? {} : { scope: f.scope }),
+    ...(f.parentId === undefined ? {} : { parentId: f.parentId }),
+  };
 }
 
 function chartFields(c: Chart) {
@@ -148,7 +157,7 @@ export function fingerprint<K extends EntityKind>(kind: K, entity: EntityByKind[
 export function nearMatchKey<K extends EntityKind>(kind: K, entity: EntityByKind[K]): string | null {
   if (kind === 'yarn') {
     const y = entity as Yarn;
-    return `${normalizeName(y.name)}|${y.colorHex.toUpperCase()}`;
+    return `${normalizeName(y.name)}|${yarnHexes(y).join(',')}`;
   }
   if (kind === 'project') {
     const p = entity as KnitProject;
