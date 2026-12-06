@@ -12,6 +12,8 @@ import type { Chart, PaletteColor, PlacedChart } from '../../core/model/types';
 import { useEditor } from '../../state/editorStore';
 import { newId } from '../../state/ids';
 import { useTools } from '../../state/toolStore';
+import { mergeDown, mergeObject } from '../../core/compose/flatten';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Sheet } from '../components/Sheet';
 import { TextField } from '../components/fields';
 import { useToast } from '../components/Toast';
@@ -62,6 +64,7 @@ export function LayerSheet({ chart, onClose }: { chart: Chart; onClose: () => vo
   const setActive = useTools((s) => s.setActiveObject);
   const active = chart.objects.find((o) => o.id === activeId) ?? null;
   const [name, setName] = useState<{ id: string; text: string } | null>(null);
+  const [merging, setMerging] = useState<'all' | 'one' | null>(null);
   const [tile, setTile] = useState({ across: '3', down: '1', gapX: '0', gapY: '0' });
 
   const apply = (r: OpResult): boolean => {
@@ -76,6 +79,18 @@ export function LayerSheet({ chart, onClose }: { chart: Chart; onClose: () => vo
   const nameText = name && name.id === active?.id ? name.text : active?.name ?? '';
   const tileNums = { across: count(tile.across, 1, 50), down: count(tile.down, 1, 50), gapX: count(tile.gapX, 0, 500), gapY: count(tile.gapY, 0, 2000) };
   const tileOk = Object.values(tileNums).every((v) => v !== null) && (tileNums.across! > 1 || tileNums.down! > 1);
+
+  const anyVisible = chart.objects.some((o) => o.visible);
+  const merge = () => {
+    const c = current();
+    const r = merging === 'one' && active ? mergeObject(c, active.id) : mergeDown(c);
+    setMerging(null);
+    if (apply(r)) {
+      if (merging === 'one' || (active && active.visible)) setActive(null);
+      toast(t('objects.merged'));
+      onClose();
+    }
+  };
 
   return (
     <Sheet open title={t('objects.layersTitle')} onClose={onClose}>
@@ -101,6 +116,22 @@ export function LayerSheet({ chart, onClose }: { chart: Chart; onClose: () => vo
             </li>
           ))}
         </ul>
+      )}
+
+      {list.length > 0 && (
+        <div className="kg-layer-actions">
+          <p className="kg-tool-options__label">{t('objects.mergeTitle')}</p>
+          <div className="kg-actions kg-actions--wrap">
+            <button type="button" className="kg-btn kg-btn--small" disabled={!anyVisible} onClick={() => setMerging('all')}>{t('objects.mergeAll')}</button>
+            {active && <button type="button" className="kg-btn kg-btn--small" onClick={() => setMerging('one')}>{t('objects.mergeOne')}</button>}
+          </div>
+        </div>
+      )}
+      {merging && (
+        <ConfirmDialog open title={merging === 'all' ? t('objects.mergeAllTitle') : t('objects.mergeOneTitle', { name: active?.name ?? '' })}
+          confirmLabel={t('objects.mergeConfirm')} onCancel={() => setMerging(null)} onConfirm={merge}>
+          <p>{merging === 'all' ? t('objects.mergeAllText') : t('objects.mergeOneText')}</p>
+        </ConfirmDialog>
       )}
 
       {active && (

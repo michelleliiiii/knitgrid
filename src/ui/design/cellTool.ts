@@ -13,7 +13,7 @@ import { boxFrom } from '../../core/chart/shapes';
 import { useSelection } from '../../state/selectionStore';
 import { moveObject, objectAt, objectPaintValue, setObjectCells } from '../../core/compose/arrange';
 import type { Size } from '../../core/chart/geometry';
-import { TRANSPARENT } from '../../core/model/constants';
+import { NO_STITCH, TRANSPARENT } from '../../core/model/constants';
 import { flatten } from '../../core/compose/flatten';
 import { fillIndices } from '../../core/chart/fill';
 import type { Point } from '../../core/chart/geometry';
@@ -81,9 +81,29 @@ export function createCellTool(
   };
   /** Shows base cells being edited, with the inserted charts still on top (CMP-13). */
   const show = (c: Chart, cells: Uint8Array, changed?: ArrayLike<number>) => {
-    if (c.objects.some((o) => o.visible)) controls()?.showCells(flatten({ ...c, cells }));
-    else controls()?.showCells(cells, changed);
+    if (!c.objects.some((o) => o.visible)) { controls()?.showCells(cells, changed); return; }
+    if (!changed) { controls()?.showCells(flatten({ ...c, cells })); return; }
+    // Fast path for strokes (170 × 800 with many objects): only the changed cells,
+    // each shown as the object on top of it, or the new base value.
+    const cover = coverOf(c);
+    const out = displayed(c);
+    for (let k = 0; k < changed.length; k++) {
+      const i = changed[k]!;
+      out[i] = cells[i] === NO_STITCH || cover[i] === TRANSPARENT ? cells[i]! : cover[i]!;
+    }
+    controls()?.showCells(out, changed);
   };
+  /** Per chart: what the visible objects paint at each cell (TRANSPARENT = nothing), and a display buffer. */
+  let coverCache: { chart: Chart; cover: Uint8Array; out: Uint8Array } | null = null;
+  const ensureCover = (c: Chart) => {
+    if (coverCache?.chart !== c) {
+      const cover = flatten({ ...c, cells: new Uint8Array(c.cells.length).fill(TRANSPARENT) });
+      coverCache = { chart: c, cover, out: flatten(c).slice() };
+    }
+    return coverCache;
+  };
+  const coverOf = (c: Chart) => ensureCover(c).cover;
+  const displayed = (c: Chart) => ensureCover(c).out;
   /**
    * What painting acts on (CMP-08): the chart's own cells, or the chosen inserted
    * chart's cells (painting the background color there makes cells see-through;

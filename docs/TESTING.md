@@ -190,3 +190,31 @@ fingers, not a desktop browser.
 | 20 | Settings (Home Screen app): Storage comes before Backup and says the data stays in the app until you remove it; no "Install on iPhone" box; Backup is one box with reminder, Back up and Restore | |
 | 21 | Settings in Safari (not the Home Screen app): Storage explains browser clean-up, weekly backups and shows your reminder setting | |
 
+
+## Phase 3 test (S2; exit: works on the PC, workable on the phone)
+
+**A. On the PC (scenario S2)**
+
+| # | Do | Expect | OK? |
+|---|---|---|---|
+| 1 | Design → New chart: Simple, 170 × 800 | Opens; zoom and pan are smooth | |
+| 2 | Make three small charts (e.g. a heart, a star, a border, without missing stitches) | They appear in the Library | |
+| 3 | Open the 170 × 800 chart → Insert → Chart → Add chart… and insert each small chart two or three times | Each copy lands in the middle of the view; names get " (1)", " (2)"; new colors are listed before they are added | |
+| 4 | Drag copies around; use the arrow keys (Shift = 5 cells) | Moves smoothly cell by cell; a copy never leaves the chart completely | |
+| 5 | Layers → rotate and flip a copy; Repeat one 4 across with gap 2 | Thumbnails change; copies appear in a row | |
+| 6 | Overlap two copies of different colors | Crossed cells appear; the bar shows "N cells where inserted charts disagree"; Next jumps to each one | |
+| 7 | Resolve: move one away, or hide it, or put it at the back | The count goes down / the bar disappears | |
+| 8 | Layers → Merge all shown → Merge | The chart looks exactly the same; the list is empty (hidden ones stay) | |
+| 9 | Undo once | All inserted charts are back as before the merge | |
+| 10 | Redo, then draw an extra pattern with the Pen | Drawing stays smooth | |
+
+**B. On the phone**
+
+| # | Do | Expect | OK? |
+|---|---|---|---|
+| 11 | Same chart (or a 45 × 45 one): insert a chart, drag it with one finger, pinch to zoom | Drag moves the chart; two fingers still zoom | |
+| 12 | Hold an arrow button | Keeps moving | |
+| 13 | Layers sheet: every button reachable without sideways scrolling | | |
+| 14 | Draw on it → paint with the background color | Those cells become see-through | |
+| 15 | Conflict bar → Next | Zooms to the conflicting cells | |
+| 16 | Layers → Merge this one | Only that chart is merged; Undo brings it back | |

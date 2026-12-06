@@ -11,7 +11,7 @@ import { useSettings } from '../../state/settingsStore';
 import { editTargetObject, useTools } from '../../state/toolStore';
 import { useSelection } from '../../state/selectionStore';
 import { NO_MIRROR } from '../../core/chart/mirror';
-import { flatten } from '../../core/compose/flatten';
+import { conflictCells, flatten, nextConflict } from '../../core/compose/flatten';
 import { nudgeActive } from './ObjectOptions';
 import { ChartCanvas } from '../canvas/ChartCanvas';
 import { Page } from '../components/Page';
@@ -54,6 +54,9 @@ export function EditorScreen({ chartId }: { chartId: string }) {
   // Colors only for tools that paint (owner's request): not Select, Mirror, Transform, Insert → Image or Chart.
   const showPalette = (tool === 'pen' || tool === 'fill' || tool === 'eyedropper' || tool === 'insert') && !adjustImage && !objectsMode;
   // What is knitted: the chart's own cells with the inserted charts on top (CMP-13).
+  // CMP-10: cells where visible inserted charts disagree, marked on the chart.
+  const conflicts = useMemo(() => (chart ? conflictCells(chart) : new Uint32Array(0)), [chart]);
+  const [conflictAt, setConflictAt] = useState<number | null>(null);
   const shown = useMemo(() => (chart && chart.objects.some((o) => o.visible) ? { ...chart, cells: flatten(chart) } : chart), [chart]);
   // CMP-08: the inserted chart that painting tools act on (its frame stays visible), or null = the chart itself.
   const editTarget = chart ? editTargetObject(chart.objects, { editObject, activeObjectId }) : null;
@@ -118,6 +121,13 @@ export function EditorScreen({ chartId }: { chartId: string }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const nextConflictCell = () => {
+    const i = nextConflict(conflicts, conflictAt);
+    if (i === null || !chart) return;
+    setConflictAt(i);
+    editorCanvas.current?.focusCell({ x: i % chart.width, y: Math.floor(i / chart.width) });
+  };
+
   const back = () => { void useEditor.getState().close(); closeChartRoute(); };
 
   if (!exists) {
@@ -168,7 +178,7 @@ export function EditorScreen({ chartId }: { chartId: string }) {
         <ChartCanvas
           ref={(c) => { editorCanvas.current = c; }} chart={shown} aspect={cellAspect(chart.gauge)} guideThickness={guideThickness}
           onCell={setCell} onZoom={setZoom} tool={editorCellTool} selection={tool === 'select' ? selection : null} mirror={mirror} mirrorActive={tool === 'mirror'}
-          image={chart.referenceImage} imageActive={adjustImage} objectFrame={activeObject} label={t('editor.previewLabel', { name: chart.name })}
+          image={chart.referenceImage} imageActive={adjustImage} objectFrame={activeObject} conflicts={conflicts} label={t('editor.previewLabel', { name: chart.name })}
         />
         <div className="kg-zoom kg-zoom--floating" role="group" aria-label={t('editor.zoom.label')}>
           <button type="button" className="kg-btn kg-btn--small" onClick={() => editorCanvas.current?.zoomOut()} aria-label={t('editor.zoom.out')}>−</button>
@@ -196,6 +206,12 @@ export function EditorScreen({ chartId }: { chartId: string }) {
             <button type="button" className="kg-btn kg-btn--small" onClick={() => useTools.getState().setEditObject(false)}>
               {t('objects.backToBase')}
             </button>
+          </div>
+        )}
+        {objectsMode && conflicts.length > 0 && (
+          <div className="kg-conflicts" role="status">
+            <span className="kg-conflicts__text">{t('objects.conflicts', { count: conflicts.length })}</span>
+            <button type="button" className="kg-btn kg-btn--small" onClick={nextConflictCell}>{t('objects.nextConflict')}</button>
           </div>
         )}
         <ToolOptions chart={chart} />

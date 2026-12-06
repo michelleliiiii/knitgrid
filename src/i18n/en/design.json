@@ -345,6 +345,18 @@
     "draw": "Draw on it",
     "drawingOn": "Drawing on “{{name}}”",
     "drawingOnLocked": "“{{name}}” is locked",
-    "backToBase": "Draw on main chart"
+    "backToBase": "Draw on main chart",
+    "conflicts_one": "{{count}} cell where inserted charts disagree",
+    "conflicts_other": "{{count}} cells where inserted charts disagree",
+    "nextConflict": "Next",
+    "mergeTitle": "Merge into the chart",
+    "mergeAll": "Merge all shown",
+    "mergeOne": "Merge this one",
+    "mergeAllTitle": "Merge all shown inserted charts?",
+    "mergeOneTitle": "Merge “{{name}}”?",
+    "mergeAllText": "They are painted into the chart and removed from this list; hidden ones stay. Where they overlap, the one on top wins; missing stitches stay missing. You can undo this.",
+    "mergeOneText": "It is painted into the chart and removed from this list. Missing stitches stay missing. You can undo this.",
+    "mergeConfirm": "Merge",
+    "merged": "Merged into the chart."
   }
 }

@@ -347,3 +347,7 @@
 .kg-tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--kg-space-2); margin-bottom: var(--kg-space-2); }
 .kg-edit-target { display: flex; align-items: center; gap: var(--kg-space-2); padding: 4px var(--kg-space-2); border-radius: 8px; background: var(--kg-accent); color: var(--kg-accent-contrast); }
 .kg-edit-target__text { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Conflicts (CMP-10) */
+.kg-conflicts { display: flex; align-items: center; gap: var(--kg-space-2); padding: 4px var(--kg-space-2); border-radius: 8px; border: 1px solid var(--kg-danger); }
+.kg-conflicts__text { flex: 1; min-width: 0; font-size: 14px; }

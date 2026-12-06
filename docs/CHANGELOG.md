@@ -13,6 +13,21 @@
   reminder banner still uses the stored interval (default 7 days).
 - Install box renamed "Add KnitGrid to the Home Screen on iPhone".
 
+### Step 3.4: conflicts, merge, speed
+
+- Conflict cells (visible inserted charts with different colors on the same
+  cell) are crossed and outlined in black and white on the chart; in
+  Insert → Chart a bar counts them and **Next** centres the view on the next
+  one, zooming in to at least 100 % (CMP-10).
+- Layers → "Merge into the chart": **Merge all shown** (hidden ones stay) and
+  **Merge this one**, each with a confirmation and one undo step; missing
+  stitches stay missing (CMP-11, CMP-12, A-18).
+- Speed (170 × 800, 150 inserted charts, in the browser): dragging an inserted
+  chart ≈ 0.2 ms per move; Pen over the chart ≈ 0.05 ms per move (only the
+  changed cells are redrawn, with the inserted charts kept on top); merge
+  < 1 ms.
+- Phase 3 test steps in TESTING.md.
+
 ### Step 3.3: layers and edit target
 
 - Insert → Chart has a **Layers** button (owner): the list of inserted charts,
