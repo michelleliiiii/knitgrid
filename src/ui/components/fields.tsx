@@ -41,20 +41,20 @@ interface TextProps {
   normalize?: ((text: string) => string) | undefined;
 }
 
-export function TextField({ label, value, onChange, hint, error, placeholder, multiline, maxLength = 200, inputMode, autoFocus, suffix, normalize }: TextProps) {
+export function TextField({ label, value, onChange, hint, error, placeholder, multiline, maxLength, inputMode, autoFocus, suffix, normalize }: TextProps) {
   const change = (text: string) => onChange(normalize ? normalize(text) : text);
   return (
     <Field label={label} hint={hint} error={error ?? null}>
       {(id, describedBy) => multiline ? (
         <textarea
           id={id} className="kg-input kg-input--multiline" value={value} placeholder={placeholder}
-          maxLength={2000} rows={3} aria-describedby={describedBy} aria-invalid={!!error}
+          maxLength={maxLength ?? 2000} rows={3} autoFocus={autoFocus} aria-describedby={describedBy} aria-invalid={!!error}
           onChange={(e) => onChange(e.target.value)}
         />
       ) : (
         <div className="kg-input-wrap">
           <input
-            id={id} className="kg-input" type="text" value={value} placeholder={placeholder} maxLength={maxLength}
+            id={id} className="kg-input" type="text" value={value} placeholder={placeholder} maxLength={maxLength ?? 200}
             inputMode={inputMode} autoComplete="off" autoFocus={autoFocus}
             aria-describedby={describedBy} aria-invalid={!!error}
             onChange={(e) => change(e.target.value)}

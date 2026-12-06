@@ -320,15 +320,19 @@ Use a big chart (for example the 170 × 800 one) and a small one (15 × 15).
 ## Phase 5 test (all extras; iPhone unless noted)
 
 Tags and row counter (5.2)
-1. Open a chart project. Tag button (next to the gear) → type "Heart" → Start: the tag
-   starts at the current row. Close the sheet, tap Next a few times: a "Heart" chip sits
-   under the row counter and a bar beside the chart grows with each row.
+1. Open a chart project. Tag button (next to the gear) opens **Tags & notes** → + Add →
+   "Tag from row N" → type "Heart" → Save. Close the sheet, tap Next a few times: a "Heart"
+   chip sits under the row counter and a bar beside the chart grows with each row.
 2. Tag button again: "Heart · Rows 1–4 (open)" → "Close at row 4". Tap the tag: change
    its name, give it a color, change the rows, Save; the bar follows. Try "Add a tag with
    rows…" for rows 8–12. Delete one tag.
-3. Knit → New project with "No chart": big − Row +. Tap + a few times, write a note.
-   Gear → Total rows 40 → Save: "of 40" appears. Close and reopen the app: row, total
-   and note are kept. The project list shows "Flat · Row 3 / 40 · 5 %".
+3. Knit → New project with "No chart": big − Row +, and under it **Tags & notes** with
+   + Add. Add → "Note at row 1" → "Cast on 64" → Save: the note is in the list and shown
+   as a highlighted line while you are on row 1; tap + and it disappears, − brings it back.
+   Add a tag the same way. Tap a note: change its text or row, or delete it.
+   Gear → Total rows 40 → Save: "of 40" appears. Gear → Project notes: write something,
+   Save, reopen the gear: it is kept. Close and reopen the app: row, total, tags and notes
+   are kept. The project list shows "Flat · Row 3 / 40 · 5 %".
 
 Stockinette preview (5.3)
 4. Open a chart in Design → Preview button (top right): V stitches in true proportions.
@@ -340,23 +344,24 @@ Stockinette preview (5.3)
 Pixel art (5.4, 5.5)
 6. Design → Import pixel art → choose a small pixel-art picture from Photos.
 7. The frame starts around the whole picture with four large round corner handles, all
-   fully visible. Drag the frame over the artwork; drag a corner to resize. Next: the detected size is
+   fully visible. Pinch to zoom the page in, drag a corner, then pinch out again: two
+   fingers always zoom (also when they start on the picture); one finger moves the frame. Drag the frame over the artwork; drag a corner to resize. Next: the detected size is
    offered ("Use the detected size"). Try "the most common color" and fewer colors.
 8. Colors: tap one color, then another → they merge. Link a color to a yarn, choose the
    background. Gauge (or Skip), name, keep the reference image → Create chart: the chart
    opens in the editor with the picture faintly over it.
 
 Library (5.6)
-9. Library → Charts: every row has a small picture of the chart in true proportions.
-10. The chart list works like folders on a computer: + New folder → "Hats"; try "Hats"
+9. The bottom bar reads Design, Knit, Library, Settings, and the app opens on Design.
+   Design lists every chart (the Library now has only Yarns and Gauges); every row has a
+   small picture of the chart in true proportions.
+10. The chart list in Design works like folders on a computer: + New folder → "Hats"; try "Hats"
     again (refused with the reason); "hats" is allowed. The main list shows the folders
     (folder icon, "1 chart", "Edited …") and then only the charts in no folder.
     Chart ⋯ → Move to folder… → Hats: the chart leaves the main list. Tap Hats: "‹ Charts",
     the name and ⋯ on top, its charts below; ‹ Charts goes back. Searching from the main
     list also finds charts inside folders ("In folder Hats"). Folder ⋯ (or hold) → Rename,
     Delete (its charts go back to the main list).
-10b. Design tab: "Recent charts" rows look like the Library rows (picture, type, size,
-    last edited).
 
 Statistics and PNG (5.7)
 11. In the editor: gear → Statistics: stitches and % per color (yarn names when linked).
@@ -373,3 +378,6 @@ Project actions and finished projects (owner's review after the Phase 5 build)
 15. Knit list: projects being knitted on top; finished ones under "Finished" at the bottom.
 16. New project with "No chart": there is no "Row 1 starts at" choice. A row counter
     without a total can be finished too: it ends at the row shown (e.g. Finished 3 / 3).
+17. Finish a project (gear → Finish, or + / Next past the last row): "Project finished"
+    asks for a note to the project. Write one → Save note: it is in gear → Project notes.
+    Cancel also works and asks nothing more.

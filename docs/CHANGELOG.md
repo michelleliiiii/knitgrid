@@ -2,6 +2,20 @@
 
 ## Phase 5: extras (in progress)
 
+### Owner's second review (2026-12-06)
+
+- Pixel-art crop: two fingers always zoom the page (in and out), also when they start on
+  the picture; a second finger stops the frame drag (`touch-action: pinch-zoom`).
+- Charts moved from the Library to the **Design** tab (the full list with folders replaces
+  "Recent charts"); the Library keeps Yarns and Gauges. Tab order Design, Knit, Library,
+  Settings; the app opens on Design.
+- **Tags & notes** (D-23 extension): one + Add for "Note at row N" or "Tag from row N",
+  one list sorted by row; notes on the current row show in the tracker. Row-counter
+  projects show the list under the big counter. Project notes moved to project settings.
+  KnitProject gained optional `rowNotes` (no schema bump; left out of the fingerprint like
+  `notes`). Core `core/knit/rowNotes.ts`.
+- Finishing a project asks whether to add a note to the project. 491 tests.
+
 ### Owner's review after the build (2026-12-06)
 
 - Pixel-art crop: large round corner handles drawn outside the picture, so all four are

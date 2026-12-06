@@ -336,6 +336,16 @@ export function validateKnitProject(v: unknown): ValidationIssue[] {
     if (okFrom && okTo && (tag.fromRow as number) > (tag.toRow as number)) c.add(p, 'tagRange');
     if (tag.open !== undefined) c.boolean(tag, 'open', p);
   });
+  if (v.rowNotes !== undefined) {
+    if (!Array.isArray(v.rowNotes)) c.add('rowNotes', 'type');
+    else v.rowNotes.forEach((note: unknown, i) => {
+      const p = join('rowNotes', i);
+      if (!c.object(note, p)) return;
+      c.uuid(note, 'id', p);
+      c.number(note, 'row', p, { min: 1, integer: true });
+      c.string(note, 'text', p, { nonEmpty: true });
+    });
+  }
   c.string(v, 'notes', '', { optional: true });
   c.date(v, 'lastOpenedAt', '', { optional: true });
   return c.issues;

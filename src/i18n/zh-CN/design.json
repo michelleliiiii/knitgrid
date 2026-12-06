@@ -9,8 +9,6 @@
   },
   "home": {
     "newChart": "新建图解",
-    "recent": "最近的图解",
-    "empty": "还没有图解。点击“新建图解”开始。",
     "importPixelArt": "导入像素图"
   },
   "editor": {

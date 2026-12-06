@@ -9,7 +9,7 @@ interface Props {
   label: string;
 }
 
-type Grab = { kind: 'move' | 'nw' | 'ne' | 'sw' | 'se'; start: { x: number; y: number }; region: Region };
+type Grab = { kind: 'move' | 'nw' | 'ne' | 'sw' | 'se'; start: { x: number; y: number }; region: Region; el: HTMLElement; pointerId: number };
 
 const HANDLE = 28;
 /** Room around the picture so corner handles are fully visible even at the picture's edge. */
@@ -25,6 +25,8 @@ export function RegionPicker({ image, region, onChange, label }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scale, setScale] = useState(1);
   const grab = useRef<Grab | null>(null);
+  /** Fingers on the picker. With two, the drag stops and the browser's own pinch zoom takes over. */
+  const touches = useRef(new Set<number>());
 
   useEffect(() => {
     const cv = canvas.current;
@@ -54,15 +56,16 @@ export function RegionPicker({ image, region, onChange, label }: Props) {
 
   /** Starts a drag; the element's data-kind says what is dragged (the frame or a corner). */
   const down = (e: React.PointerEvent<HTMLElement>) => {
+    if (touches.current.size > 1) return; // second finger: a pinch, never a drag
     e.preventDefault();
     e.stopPropagation();
     const kind = (e.currentTarget.dataset.kind ?? 'move') as Grab['kind'];
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    grab.current = { kind, start: toImage(e), region };
+    grab.current = { kind, start: toImage(e), region, el: e.currentTarget, pointerId: e.pointerId };
   };
   const move = (e: React.PointerEvent) => {
     const g = grab.current;
-    if (!g) return;
+    if (!g || touches.current.size > 1) return;
     const p = toImage(e);
     const dx = p.x - g.start.x, dy = p.y - g.start.y;
     const r = g.region;
@@ -82,14 +85,24 @@ export function RegionPicker({ image, region, onChange, label }: Props) {
     }
     onChange(clampRegion(image, next));
   };
-  const up = () => { grab.current = null; };
+  /** Two fingers: drop the drag and its pointer capture so the page can pinch-zoom in and out. */
+  const stopDrag = () => {
+    const g = grab.current;
+    grab.current = null;
+    try { g?.el.releasePointerCapture?.(g.pointerId); } catch { /* not captured */ }
+  };
+  const up = (e: React.PointerEvent) => { touches.current.delete(e.pointerId); grab.current = null; };
 
   const s = scale;
   return (
     <div ref={box} className="kg-region">
       {/* The handles sit in their own layer outside the clipped picture, so they are
           fully visible from the start, when the frame covers the whole picture. */}
-      <div className="kg-region__outer" style={{ padding: PAD }} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <div className="kg-region__outer" style={{ padding: PAD }} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+        onPointerDownCapture={(e) => {
+          if (e.pointerType === 'touch') touches.current.add(e.pointerId);
+          if (touches.current.size > 1) stopDrag();
+        }}>
         <div className="kg-region__frame" style={{ width: image.width * s, height: image.height * s }}>
           <canvas ref={canvas} className="kg-region__img" style={{ width: image.width * s, height: image.height * s }} role="img" aria-label={label} />
           <div className="kg-region__rect" data-kind="move" onPointerDown={down}

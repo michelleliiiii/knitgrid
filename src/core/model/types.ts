@@ -150,6 +150,16 @@ export interface RowTag {
   open?: boolean;
 }
 
+/**
+ * A note pinned to one row (owner 2026-12-06, row-counter notes): shown when the
+ * knitter is on that row, e.g. "change to 4 mm needles".
+ */
+export interface RowNote {
+  id: UUID;
+  row: number;
+  text: string;
+}
+
 /** Frozen flattened chart used by a project (D-24). */
 export interface ChartSnapshot {
   originChartId?: UUID;
@@ -191,6 +201,9 @@ export interface KnitProject extends Base {
   /** Units turned off in the project settings: the top shows the whole row, nothing to tick. */
   unitsOff?: boolean;
   tags: RowTag[];
+  /** Notes pinned to rows (optional, no schema bump; owner 2026-12-06). */
+  rowNotes?: RowNote[];
+  /** Notes for the whole project (project settings, and the question after finishing). */
   notes?: string;
   /** When the tracker was last opened (KNT-02). Not part of import comparisons. */
   lastOpenedAt?: IsoDate;

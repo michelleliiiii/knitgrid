@@ -4,6 +4,7 @@ import {
   chartSnapshot, finishProject, goToRow, isFinished, replaceSnapshot, restartProgress, setConstruction, setTotalRows, setUnitSize, setUnitsOff,
   snapshotSizeChanged, totalRows,
 } from '../../core/knit/tracker';
+import { MAX_PROJECT_NOTES, setProjectNotes } from '../../core/knit/rowNotes';
 import { MAX_UNIT_SIZE, MIN_UNIT_SIZE } from '../../core/model/constants';
 import type { Construction, KnitProject } from '../../core/model/types';
 import { useLibrary } from '../../state/libraryStore';
@@ -50,6 +51,7 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
   const [counter, setCounter] = useState(project.stitchInRow !== null);
   const [row, setRow] = useState('');
   const [totalText, setTotalText] = useState(project.totalRows !== undefined ? String(project.totalRows) : '');
+  const [notes, setNotes] = useState(project.notes ?? '');
   const [confirm, setConfirm] = useState<'restart' | 'update' | 'finish' | null>(null);
   const finished = isFinished(project);
 
@@ -71,6 +73,7 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
       if (hasChart && unitsOn) q = setUnitSize(q, size);
       if (!hasChart) q = setTotalRows(q, totalText === '' ? null : Number(totalText));
       if (counter !== (q.stitchInRow !== null)) q = { ...q, stitchInRow: counter ? 0 : null };
+      if (notes !== (q.notes ?? '')) q = setProjectNotes(q, notes);
       return q;
     });
     onClose();
@@ -101,6 +104,9 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
             normalize={digits(5)} onChange={setTotalText} error={totalError} />
         )}
         <Toggle label={t('tracker.stitchCounterOn')} hint={t('tracker.stitchCounterHint')} checked={counter} onChange={setCounter} />
+
+        <TextField label={t('notes.projectNotes')} hint={t('notes.projectNotesHint')} value={notes} onChange={setNotes}
+          multiline maxLength={MAX_PROJECT_NOTES} />
 
         <fieldset className="kg-fieldset">
           <legend className="kg-field__label">{t('tracker.jumpTitle')}</legend>

@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { isFinished, nextRow, previousRow, totalRows } from '../../core/knit/tracker';
 import type { KnitProject } from '../../core/model/types';
 import { useLibrary } from '../../state/libraryStore';
-
-const MAX_NOTES = 5000;
+import { Timeline, TimelineEditor, type TimelineEdit } from './TagsSheet';
 
 interface Props {
   project: KnitProject;
@@ -13,27 +12,18 @@ interface Props {
 
 /**
  * KNT-16: the main screen of a counter-only project. A large row counter with
- * − and +, the total when there is one, the project's yarns and gauge, and a
- * notes field (saved as you type, with the rest of the project). Jump to row,
- * the total and the stitch counter are in the gear settings.
+ * − and +, the total when there is one, the project's yarns and gauge, and the
+ * tags and notes sorted by row with one "+ Add" (owner 2026-12-06). Project
+ * notes, jump to row, the total and the stitch counter are in the gear settings.
  */
 export function CounterPanel({ project, update }: Props) {
   const { t } = useTranslation('knit');
   const yarns = useLibrary((s) => s.yarns);
-  const [notes, setNotes] = useState(project.notes ?? '');
+  const [edit, setEdit] = useState<TimelineEdit>(null);
   const total = totalRows(project);
   const finished = isFinished(project);
   const used = project.yarnIds.map((id) => yarns.find((y) => y.id === id)).filter((y) => y !== undefined);
   const g = project.gauge;
-
-  const changeNotes = (text: string) => {
-    const v = text.slice(0, MAX_NOTES);
-    setNotes(v);
-    update((p) => {
-      if (v === '') { const q = { ...p }; delete q.notes; return q; }
-      return { ...p, notes: v };
-    });
-  };
 
   return (
     <div className="kg-counterpanel">
@@ -74,11 +64,14 @@ export function CounterPanel({ project, update }: Props) {
         )}
       </dl>
 
-      <label className="kg-field kg-counterpanel__notes">
-        <span className="kg-field__label">{t('counter.notes')}</span>
-        <textarea className="kg-input" rows={4} value={notes} maxLength={MAX_NOTES} placeholder={t('counter.notesHint')}
-          onChange={(e) => changeNotes(e.target.value)} />
-      </label>
+      <section className="kg-counterpanel__notes" aria-label={t('notes.title')}>
+        <div className="kg-counterpanel__notes-head">
+          <h2 className="kg-card__title">{t('notes.title')}</h2>
+          <button type="button" className="kg-btn kg-btn--primary" onClick={() => setEdit({ kind: 'add' })}>+ {t('notes.add')}</button>
+        </div>
+        <Timeline project={project} update={update} onEdit={setEdit} />
+      </section>
+      <TimelineEditor project={project} update={update} edit={edit} onDone={() => setEdit(null)} />
     </div>
   );
 }

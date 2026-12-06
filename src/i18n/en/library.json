@@ -88,7 +88,7 @@
     }
   },
   "charts": {
-    "empty": "No charts yet. Charts you create in Design (phase 2) or import from a backup will appear here.",
+    "empty": "No charts yet. Tap New chart to start one.",
     "noMatch": "No chart matches your search.",
     "search": "Search by name",
     "sort": "Sort by",

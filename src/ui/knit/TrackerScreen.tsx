@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { rowStartSide, yForRow } from '../../core/knit/coords';
 import {
@@ -6,6 +6,7 @@ import {
   setStitchCounter, stepStitchCounter, stitchCounterMax, toggleUnit, totalRows,
 } from '../../core/knit/tracker';
 import { cellAspect } from '../../core/gauge/aspect';
+import { MAX_PROJECT_NOTES, notesAtRow, setProjectNotes } from '../../core/knit/rowNotes';
 import { tagEnd, tagsAtRow } from '../../core/knit/tags';
 import type { KnitProject } from '../../core/model/types';
 import { useLibrary } from '../../state/libraryStore';
@@ -13,11 +14,13 @@ import { useSettings } from '../../state/settingsStore';
 import { useTracker } from '../../state/trackerStore';
 import type { RenderChart, TrackerMarks } from '../canvas/renderer';
 import { Page } from '../components/Page';
+import { Sheet } from '../components/Sheet';
+import { TextField } from '../components/fields';
 import { EyeIcon, EyeOffIcon, GearIcon, TagIcon } from '../design/toolIcons';
 import { CounterPanel } from './CounterPanel';
 import { closeProjectRoute } from './knitRoute';
 import { ProjectSettingsSheet } from './ProjectSettingsSheet';
-import { TagsSheet } from './TagsSheet';
+import { NoteIcon, TagsSheet } from './TagsSheet';
 import { TrackerCanvas } from './TrackerCanvas';
 import { UnitStrip } from './UnitStrip';
 import { useWakeLock } from './useWakeLock';
@@ -45,6 +48,22 @@ function trackerMarks(p: KnitProject): TrackerMarks {
 
 const current = () => useTracker.getState().project;
 
+/** Asked once a project becomes finished (owner 2026-12-06): add a note to the project? */
+function FinishNoteSheet({ project, update, onClose }: {
+  project: KnitProject; update: (change: (p: KnitProject) => KnitProject) => void; onClose: () => void;
+}) {
+  const { t } = useTranslation('knit');
+  const [text, setText] = useState(project.notes ?? '');
+  return (
+    <Sheet open title={t('notes.finishTitle')} onClose={onClose} submitLabel={t('notes.finishSave')}
+      onSubmit={() => { update((p) => setProjectNotes(p, text)); onClose(); }}>
+      <p>{t('notes.finishText')}</p>
+      <TextField label={t('notes.projectNotes')} value={text} onChange={setText} multiline maxLength={MAX_PROJECT_NOTES} autoFocus
+        placeholder={t('notes.finishPlaceholder')} />
+    </Sheet>
+  );
+}
+
 /**
  * The tracker (plan §6.9, owner's layout 2026-12-06): back, name and the gear
  * (project settings) on top; the row as color runs per unit (KNT-08) and the
@@ -65,6 +84,9 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [tagsOpen, setTagsOpen] = useState(false);
   const [editingCount, setEditingCount] = useState<string | null>(null);
+  const [askNote, setAskNote] = useState(false);
+  /** Finished state last seen for this project: the note question comes only when it changes to finished. */
+  const seen = useRef<{ id: string; finished: boolean } | null>(null);
   const keepAwake = useSettings((s) => s.settings?.keepAwake ?? true);
   useWakeLock(keepAwake && !!project);
 
@@ -79,6 +101,13 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
   const renderChart = useMemo<RenderChart | null>(
     () => (snapshot ? { ...snapshot, startSide, guideInterval: unitSize } : null), [snapshot, startSide, unitSize]);
   const marks = useMemo(() => (project?.chart ? trackerMarks(project) : null), [project]);
+
+  useEffect(() => {
+    if (!project) return;
+    const finished = isFinished(project);
+    if (seen.current?.id === project.id && !seen.current.finished && finished) setAskNote(true);
+    seen.current = { id: project.id, finished };
+  }, [project]);
 
   const back = () => { void useTracker.getState().close(); closeProjectRoute(); };
 
@@ -115,6 +144,7 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
   const done = progress(project);
   const pctDone = done === null ? null : Math.floor(done * 100);
   const hereTags = finished ? [] : tagsAtRow(project, project.currentRow);
+  const hereNotes = finished ? [] : notesAtRow(project, project.currentRow);
   const eyeLabel = rowOnly ? t('tracker.showAll') : t('tracker.showRowOnly');
 
   const commitCount = () => {
@@ -128,7 +158,7 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
         <button type="button" className="kg-btn kg-btn--plain" onClick={back}>{t('tracker.back')}</button>
         <h1 className="kg-editor__title">{project.name}</h1>
         <button type="button" className="kg-icon-btn" onClick={() => setTagsOpen(true)}
-          aria-label={t('tags.title')} title={t('tags.title')}><TagIcon /></button>
+          aria-label={t('notes.title')} title={t('notes.title')}><TagIcon /></button>
         <button type="button" className="kg-icon-btn" onClick={() => setSettingsOpen(true)}
           aria-label={t('tracker.settings')} title={t('tracker.settings')}><GearIcon /></button>
       </header>
@@ -173,13 +203,18 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
             <div className="kg-tracker__chips">
               {hereTags.map((tag) => (
                 <button key={tag.id} type="button" className="kg-chip" onClick={() => setTagsOpen(true)}
-                  title={t('tags.title')}>
+                  title={t('notes.title')}>
                   <span className="kg-chip__dot" style={{ background: tag.colorHex ?? 'var(--kg-accent)' }} aria-hidden="true" />
                   {tag.label}
                 </button>
               ))}
             </div>
           )}
+          {hereNotes.map((note) => (
+            <button key={note.id} type="button" className="kg-tracker__note" onClick={() => setTagsOpen(true)} role="note">
+              <NoteIcon /><span>{note.text}</span>
+            </button>
+          ))}
           <dl className="kg-tracker__info">
             <dt>{t('tracker.infoKnitting')}</dt>
             <dd>{t(project.construction === 'loop' ? 'list.loop' : 'list.flat')} · {t(project.startSide === 'right' ? 'tracker.infoStartsRight' : 'tracker.infoStartsLeft')}</dd>
@@ -206,6 +241,7 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
       </div>
 
       {tagsOpen && <TagsSheet project={project} update={update} onClose={() => setTagsOpen(false)} />}
+      {askNote && <FinishNoteSheet project={project} update={update} onClose={() => setAskNote(false)} />}
       {settingsOpen && <ProjectSettingsSheet project={project} update={update} onClose={() => setSettingsOpen(false)} />}
     </section>
   );

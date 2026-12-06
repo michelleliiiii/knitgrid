@@ -9,8 +9,6 @@
   },
   "home": {
     "newChart": "New chart",
-    "recent": "Recent charts",
-    "empty": "No charts yet. Tap New chart to start one.",
     "importPixelArt": "Import pixel art"
   },
   "editor": {
