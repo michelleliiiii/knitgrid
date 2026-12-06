@@ -2,6 +2,34 @@
 
 ## Phase 2: chart editor (in progress)
 
+### Step 2.6: more editing
+
+- Select tool (ED-07): drag to select, drag inside to move (one undo step);
+  selection bar with All, Copy, Cut, Paste (at the selection, then selected),
+  Rotate, Flip ↔/↕, Fill, Erase, Deselect, and "Background see-through"
+  (on by default). Selection drawn as a black-and-white dashed box.
+- ⋯ menu:
+  - Mirror drawing (ED-08): vertical and/or horizontal axis, moved in half-cell
+    steps (cell edge or cell centre), Centre; axes drawn dashed on the chart;
+    pen, eraser, fill and shapes are mirrored; copy left↔right, top↔bottom.
+    Mirror switches off when another chart is opened.
+  - Replace a color (ED-09; background and Missing allowed), Swap the two
+    colors (double knitting), Turn missing stitches into background (NS-04).
+  - Whole chart: rotate ⟳ ⟲ 180°, flip ↔ ↕ (ED-10).
+  - Rows and columns (ED-11): insert above/below/left/right or delete a range,
+    in knitting numbers (row 1 at the bottom, column 1 on the start side);
+    new cells can be missing stitches (A-20).
+  - Resize or crop (ED-12): new size and one of nine anchors; option to save as
+    a new chart and leave this one unchanged. (A nine-point anchor instead of
+    the plan's draggable window.)
+  - Chart type (ED-15, NS-05, A-19): to Simple at once; to Double knitting
+    keeps the background plus one chosen color and maps the others; missing
+    stitches must be turned into background first.
+  - Clear chart with confirmation (ED-13).
+- Checked in the browser: select/move, copy/paste/rotate/flip/undo, mirror,
+  whole-chart rotate, insert rows as missing, type switch, resize as new.
+  383 tests.
+
 ### Step 2.5: drawing tools
 
 - Tools (ED-01–05): pen and eraser with square brush 1–9 (a stroke shows

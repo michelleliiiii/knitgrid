@@ -3,7 +3,10 @@
 // Strokes and shape previews are shown live without touching the chart; a
 // stroke cancelled by a second finger is dropped (plan §7.4).
 
-import { diffFromWrites, isEmptyDiff } from '../../core/chart/edits';
+import { applyDiff, diffFromWrites, isEmptyDiff } from '../../core/chart/edits';
+import { clipRect, moveSelectionDiff, type Rect } from '../../core/chart/selection';
+import { boxFrom } from '../../core/chart/shapes';
+import { useSelection } from '../../state/selectionStore';
 import { fillIndices } from '../../core/chart/fill';
 import type { Point } from '../../core/chart/geometry';
 import { NO_MIRROR, expanderFor, type MirrorAxes } from '../../core/chart/mirror';
@@ -19,6 +22,20 @@ export function createCellTool(controls: () => CanvasControls | null, mirror: ()
   let shapeStart: Point | null = null;
   let shapeIdx: number[] = [];
   let picked: number | null = null;
+  // Select tool (ED-07): drawing a new rectangle, or moving the selected cells.
+  let selStart: Point | null = null;
+  let moveFrom: { cell: Point; rect: Rect } | null = null;
+  let moveDiff: ReturnType<typeof moveSelectionDiff> | null = null;
+  const inside = (r: Rect, p: Point) => p.x >= r.x && p.y >= r.y && p.x < r.x + r.width && p.y < r.y + r.height;
+  const moveTo = (cell: Point) => {
+    const c = chart();
+    if (!c || !moveFrom) return;
+    const dx = cell.x - moveFrom.cell.x, dy = cell.y - moveFrom.cell.y;
+    const sel = useSelection.getState();
+    moveDiff = moveSelectionDiff(c, c.cells, moveFrom.rect, dx, dy, { background: c.backgroundColorId, transparentBackground: sel.transparent });
+    controls()?.showCells(applyDiff(c.cells, moveDiff, 'redo'));
+    sel.setRect({ ...moveFrom.rect, x: moveFrom.rect.x + dx, y: moveFrom.rect.y + dy });
+  };
 
   const chart = () => useEditor.getState().chart;
   const expand = () => expanderFor(mirror());
@@ -40,6 +57,12 @@ export function createCellTool(controls: () => CanvasControls | null, mirror: ()
       const c = chart();
       if (!c) return;
       const t = useTools.getState();
+      if (t.tool === 'select') {
+        const rect = useSelection.getState().rect;
+        if (rect && inside(rect, cell)) { moveFrom = { cell, rect }; moveDiff = null; }
+        else { selStart = cell; useSelection.getState().setRect(clipRect(c, boxFrom(cell, cell))); }
+        return;
+      }
       if (t.tool === 'pen' || t.tool === 'eraser') {
         stroke = new StrokeBuilder(c, c.cells, paintValue(c, t.tool, t.pen), t.brush, expand());
         controls()?.showCells(stroke.cells, stroke.moveTo(cell));
@@ -55,6 +78,8 @@ export function createCellTool(controls: () => CanvasControls | null, mirror: ()
       const c = chart();
       if (!c) return;
       const t = useTools.getState();
+      if (selStart) { useSelection.getState().setRect(clipRect(c, boxFrom(selStart, cell))); return; }
+      if (moveFrom) { moveTo(cell); return; }
       if (stroke) controls()?.showCells(stroke.cells, stroke.moveTo(cell));
       else if (shapeStart) shapePreview(cell);
       else if (t.tool === 'eyedropper') {
@@ -67,6 +92,18 @@ export function createCellTool(controls: () => CanvasControls | null, mirror: ()
       if (!c) return;
       const t = useTools.getState();
       const editor = useEditor.getState();
+      if (selStart) { useSelection.getState().setRect(clipRect(c, boxFrom(selStart, cell))); selStart = null; return; }
+      if (moveFrom) {
+        moveTo(cell);
+        const diff = moveDiff;
+        moveFrom = null;
+        moveDiff = null;
+        const moved = useSelection.getState().rect;
+        useSelection.getState().setRect(moved ? clipRect(c, moved) : null);
+        if (diff && !isEmptyDiff(diff)) editor.perform({ kind: 'cells', diff });
+        else controls()?.restore();
+        return;
+      }
       if (stroke) {
         const diff = stroke.finish();
         const cells = stroke.cells;
@@ -91,6 +128,10 @@ export function createCellTool(controls: () => CanvasControls | null, mirror: ()
     },
 
     cancel() {
+      if (moveFrom) { useSelection.getState().setRect(moveFrom.rect); controls()?.restore(); }
+      selStart = null;
+      moveFrom = null;
+      moveDiff = null;
       if (stroke || shapeStart) controls()?.restore();
       stroke = null;
       shapeStart = null;
@@ -103,4 +144,4 @@ export function createCellTool(controls: () => CanvasControls | null, mirror: ()
 export const editorCanvas: { current: CanvasControls | null } = { current: null };
 
 /** The tool controller for the open editor. */
-export const editorCellTool: CellTool = createCellTool(() => editorCanvas.current);
+export const editorCellTool: CellTool = createCellTool(() => editorCanvas.current, () => useTools.getState().mirror);

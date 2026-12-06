@@ -52,6 +52,8 @@ interface LibraryState {
   deleteChart: (id: UUID) => Promise<void>;
   /** Creates and saves a new chart (CR-01); asks for persistent storage after the first one (BKP-05). */
   createChart: (params: NewChartParams) => Promise<Chart>;
+  /** Saves a complete chart made elsewhere (e.g. Resize → Save as a new chart). */
+  addChart: (chart: Chart) => Promise<void>;
   /** Keeps the list in step with the open editor (the editor saves the chart itself). */
   replaceChartInMemory: (chart: Chart) => void;
 }
@@ -169,6 +171,12 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     await changed();
     if (firstChart && typeof navigator !== 'undefined') void requestPersistentStorage(navigator.storage);
     return chart;
+  },
+
+  async addChart(chart) {
+    await putEntity(getDb(), 'chart', chart);
+    set({ charts: [...get().charts, chart] });
+    await changed();
   },
 
   replaceChartInMemory(chart) {

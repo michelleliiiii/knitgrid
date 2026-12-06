@@ -25,6 +25,10 @@ export interface DrawOptions {
   guideThickness: number;
   /** A cell to outline (the cell last tapped), or null. */
   highlight: { x: number; y: number } | null;
+  /** The selection rectangle (ED-07), in cells. */
+  selection?: { x: number; y: number; width: number; height: number } | null | undefined;
+  /** Mirror axes in half-cell units (ED-08). */
+  mirror?: { x2: number | null; y2: number | null } | undefined;
 }
 
 interface Theme { backdrop: string; band: string; bandText: string; border: string; accent: string }
@@ -184,6 +188,40 @@ export class ChartRenderer {
       ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
       ctx.lineWidth = 1;
       ctx.strokeRect(v.offsetX - 0.5, v.offsetY - 0.5, c.width * w + 1, c.height * h + 1);
+
+      // Mirror axes (ED-08): dashed accent lines.
+      if (opts.mirror && (opts.mirror.x2 !== null || opts.mirror.y2 !== null)) {
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = theme.accent;
+        ctx.beginPath();
+        if (opts.mirror.x2 !== null) {
+          const sx = v.offsetX + (opts.mirror.x2 / 2) * w;
+          ctx.moveTo(sx, v.offsetY - 8); ctx.lineTo(sx, v.offsetY + c.height * h + 8);
+        }
+        if (opts.mirror.y2 !== null) {
+          const sy = v.offsetY + (opts.mirror.y2 / 2) * h;
+          ctx.moveTo(v.offsetX - 8, sy); ctx.lineTo(v.offsetX + c.width * w + 8, sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Selection rectangle (ED-07): black and white dashes, visible on any color.
+      if (opts.selection) {
+        const s = opts.selection;
+        const px = v.offsetX + s.x * w, py = v.offsetY + s.y * h;
+        ctx.save();
+        ctx.lineWidth = 2;
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#ffffff';
+        ctx.strokeRect(px, py, s.width * w, s.height * h);
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = '#000000';
+        ctx.strokeRect(px, py, s.width * w, s.height * h);
+        ctx.restore();
+      }
 
       // The tapped cell (ED-20 information).
       if (opts.highlight && opts.highlight.x >= 0 && opts.highlight.y >= 0 && opts.highlight.x < c.width && opts.highlight.y < c.height) {

@@ -2,9 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { MAX_BRUSH_SIZE, MIN_BRUSH_SIZE } from '../../core/model/constants';
 import { useTools } from '../../state/toolStore';
 import { Segmented } from '../components/fields';
+import type { Chart } from '../../core/model/types';
+import { SelectionBar } from './SelectionBar';
 
 /** Options for the active tool: brush size, or shape type (ED-01, ED-05). */
-export function ToolOptions() {
+export function ToolOptions({ chart }: { chart: Chart }) {
   const { t } = useTranslation('design');
   const { tool, brush, setBrush, shape, shapeFilled, shapeSquare, setShape } = useTools();
 
@@ -20,6 +22,7 @@ export function ToolOptions() {
       </div>
     );
   }
+  if (tool === 'select') return <SelectionBar chart={chart} />;
   if (tool === 'shape') {
     return (
       <div className="kg-tool-options">
@@ -42,5 +45,5 @@ export function ToolOptions() {
       </div>
     );
   }
-  return <div className="kg-tool-options kg-tool-options--hint">{t(`tools.hint.${tool}`)}</div>;
+  return <div className="kg-tool-options kg-tool-options--hint">{t(tool === 'fill' ? 'tools.hint.fill' : 'tools.hint.eyedropper')}</div>;
 }

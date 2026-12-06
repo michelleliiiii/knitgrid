@@ -8,8 +8,8 @@
 import { NO_STITCH } from '../model/constants';
 import type { Chart } from '../model/types';
 
-export type Tool = 'pen' | 'eraser' | 'fill' | 'eyedropper' | 'shape';
-export const TOOLS: readonly Tool[] = ['pen', 'eraser', 'fill', 'eyedropper', 'shape'];
+export type Tool = 'pen' | 'eraser' | 'fill' | 'eyedropper' | 'shape' | 'select';
+export const TOOLS: readonly Tool[] = ['pen', 'eraser', 'fill', 'eyedropper', 'shape', 'select'];
 
 /** What the pen paints: a palette id, or NO_STITCH for the Missing swatch. */
 export type PenValue = number;

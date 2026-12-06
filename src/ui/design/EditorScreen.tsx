@@ -9,6 +9,9 @@ import { useEditor } from '../../state/editorStore';
 import { useLibrary } from '../../state/libraryStore';
 import { useSettings } from '../../state/settingsStore';
 import { useTools } from '../../state/toolStore';
+import { useSelection } from '../../state/selectionStore';
+import { NO_MIRROR } from '../../core/chart/mirror';
+import { EditMenu } from './EditMenu';
 import { ChartCanvas } from '../canvas/ChartCanvas';
 import { Page } from '../components/Page';
 import { sizeIn } from '../format';
@@ -17,12 +20,12 @@ import { ChartSettingsSheet } from './ChartSettingsSheet';
 import { closeChartRoute } from './designRoute';
 import { PalettePanel } from './PalettePanel';
 import { PaletteStrip } from './PaletteStrip';
-import { GearIcon, RedoIcon, UndoIcon } from './toolIcons';
+import { GearIcon, MoreIcon, RedoIcon, UndoIcon } from './toolIcons';
 import { Toolbar } from './Toolbar';
 import { ToolOptions } from './ToolOptions';
 
 /** Keyboard tool shortcuts (plan §7.3). */
-const TOOL_KEYS: Record<string, Tool> = { p: 'pen', e: 'eraser', f: 'fill', i: 'eyedropper', s: 'shape' };
+const TOOL_KEYS: Record<string, Tool> = { p: 'pen', e: 'eraser', f: 'fill', i: 'eyedropper', s: 'shape', m: 'select' };
 
 /**
  * The chart editor, full screen (plan §7.1, §7.2): top bar with undo/redo,
@@ -41,6 +44,10 @@ export function EditorScreen({ chartId }: { chartId: string }) {
   const guideThickness = useSettings((s) => s.settings?.guideThickness ?? 2);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const tool = useTools((s) => s.tool);
+  const mirror = useTools((s) => s.mirror);
+  const selection = useSelection((s) => s.rect);
   const [cell, setCell] = useState<{ x: number; y: number } | null>(null);
   const [zoom, setZoom] = useState(100);
 
@@ -55,6 +62,21 @@ export function EditorScreen({ chartId }: { chartId: string }) {
     const valid = keepValidPen(chart, pen);
     if (valid !== pen) setPen(valid);
   }, [chart]);
+
+  // The selection belongs to the select tool and to this size of chart.
+  const width = chart?.width, height = chart?.height;
+  useEffect(() => { if (tool !== 'select') useSelection.getState().setRect(null); }, [tool]);
+  useEffect(() => {
+    useSelection.getState().setRect(null);
+    // Mirror axes must stay inside the chart after a resize.
+    const m = useTools.getState().mirror;
+    if (width && height && ((m.x2 !== null && m.x2 > 2 * width) || (m.y2 !== null && m.y2 > 2 * height))) {
+      useTools.getState().setMirror(NO_MIRROR);
+    }
+  }, [width, height, chartId]);
+
+  // Mirror axes belong to one chart: opening another chart turns mirror drawing off.
+  useEffect(() => { useTools.getState().setMirror(NO_MIRROR); }, [chartId]);
 
   // Undo/redo and tool keys (plan §7.3).
   useEffect(() => {
@@ -118,6 +140,8 @@ export function EditorScreen({ chartId }: { chartId: string }) {
           aria-label={t('editor.undo')} title={t('editor.undo')}><UndoIcon /></button>
         <button type="button" className="kg-icon-btn" disabled={!canRedo} onClick={() => useEditor.getState().redo()}
           aria-label={t('editor.redo')} title={t('editor.redo')}><RedoIcon /></button>
+        <button type="button" className="kg-icon-btn" onClick={() => setMenuOpen(true)}
+          aria-label={t('edit.title')} title={t('edit.title')}><MoreIcon /></button>
         <button type="button" className="kg-icon-btn" onClick={() => setSettingsOpen(true)}
           aria-label={t('editor.settings')} title={t('editor.settings')}><GearIcon /></button>
       </header>
@@ -125,7 +149,7 @@ export function EditorScreen({ chartId }: { chartId: string }) {
       <div className="kg-editor__stage">
         <ChartCanvas
           ref={(c) => { editorCanvas.current = c; }} chart={chart} aspect={cellAspect(chart.gauge)} guideThickness={guideThickness}
-          onCell={setCell} onZoom={setZoom} tool={editorCellTool} label={t('editor.previewLabel', { name: chart.name })}
+          onCell={setCell} onZoom={setZoom} tool={editorCellTool} selection={tool === 'select' ? selection : null} mirror={mirror} label={t('editor.previewLabel', { name: chart.name })}
         />
         <div className="kg-zoom kg-zoom--floating" role="group" aria-label={t('editor.zoom.label')}>
           <button type="button" className="kg-btn kg-btn--small" onClick={() => editorCanvas.current?.zoomOut()} aria-label={t('editor.zoom.out')}>−</button>
@@ -139,13 +163,14 @@ export function EditorScreen({ chartId }: { chartId: string }) {
         <p className="kg-editor__info" aria-live="polite">
           {cellInfo ?? `${t('editor.cells', { width: chart.width, height: chart.height })} · ${physical}`}
         </p>
-        <ToolOptions />
+        <ToolOptions chart={chart} />
         <PaletteStrip chart={chart} onEdit={() => setPaletteOpen(true)} />
         <Toolbar />
       </footer>
 
       {settingsOpen && <ChartSettingsSheet chart={chart} onClose={() => setSettingsOpen(false)} />}
       {paletteOpen && <PalettePanel chart={chart} onClose={() => setPaletteOpen(false)} />}
+      {menuOpen && <EditMenu chart={chart} onClose={() => setMenuOpen(false)} />}
     </section>
   );
 }

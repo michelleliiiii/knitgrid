@@ -26,6 +26,8 @@ interface Props {
   tool?: CellTool | undefined;
   onZoom(percent: number): void;
   label: string;
+  selection?: { x: number; y: number; width: number; height: number } | null | undefined;
+  mirror?: { x2: number | null; y2: number | null } | undefined;
 }
 
 const STEP = 1.25;
@@ -44,7 +46,7 @@ export interface CellTool {
  * drawing tools arrive in step 2.5.
  */
 export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanvas(
-  { chart, aspect, guideThickness, onCell, onZoom, label, tool }, ref,
+  { chart, aspect, guideThickness, onCell, onZoom, label, tool, selection, mirror }, ref,
 ) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -54,16 +56,18 @@ export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanva
   const highlight = useRef<{ x: number; y: number } | null>(null);
   const frame = useRef(0);
   const space = useRef(false);
-  const latest = useRef({ chart, aspect, guideThickness, onCell, onZoom, tool });
-  latest.current = { chart, aspect, guideThickness, onCell, onZoom, tool };
+  const latest = useRef({ chart, aspect, guideThickness, onCell, onZoom, tool, selection, mirror });
+  latest.current = { chart, aspect, guideThickness, onCell, onZoom, tool, selection, mirror };
 
   const draw = useCallback(() => {
     frame.current = 0;
     const cv = canvas.current;
     const v = view.current;
     if (!cv || !v || size.current.w === 0) return;
-    const { chart: c, aspect: a, guideThickness: t } = latest.current;
-    renderer.current.draw(cv, c, v, a, size.current.w, size.current.h, { guideThickness: t, highlight: highlight.current });
+    const { chart: c, aspect: a, guideThickness: t, selection: sel, mirror: m } = latest.current;
+    renderer.current.draw(cv, c, v, a, size.current.w, size.current.h, {
+      guideThickness: t, highlight: sel ? null : highlight.current, selection: sel ?? null, mirror: m,
+    });
   }, []);
 
   const requestDraw = useCallback(() => {
@@ -120,7 +124,7 @@ export const ChartCanvas = forwardRef<CanvasControls, Props>(function ChartCanva
     renderer.current.setChart(chart);
     requestDraw();
   }, [chart, requestDraw]);
-  useEffect(() => { requestDraw(); }, [aspect, guideThickness, requestDraw]);
+  useEffect(() => { requestDraw(); }, [aspect, guideThickness, selection, mirror, requestDraw]);
 
   // Touch and mouse.
   useEffect(() => {

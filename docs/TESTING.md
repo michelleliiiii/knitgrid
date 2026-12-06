@@ -106,3 +106,20 @@ Use a Simple 15 × 15 chart with three colors, and a Double-knitting 45 × 45 ch
 | 11 | Double knitting: no Missing swatch, no Add/Remove (exactly two colors) | |
 | 12 | "Saved" appears shortly after drawing; close the app completely and reopen: the drawing is there | |
 | 13 | Drawing on 170 × 800 still feels smooth | |
+
+## Step 2.6: more editing
+
+| # | Check | OK? |
+|---|---|---|
+| 1 | Select: drag a box; drag inside it to move the cells; background cells do not cover what is under them (turn "Background see-through" off to compare) | |
+| 2 | Copy, tap elsewhere to select there, Paste; Cut; Rotate; Flip ↔ / ↕; Fill; Erase; each can be undone | |
+| 3 | ⋯ → Mirror drawing: vertical axis on; draw on one side → the other side follows; move the axis ◀ ▶ (half cells); copy left → right | |
+| 4 | Both axes on: drawing in one corner paints four corners | |
+| 5 | ⋯ → Replace a color: every cell of one color becomes another | |
+| 6 | Double-knitting chart: ⋯ → Swap the two colors inverts the chart | |
+| 7 | ⋯ → Rotate ⟳ / ⟲ / 180°, Flip ↔ / ↕: the whole chart turns; width and height swap on quarter turns | |
+| 8 | ⋯ → Rows and columns: insert 2 rows above row 1, delete columns 3 to 4; numbers match the margin numbers | |
+| 9 | Simple chart: insert rows with "New cells are missing stitches" → hatched rows | |
+| 10 | ⋯ → Resize or crop: 20 × 20 keeping the centre; then with "Save as a new chart": a new chart opens and the old one is unchanged | |
+| 11 | ⋯ → Chart type on a Simple chart with 3 colors and missing stitches: it asks to turn missing into background and which color to keep; the result has 2 colors | |
+| 12 | ⋯ → Clear chart asks first; Undo brings the drawing back | |

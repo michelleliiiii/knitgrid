@@ -2,6 +2,7 @@
 
 import { create } from 'zustand';
 import type { ShapeKind } from '../core/chart/shapes';
+import { NO_MIRROR, type MirrorAxes } from '../core/chart/mirror';
 import { clampBrush } from '../core/chart/geometry';
 import type { PenValue, Tool } from '../core/chart/tools';
 
@@ -13,6 +14,9 @@ interface ToolState {
   shapeFilled: boolean;
   /** Constrain shapes to a square / circle (ED-05). */
   shapeSquare: boolean;
+  /** Mirror drawing axes (ED-08); both null = off. */
+  mirror: MirrorAxes;
+  setMirror: (m: MirrorAxes) => void;
   setTool: (t: Tool) => void;
   setPen: (v: PenValue) => void;
   setBrush: (n: number) => void;
@@ -26,6 +30,8 @@ export const useTools = create<ToolState>()((set) => ({
   shape: 'rectangle',
   shapeFilled: false,
   shapeSquare: false,
+  mirror: NO_MIRROR,
+  setMirror: (mirror) => set({ mirror }),
   setTool: (tool) => set({ tool }),
   setPen: (pen) => set({ pen }),
   setBrush: (n) => set({ brush: clampBrush(n) }),
