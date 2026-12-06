@@ -110,3 +110,81 @@ export function transformImageWithChart(
   const n = mapContinuous(t, hostW, hostH, c.x, c.y);
   return withCentre(withOrientation(img, composeOrientation(orientationOf(img), t)), n.x, n.y, cellAspect);
 }
+
+// ---------------------------------------------------------------- adding and adjusting (REF-01 to REF-04)
+
+/** Longest side of a stored reference image (REF-01). */
+export const MAX_IMAGE_SIDE = 2048;
+/** Default opacity (REF-02, assumption A-03). */
+export const DEFAULT_IMAGE_OPACITY = 0.4;
+
+/** The stored size of a w × h picture: the longest side at most `max` px. */
+export function downscaledSize(w: number, h: number, max = MAX_IMAGE_SIDE): { width: number; height: number } {
+  const k = Math.min(1, max / Math.max(w, h));
+  return { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) };
+}
+
+/**
+ * A new reference image fitted inside the chart (chartW × chartH cells) and
+ * centred on it, at the default opacity.
+ */
+export function placeNewImage(
+  assetId: string, pixelWidth: number, pixelHeight: number, chartW: number, chartH: number, cellAspect: number,
+): ReferenceImage {
+  const scale = Math.min(chartW / pixelWidth, chartH / (pixelHeight * cellAspect));
+  const width = pixelWidth * scale, height = pixelHeight * scale * cellAspect;
+  return {
+    assetId, pixelWidth, pixelHeight, scale,
+    x: (chartW - width) / 2, y: (chartH - height) / 2,
+    opacity: DEFAULT_IMAGE_OPACITY, visible: true,
+  };
+}
+
+/**
+ * The scale kept within sensible limits: the image is at least 1 cell and at
+ * most 4000 cells on its longest side.
+ */
+export function clampScale(img: ReferenceImage, scale: number): number {
+  const longest = Math.max(img.pixelWidth, img.pixelHeight);
+  return Math.min(4000 / longest, Math.max(1 / longest, scale));
+}
+
+/** Scales by a factor around the centre, within the limits. */
+export function scaleImageBy(img: ReferenceImage, factor: number, cellAspect: number): ReferenceImage {
+  return scaleImage(img, clampScale(img, img.scale * factor), cellAspect);
+}
+
+export type ImageGrab = 'move' | 'scale';
+
+/**
+ * What a touch at `p` (cell units) grabs in "Adjust image": a corner handle
+ * (within `handle` cell widths) scales, inside the image moves, outside nothing.
+ */
+export function grabImage(img: ReferenceImage, p: { x: number; y: number }, cellAspect: number, handle: number): ImageGrab | null {
+  const f = footprint(img, cellAspect);
+  const corners = [[img.x, img.y], [img.x + f.width, img.y], [img.x, img.y + f.height], [img.x + f.width, img.y + f.height]];
+  // Distances on screen: one row is 1 / cellAspect cell widths tall.
+  if (corners.some(([cx, cy]) => Math.hypot(p.x - cx!, (p.y - cy!) / cellAspect) <= handle)) return 'scale';
+  if (p.x >= img.x && p.x <= img.x + f.width && p.y >= img.y && p.y <= img.y + f.height) return 'move';
+  return null;
+}
+
+/**
+ * Dragging a corner handle from `from` to `to` (cell units): the image grows or
+ * shrinks around its centre by the change in distance from the centre.
+ */
+export function scaleByDrag(
+  start: ReferenceImage, from: { x: number; y: number }, to: { x: number; y: number }, cellAspect: number,
+): ReferenceImage {
+  const c = centreOf(start, cellAspect);
+  const d = (p: { x: number; y: number }) => Math.hypot(p.x - c.x, (p.y - c.y) / cellAspect);
+  const d0 = d(from);
+  if (d0 < 1e-6) return start;
+  return scaleImageBy(start, d(to) / d0, cellAspect);
+}
+
+/** Asset ids that no chart (or saved previous version of one) uses any more (REF-04). */
+export function unusedAssetIds(assetIds: readonly string[], charts: readonly { referenceImage: ReferenceImage | null }[]): string[] {
+  const used = new Set(charts.map((c) => c.referenceImage?.assetId).filter((id): id is string => !!id));
+  return assetIds.filter((id) => !used.has(id));
+}

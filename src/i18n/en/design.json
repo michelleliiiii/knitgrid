@@ -265,5 +265,29 @@
     "second": "Second color to keep",
     "becomes": "{{name}} becomes",
     "unused": "(not used)"
+  },
+  "image": {
+    "label": "Image",
+    "choose": "Choose an image…",
+    "replace": "Replace…",
+    "adding": "Adding the image…",
+    "hint": "A picture to trace over. It is never part of the knitting.",
+    "smaller": "Smaller",
+    "larger": "Larger",
+    "rotate": "Rotate the image ⟳",
+    "flip": "Flip the image ↔",
+    "opacity": "Opacity",
+    "lighter": "More see-through",
+    "darker": "Less see-through",
+    "percent": "{{n}} %",
+    "hide": "Hide",
+    "show": "Show",
+    "delete": "Delete",
+    "errors": {
+      "notImage": "Choose a PNG or JPEG picture.",
+      "tooLarge": "This picture is too large, even after shrinking.",
+      "failed": "The picture could not be saved."
+    },
+    "adjustHint": "Drag the image to move it; drag a corner to resize."
   }
 }

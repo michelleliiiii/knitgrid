@@ -2,6 +2,21 @@
 
 ## Phase 2: chart editor (in progress)
 
+### Step 2.7: reference image
+
+- Insert → Image (REF-01): choose a PNG or JPEG; it is shrunk so the longest
+  side is at most 2048 px (PNG over 5 MB becomes JPEG), stored once per
+  content hash (SHA-256), fitted inside the chart and centred.
+- Drawn above the cells at 40 % opacity, below grid and guide lines (REF-02);
+  it can sit partly outside the chart. Not in previews or thumbnails.
+- Adjust (REF-03), only while Insert → Image is chosen: drag the image to move
+  it, drag a corner handle to resize; buttons for smaller/larger, rotate ⟳,
+  flip ↔, opacity −/+ in 10 % steps, Replace. One change = one undo step; the
+  cells are never touched. Whole-chart rotate/flip turns the image too.
+- Hide/Show and Delete (REF-04). A deleted or replaced picture is removed from
+  storage when the editor closes (or at the next start) if no chart and no
+  saved previous version uses it, so Undo can still bring it back.
+
 ### Toolbar rework (owner's request after step 2.6)
 
 - Tool bar is now Pen, Fill / Pick, Insert, Select, Mirror, Transform. Every

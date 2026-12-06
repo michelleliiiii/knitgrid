@@ -10,6 +10,7 @@ import {
 } from '../core/chart/history';
 import type { Chart, UUID } from '../core/model/types';
 import { putEntity } from '../storage/repositories';
+import { cleanUpAssets } from './assets';
 import { Autosaver, CHART_SAVE_DELAY_MS, type SaveStatus } from './autosave';
 import { getDb } from './db';
 import { nowIso } from './ids';
@@ -71,6 +72,8 @@ export const useEditor = create<EditorState>()((set, get) => ({
   async close() {
     await autosaver.flush();
     set({ chart: null, history: emptyHistory() });
+    // A removed or replaced reference image stays until here, so undo can bring it back (REF-04).
+    await cleanUpAssets();
   },
 
   perform(edit) {

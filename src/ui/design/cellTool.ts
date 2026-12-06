@@ -1,9 +1,12 @@
 // Turns touches on the canvas (in chart cells) into chart edits for the active
-// tool (ED-01 to ED-08, NS-03). The Mirror tool drags the mirror axes. One stroke, fill or shape = one undo step.
+// tool (ED-01 to ED-08, NS-03). The Mirror tool drags the mirror axes; Insert →
+// Image moves and scales the reference image (REF-03). One stroke, fill or shape = one undo step.
 // Strokes and shape previews are shown live without touching the chart; a
 // stroke cancelled by a second finger is dropped (plan §7.4).
 
-import { applyDiff, diffFromWrites, isEmptyDiff } from '../../core/chart/edits';
+import { applyDiff, contentOf, diffFromWrites, isEmptyDiff, stateEdit } from '../../core/chart/edits';
+import { grabImage, moveImage, scaleByDrag, type ImageGrab } from '../../core/chart/referenceImage';
+import type { ReferenceImage } from '../../core/model/types';
 import { clipRect, moveSelectionDiff, type Rect } from '../../core/chart/selection';
 import { boxFrom } from '../../core/chart/shapes';
 import { useSelection } from '../../state/selectionStore';
@@ -32,6 +35,14 @@ export function createCellTool(
   let moveFrom: { cell: Point; rect: Rect } | null = null;
   let moveDiff: ReturnType<typeof moveSelectionDiff> | null = null;
   // Mirror tool: the axis being dragged, where it started and where the finger started.
+  // Insert → Image: what was grabbed, the image as it was, where the finger started, the image now.
+  let imageDrag: { grab: ImageGrab; start: ReferenceImage; at: ExactPoint; now: ReferenceImage } | null = null;
+  const dragImage = (p: ExactPoint) => {
+    if (!imageDrag) return;
+    const { grab, start, at } = imageDrag;
+    imageDrag.now = grab === 'move' ? moveImage(start, p.x - at.x, p.y - at.y) : scaleByDrag(start, at, p, aspect());
+    controls()?.previewImage(imageDrag.now);
+  };
   let axisDrag: { axis: 'x2' | 'y2'; from: number; at: ExactPoint } | null = null;
   const dragAxis = (p: ExactPoint) => {
     const c = chart();
@@ -60,7 +71,8 @@ export function createCellTool(
     const c = chart();
     if (!c || !shapeStart) return;
     const t = useTools.getState();
-    shapeIdx = pointsToIndices(c, shapeCells(t.shape, false, shapeStart, to), expand());
+    if (t.insert === 'image') return;
+    shapeIdx = pointsToIndices(c, shapeCells(t.insert, false, shapeStart, to), expand());
     const preview = c.cells.slice();
     const v = paintValue(c, t.pen);
     for (const i of shapeIdx) preview[i] = v;
@@ -87,6 +99,11 @@ export function createCellTool(
       if (t.tool === 'pen') {
         stroke = new StrokeBuilder(c, c.cells, paintValue(c, t.pen), t.brush, expand());
         controls()?.showCells(stroke.cells, stroke.moveTo(cell));
+      } else if (t.tool === 'insert' && t.insert === 'image') {
+        const img = c.referenceImage;
+        // Handles: about 22 px on screen whatever the zoom.
+        const grab = img && img.visible ? grabImage(img, exact, aspect(), 22 / (controls()?.cellPixels() ?? 24)) : null;
+        imageDrag = img && grab ? { grab, start: img, at: exact, now: img } : null;
       } else if (t.tool === 'insert') {
         shapeStart = cell;
         shapePreview(cell);
@@ -100,6 +117,7 @@ export function createCellTool(
       if (!c) return;
       const t = useTools.getState();
       if (axisDrag) { dragAxis(exact); return; }
+      if (imageDrag) { dragImage(exact); return; }
       if (selStart) { useSelection.getState().setRect(clipRect(c, boxFrom(selStart, cell))); return; }
       if (moveFrom) { moveTo(cell); return; }
       if (stroke) controls()?.showCells(stroke.cells, stroke.moveTo(cell));
@@ -115,6 +133,15 @@ export function createCellTool(
       const t = useTools.getState();
       const editor = useEditor.getState();
       if (axisDrag) { dragAxis(exact); axisDrag = null; return; }
+      if (imageDrag) {
+        dragImage(exact);
+        const { start, now } = imageDrag;
+        imageDrag = null;
+        // One drag = one undo step (REF-03); the cells are not touched.
+        if (now !== start && c.referenceImage === start) editor.perform(stateEdit(c, { ...contentOf(c), referenceImage: now }));
+        controls()?.previewImage(null);
+        return;
+      }
       if (selStart) { useSelection.getState().setRect(clipRect(c, boxFrom(selStart, cell))); selStart = null; return; }
       if (moveFrom) {
         moveTo(cell);
@@ -151,6 +178,7 @@ export function createCellTool(
     },
 
     cancel() {
+      if (imageDrag) { imageDrag = null; controls()?.previewImage(null); }
       if (axisDrag) { useTools.getState().setMirror({ ...useTools.getState().mirror, [axisDrag.axis]: axisDrag.from }); axisDrag = null; }
       if (moveFrom) { useSelection.getState().setRect(moveFrom.rect); controls()?.restore(); }
       selStart = null;

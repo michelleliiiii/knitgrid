@@ -12,6 +12,7 @@ import { useEditor } from '../../state/editorStore';
 import { useTools } from '../../state/toolStore';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Segmented } from '../components/fields';
+import { ImageOptions } from './ImageOptions';
 import { SelectionBar } from './SelectionBar';
 import { TRANSFORM_ICONS } from './toolIcons';
 import { useApply } from './useApply';
@@ -26,7 +27,7 @@ export function ToolOptions({ chart }: { chart: Chart }) {
     case 'pen': return <BrushOptions />;
     case 'fill':
     case 'eyedropper': return <FillPickOptions />;
-    case 'insert': return <InsertOptions />;
+    case 'insert': return <InsertOptions chart={chart} />;
     case 'select': return <SelectionBar chart={chart} />;
     case 'mirror': return <MirrorOptions chart={chart} />;
     case 'transform': return <TransformOptions chart={chart} />;
@@ -63,18 +64,20 @@ function FillPickOptions() {
   );
 }
 
-/** Insert (ED-05): outline shapes now; reference image and small charts later. */
-function InsertOptions() {
+/** Insert (ED-05): outline shapes, or the reference image (REF-01 to REF-04). */
+function InsertOptions({ chart }: { chart: Chart }) {
   const { t } = useTranslation('design');
-  const { shape, setShape } = useTools();
+  const { insert, setInsert } = useTools();
   return (
-    <div className="kg-tool-options">
-      <Segmented label={t('tools.shapeKind')} hideLabel value={shape} onChange={setShape}
+    <div className="kg-tool-options kg-tool-options--stack">
+      <Segmented label={t('tools.shapeKind')} hideLabel value={insert} onChange={setInsert}
         options={[
           { value: 'rectangle', label: t('tools.rectangle') },
           { value: 'ellipse', label: t('tools.ellipse') },
           { value: 'triangle', label: t('tools.triangle') },
+          { value: 'image', label: t('image.label') },
         ]} />
+      {insert === 'image' && <ImageOptions chart={chart} />}
     </div>
   );
 }

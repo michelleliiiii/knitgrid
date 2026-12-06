@@ -304,3 +304,7 @@
 .kg-tool { position: relative; }
 /* Mirror drawing is on (it stays on while other tools are used). */
 .kg-tool__dot { position: absolute; top: 6px; right: calc(50% - 16px); width: 7px; height: 7px; border-radius: 50%; background: var(--kg-accent); }
+/* Insert: the kind on one line, the image actions on the next. */
+.kg-tool-options--stack { flex-direction: column; align-items: stretch; gap: var(--kg-space-1); }
+.kg-tool-options--stack > .kg-field { align-self: flex-start; }
+.kg-tool-options--stack, .kg-tool-options--stack > * { min-width: 0; max-width: 100%; }

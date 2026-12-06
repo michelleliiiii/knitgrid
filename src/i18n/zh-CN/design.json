@@ -265,5 +265,29 @@
     "second": "保留的第二种颜色",
     "becomes": "{{name}} 改为",
     "unused": "（未使用）"
+  },
+  "image": {
+    "label": "图片",
+    "choose": "选择图片…",
+    "replace": "替换…",
+    "adding": "正在添加图片…",
+    "hint": "用于描图的参考图片。它不会出现在编织内容中。",
+    "smaller": "缩小",
+    "larger": "放大",
+    "rotate": "顺时针旋转图片",
+    "flip": "左右翻转图片",
+    "opacity": "不透明度",
+    "lighter": "更透明",
+    "darker": "更不透明",
+    "percent": "{{n}}%",
+    "hide": "隐藏",
+    "show": "显示",
+    "delete": "删除",
+    "errors": {
+      "notImage": "请选择 PNG 或 JPEG 图片。",
+      "tooLarge": "图片太大，缩小后仍超过限制。",
+      "failed": "图片无法保存。"
+    },
+    "adjustHint": "拖动图片可移动；拖动角可调整大小。"
   }
 }

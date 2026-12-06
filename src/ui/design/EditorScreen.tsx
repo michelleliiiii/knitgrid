@@ -45,6 +45,7 @@ export function EditorScreen({ chartId }: { chartId: string }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const tool = useTools((s) => s.tool);
   const mirror = useTools((s) => s.mirror);
+  const adjustImage = useTools((s) => s.tool === 'insert' && s.insert === 'image');
   const selection = useSelection((s) => s.rect);
   const [cell, setCell] = useState<{ x: number; y: number } | null>(null);
   const [zoom, setZoom] = useState(100);
@@ -145,7 +146,8 @@ export function EditorScreen({ chartId }: { chartId: string }) {
       <div className="kg-editor__stage">
         <ChartCanvas
           ref={(c) => { editorCanvas.current = c; }} chart={chart} aspect={cellAspect(chart.gauge)} guideThickness={guideThickness}
-          onCell={setCell} onZoom={setZoom} tool={editorCellTool} selection={tool === 'select' ? selection : null} mirror={mirror} mirrorActive={tool === 'mirror'} label={t('editor.previewLabel', { name: chart.name })}
+          onCell={setCell} onZoom={setZoom} tool={editorCellTool} selection={tool === 'select' ? selection : null} mirror={mirror} mirrorActive={tool === 'mirror'}
+          image={chart.referenceImage} imageActive={adjustImage} label={t('editor.previewLabel', { name: chart.name })}
         />
         <div className="kg-zoom kg-zoom--floating" role="group" aria-label={t('editor.zoom.label')}>
           <button type="button" className="kg-btn kg-btn--small" onClick={() => editorCanvas.current?.zoomOut()} aria-label={t('editor.zoom.out')}>−</button>
@@ -159,6 +161,8 @@ export function EditorScreen({ chartId }: { chartId: string }) {
         <p className="kg-editor__info" aria-live="polite">
           {tool === 'mirror' && (mirror.x2 !== null || mirror.y2 !== null)
             ? t('tools.hint.mirror')
+            : adjustImage && chart.referenceImage?.visible
+            ? t('image.adjustHint')
             : cellInfo ?? `${t('editor.cells', { width: chart.width, height: chart.height })} · ${physical}`}
         </p>
         <ToolOptions chart={chart} />

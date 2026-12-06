@@ -123,3 +123,18 @@ Use a Simple 15 × 15 chart with three colors, and a Double-knitting 45 × 45 ch
 | 10 | Simple chart with missing stitches: Transform shows "Missing → background" | |
 | 11 | Chart settings (gear) → Size and type → Resize or crop: Cancel comes back to settings; Resize applies and closes | |
 | 12 | Chart settings → Chart type on a Simple chart with 3 colors: asks which color to keep; result has 2 colors | |
+
+## Step 2.7: reference image
+
+| # | Check | OK? |
+|---|---|---|
+| 1 | Insert → Image → Choose an image…: the iPhone photo picker opens; pick a photo. It appears over the chart, see-through, fitted inside it | |
+| 2 | Drag the photo with one finger: it moves; drag a round corner handle: it gets bigger or smaller. Two fingers still zoom the chart | |
+| 3 | − / + , rotate ⟳, flip ↔, opacity − / +: each works; Undo undoes one at a time; the drawing never changes | |
+| 4 | Switch to Pen and draw over the photo: drawing works as usual; the photo stays put | |
+| 5 | Hide: the photo disappears from the chart; Show brings it back | |
+| 6 | Close the app completely and reopen the chart: the photo is still there in the same place | |
+| 7 | Transform → rotate ⟳: the photo turns with the chart and stays over the same part | |
+| 8 | Replace… with another photo; then Delete; Undo brings it back | |
+| 9 | A large photo (taken with the camera) loads within a few seconds | |
+

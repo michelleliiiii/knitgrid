@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  centreOf, composeOrientation, footprint, moveImage, scaleImage, setImageOpacity, transformImage, transformImageWithChart,
+  centreOf, clampScale, composeOrientation, downscaledSize, footprint, grabImage, moveImage, placeNewImage, scaleByDrag, scaleImage,
+  scaleImageBy, setImageOpacity, transformImage, transformImageWithChart, unusedAssetIds,
   type Orientation,
 } from '../../../src/core/chart/referenceImage';
 import { transformChart, type Transform } from '../../../src/core/chart/transform';
@@ -86,5 +87,54 @@ describe('the image turns with the whole chart (ED-10, owner decision)', () => {
     expect(out.referenceImage?.mirrored).toBe(true);
     expect(valid(out)).toEqual([]);
     expect(transformChart({ ...c, referenceImage: null }, 'flipH').referenceImage).toBeNull();
+  });
+});
+
+describe('adding and adjusting the image (REF-01 to REF-04)', () => {
+  it('downscales the longest side to 2048 px', () => {
+    expect(downscaledSize(4096, 1024)).toEqual({ width: 2048, height: 512 });
+    expect(downscaledSize(1000, 3000)).toEqual({ width: 683, height: 2048 });
+    expect(downscaledSize(800, 600)).toEqual({ width: 800, height: 600 });
+  });
+
+  it('a new image fits inside the chart, centred, at 40 % opacity', () => {
+    const n = placeNewImage('b'.repeat(64), 200, 100, 20, 20, 1);
+    expect(n.scale).toBe(0.1);
+    expect(footprint(n, 1)).toEqual({ width: 20, height: 10 });
+    expect([n.x, n.y]).toEqual([0, 5]);
+    expect([n.opacity, n.visible]).toEqual([0.4, true]);
+    // Tall cells (aspect 2 = cells twice as wide as tall): rows limit the size.
+    const t = placeNewImage('b'.repeat(64), 100, 100, 20, 20, 2);
+    expect(footprint(t, 2)).toEqual({ width: 10, height: 20 });
+    expect(t.x).toBe(5);
+  });
+
+  it('scales around the centre within limits', () => {
+    const s = scaleImageBy(img, 2, 1);
+    expect(s.scale).toBe(1);
+    expect(centreOf(s, 1)).toEqual(centreOf(img, 1));
+    expect(clampScale(img, 1e-9)).toBe(1 / 40);
+    expect(clampScale(img, 1e9)).toBe(100);
+  });
+
+  it('a touch grabs a corner handle, the inside, or nothing', () => {
+    // img: 20 × 10 cells at (2, 3).
+    expect(grabImage(img, { x: 2.3, y: 3.2 }, 1, 1)).toBe('scale');
+    expect(grabImage(img, { x: 22, y: 13 }, 1, 1)).toBe('scale');
+    expect(grabImage(img, { x: 10, y: 8 }, 1, 1)).toBe('move');
+    expect(grabImage(img, { x: 30, y: 8 }, 1, 1)).toBeNull();
+  });
+
+  it('dragging a handle away from the centre enlarges the image', () => {
+    const c = centreOf(img, 1); // (12, 8)
+    const s = scaleByDrag(img, { x: 22, y: 8 }, { x: 32, y: 8 }, 1);
+    expect(s.scale).toBeCloseTo(1);
+    expect(centreOf(s, 1)).toEqual(c);
+    expect(scaleByDrag(img, c, { x: 30, y: 30 }, 1)).toBe(img);
+  });
+
+  it('finds assets no chart uses any more', () => {
+    const a = 'a'.repeat(64), b = 'b'.repeat(64);
+    expect(unusedAssetIds([a, b], [{ referenceImage: img }, { referenceImage: null }])).toEqual([b]);
   });
 });

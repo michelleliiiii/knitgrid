@@ -1,13 +1,14 @@
 // Chart renderer (plan §4.5). The chart is kept as an offscreen bitmap with one
 // pixel per cell and drawn scaled with smoothing off, so even 500 × 2000 charts
 // stay fast when zoomed out. Only the visible part is drawn (culling).
-// Draw order: cells, missing-stitch hatching, grid, guide lines, highlight,
-// margin numbers.
+// Draw order: cells, missing-stitch hatching, reference image, grid, guide
+// lines, highlight, mirror axes, selection, margin numbers.
 
 import { columnNumber, rowNumber } from '../../core/knit/coords';
 import { guideLines } from '../../core/knit/guides';
 import { NO_STITCH } from '../../core/model/constants';
-import type { Chart } from '../../core/model/types';
+import { footprint } from '../../core/chart/referenceImage';
+import type { Chart, ReferenceImage } from '../../core/model/types';
 import { cellSize, visibleCells, visibleGuideInterval, type Viewport } from '../../core/view/viewport';
 import { guideColorFor } from '../../core/view/chartColors';
 
@@ -31,6 +32,11 @@ export interface DrawOptions {
   mirror?: { x2: number | null; y2: number | null } | undefined;
   /** The Mirror tool is active: axes are drawn solid with drag handles. */
   mirrorActive?: boolean | undefined;
+  /** Reference image (REF-02) and its decoded picture (null while loading). */
+  image?: ReferenceImage | null | undefined;
+  imageEl?: HTMLImageElement | null | undefined;
+  /** "Adjust image" is on: frame and corner handles (REF-03). */
+  imageActive?: boolean | undefined;
 }
 
 interface Theme { backdrop: string; band: string; bandText: string; border: string; accent: string }
@@ -152,6 +158,9 @@ export class ChartRenderer {
         ctx.stroke();
       }
 
+      // Reference image above the cells, see-through (REF-02).
+      if (opts.image && opts.imageEl && (opts.image.visible || opts.imageActive)) drawImage(ctx, opts.image, opts.imageEl, v, w, aspect);
+
       // Thin cell grid when cells are big enough (plan §4.5: about 8 px).
       if (Math.min(w, h) >= GRID_MIN_PX) {
         ctx.beginPath();
@@ -216,6 +225,8 @@ export class ChartRenderer {
         if (active) for (const [hx, hy] of ends) { ctx.beginPath(); ctx.arc(hx, hy, 7, 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
       }
+
+      if (opts.image && opts.imageActive) drawImageFrame(ctx, opts.image, v, w, aspect, theme.accent);
 
       // Selection rectangle (ED-07): black and white dashes, visible on any color.
       if (opts.selection) {
@@ -290,4 +301,38 @@ export class ChartRenderer {
       lastBottom = cy + 6;
     }
   }
+}
+
+/** Draws the reference image: mirrored first, then turned clockwise, at its opacity. */
+function drawImage(ctx: CanvasRenderingContext2D, img: ReferenceImage, el: HTMLImageElement, v: Viewport, w: number, aspect: number) {
+  const f = footprint(img, aspect);
+  const h = w / aspect;
+  const cx = v.offsetX + (img.x + f.width / 2) * w, cy = v.offsetY + (img.y + f.height / 2) * h;
+  const px = img.scale * w; // one image pixel, in CSS px, square on screen
+  ctx.save();
+  ctx.globalAlpha = img.visible ? img.opacity : Math.min(img.opacity, 0.15);
+  ctx.imageSmoothingEnabled = true;
+  ctx.translate(cx, cy);
+  ctx.rotate(((img.rotation ?? 0) * Math.PI) / 180);
+  if (img.mirrored) ctx.scale(-1, 1);
+  ctx.drawImage(el, (-img.pixelWidth * px) / 2, (-img.pixelHeight * px) / 2, img.pixelWidth * px, img.pixelHeight * px);
+  ctx.restore();
+}
+
+/** Frame and corner handles of the image in "Adjust image" (REF-03). */
+export function drawImageFrame(ctx: CanvasRenderingContext2D, img: ReferenceImage, v: Viewport, w: number, aspect: number, accent: string) {
+  const f = footprint(img, aspect);
+  const h = w / aspect;
+  const x0 = v.offsetX + img.x * w, y0 = v.offsetY + img.y * h, x1 = x0 + f.width * w, y1 = y0 + f.height * h;
+  ctx.save();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  ctx.setLineDash([]);
+  ctx.fillStyle = accent;
+  for (const [hx, hy] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]] as const) {
+    ctx.beginPath(); ctx.arc(hx, hy, 8, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
 }
