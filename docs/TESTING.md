@@ -191,30 +191,31 @@ fingers, not a desktop browser.
 | 21 | Settings in Safari (not the Home Screen app): Storage explains browser clean-up, weekly backups and shows your reminder setting | |
 
 
-## Phase 3 test (S2; exit: works on the PC, workable on the phone)
+## Phase 3 test (S2, revised after the owner's review 2026-12-06)
 
 **A. On the PC (scenario S2)**
 
 | # | Do | Expect | OK? |
 |---|---|---|---|
 | 1 | Design → New chart: Simple, 170 × 800 | Opens; zoom and pan are smooth | |
-| 2 | Make three small charts (e.g. a heart, a star, a border, without missing stitches) | They appear in the Library | |
-| 3 | Open the 170 × 800 chart → Insert → Chart → Add chart… and insert each small chart two or three times | Each copy lands in the middle of the view; names get " (1)", " (2)"; new colors are listed before they are added | |
-| 4 | Drag copies around; use the arrow keys (Shift = 5 cells) | Moves smoothly cell by cell; a copy never leaves the chart completely | |
-| 5 | Layers → rotate and flip a copy; Repeat one 4 across with gap 2 | Thumbnails change; copies appear in a row | |
-| 6 | Overlap two copies of different colors | Crossed cells appear; the bar shows "N cells where inserted charts disagree"; Next jumps to each one | |
-| 7 | Resolve: move one away, or hide it, or put it at the back | The count goes down / the bar disappears | |
-| 8 | Layers → Merge all shown → Merge | The chart looks exactly the same; the list is empty (hidden ones stay) | |
-| 9 | Undo once | All inserted charts are back as before the merge | |
-| 10 | Redo, then draw an extra pattern with the Pen | Drawing stays smooth | |
+| 2 | Make three small charts without missing stitches | They appear in the Library | |
+| 3 | Open the big chart → Insert → Chart → Add chart…, insert each small chart two or three times | Each copy lands in the middle of the view; names get " (1)", " (2)" | |
+| 4 | Drag copies; use the arrow keys (Shift = 5) and the ← ↑ ↓ → buttons | Moves cell by cell; never leaves the chart completely | |
+| 5 | Rotate, flip ↔ and flip ↕ on the main bar | The chosen chart turns in place | |
+| 6 | Layers → drag ≡ to move a chart to the top / bottom | The order changes; the top one is drawn over the others | |
+| 7 | Layers → hide, duplicate, delete, rename | Each works; Undo brings it back | |
+| 8 | Modify → pick a color → draw on the chosen chart; draw with the background color; Done modifying | Only that chart changes; background makes see-through cells; the big chart is untouched | |
+| 9 | Merge into chart → Merge | The chart looks the same; the inserted chart is gone from the list | |
+| 10 | Undo once | It is back as before the merge | |
+| 11 | Pen: draw an extra pattern on the big chart | Smooth; inserted charts stay on top | |
 
 **B. On the phone**
 
 | # | Do | Expect | OK? |
 |---|---|---|---|
-| 11 | Same chart (or a 45 × 45 one): insert a chart, drag it with one finger, pinch to zoom | Drag moves the chart; two fingers still zoom | |
-| 12 | Hold an arrow button | Keeps moving | |
-| 13 | Layers sheet: every button reachable without sideways scrolling | | |
-| 14 | Draw on it → paint with the background color | Those cells become see-through | |
-| 15 | Conflict bar → Next | Zooms to the conflicting cells | |
-| 16 | Layers → Merge this one | Only that chart is merged; Undo brings it back | |
+| 12 | Insert → Chart: all three rows fit without sideways scrolling | | |
+| 13 | Drag an inserted chart with one finger; pinch to zoom | Drag moves it; two fingers still zoom | |
+| 14 | Hold an arrow button | Keeps moving | |
+| 15 | Layers: drag ≡ up and down with a finger | The row follows the finger; order changes on release | |
+| 16 | Modify: palette appears; drawing paints the chosen chart | | |
+| 17 | Merge into chart, then Undo | Merges; Undo brings it back | |

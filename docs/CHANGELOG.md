@@ -13,6 +13,20 @@
   reminder banner still uses the stored interval (default 7 days).
 - Install box renamed "Add KnitGrid to the Home Screen on iPhone".
 
+### Owner's review after Phase 3 (2026-12-06)
+
+- Insert → Chart keeps almost everything on the main screen: row 1 Add chart…,
+  the chosen chart, Layers; row 2 ← ↑ ↓ →, rotate, flip ↔, flip ↕; row 3
+  **Modify** (shows the palette; one finger paints the chosen chart, the
+  background color makes cells see-through) and **Merge into chart** (with a
+  confirmation, one undo step).
+- Layers is simpler: drag the ≡ handle to change the order; each row has
+  show/hide, duplicate and delete; the chosen one can be renamed. Removed:
+  order buttons, lock, rotate/flip, Repeat (to be looked at later), Merge all.
+- The "Draw on it" mode and its bar are replaced by Modify.
+- Conflict marks and the conflict bar are removed (the layer order decides).
+  Core functions (`conflictCells`, `tileObject`, `mergeDown`, lock) are kept.
+
 ### Step 3.4: conflicts, merge, speed
 
 - Conflict cells (visible inserted charts with different colors on the same

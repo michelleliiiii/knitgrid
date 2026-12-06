@@ -39,8 +39,6 @@ export interface DrawOptions {
   imageActive?: boolean | undefined;
   /** Frame of the inserted chart being worked on (CMP-04), in cells; may reach outside the chart. */
   objectFrame?: { x: number; y: number; width: number; height: number } | null | undefined;
-  /** Cells where inserted charts disagree (CMP-10): crossed and outlined in black and white. */
-  conflicts?: Uint32Array | null | undefined;
 }
 
 interface Theme { backdrop: string; band: string; bandText: string; border: string; accent: string }
@@ -197,24 +195,6 @@ export class ChartRenderer {
         ctx.strokeStyle = this.guideColor;
         ctx.lineWidth = Math.max(1, Math.min(opts.guideThickness, Math.min(w, h) / 2));
         ctx.stroke();
-      }
-
-      // Conflicts (CMP-10): an X and a frame in black under white, visible on any color.
-      if (opts.conflicts && opts.conflicts.length) {
-        ctx.beginPath();
-        const inset = Math.min(w, h) >= 6 ? 1.5 : 0;
-        for (const i of opts.conflicts) {
-          const x = i % c.width, y = (i - x) / c.width;
-          if (x < vis.x0 || x > vis.x1 || y < vis.y0 || y > vis.y1) continue;
-          const px = v.offsetX + x * w + inset, py = v.offsetY + y * h + inset, cw = w - 2 * inset, ch = h - 2 * inset;
-          ctx.rect(px, py, cw, ch);
-          ctx.moveTo(px, py); ctx.lineTo(px + cw, py + ch);
-          ctx.moveTo(px + cw, py); ctx.lineTo(px, py + ch);
-        }
-        ctx.save();
-        ctx.strokeStyle = '#000000'; ctx.lineWidth = 3; ctx.stroke();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.25; ctx.stroke();
-        ctx.restore();
       }
 
       // Chart outline.

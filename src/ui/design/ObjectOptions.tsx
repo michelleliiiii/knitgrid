@@ -1,26 +1,39 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { stateEdit } from '../../core/chart/edits';
-import { nudgeObject } from '../../core/compose/arrange';
-import type { OpError } from '../../core/chart/result';
+import type { OpError, OpResult } from '../../core/chart/result';
+import type { Transform } from '../../core/chart/transform';
+import { nudgeObject, transformObjectIn } from '../../core/compose/arrange';
+import { mergeObject } from '../../core/compose/flatten';
 import type { Chart } from '../../core/model/types';
 import { useEditor } from '../../state/editorStore';
 import { useTools } from '../../state/toolStore';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useToast } from '../components/Toast';
 import { InsertChartSheet } from './InsertChartSheet';
 import { LayerSheet } from './LayerSheet';
+import { TRANSFORM_ICONS } from './toolIcons';
 
-/** Moves the chosen inserted chart by whole cells (CMP-05); one undo step per move. */
-export function nudgeActive(dx: number, dy: number): OpError | null {
+/** Applies a change to the open chart as one undo step (none when nothing changed); returns the refusal, if any. */
+function applyNow(change: (c: Chart) => OpResult): OpError | null {
   const c = useEditor.getState().chart;
-  const id = useTools.getState().activeObjectId;
-  if (!c || !id) return null;
-  const r = nudgeObject(c, id, dx, dy);
+  if (!c) return null;
+  const r = change(c);
   if (!r.ok) return r.error;
-  const o = r.content.objects.find((p) => p.id === id);
-  const before = c.objects.find((p) => p.id === id);
-  if (o && before && (o.x !== before.x || o.y !== before.y)) useEditor.getState().perform(stateEdit(c, r.content));
+  if (r.content.objects !== c.objects || r.content.cells !== c.cells) useEditor.getState().perform(stateEdit(c, r.content));
   return null;
+}
+
+/** Moves the chosen inserted chart by whole cells (CMP-05); one undo step per move, none at the edge. */
+export function nudgeActive(dx: number, dy: number): OpError | null {
+  const id = useTools.getState().activeObjectId;
+  if (!id) return null;
+  return applyNow((c) => {
+    const r = nudgeObject(c, id, dx, dy);
+    if (!r.ok) return r;
+    const a = c.objects.find((o) => o.id === id), b = r.content.objects.find((o) => o.id === id);
+    return a && b && a.x === b.x && a.y === b.y ? { ok: true, content: c } : r;
+  });
 }
 
 /** A button that repeats while held (CMP-05 "press-and-hold repeats"). */
@@ -45,38 +58,51 @@ function RepeatButton({ label, onStep, disabled, children }: { label: string; on
   );
 }
 
+/** One rotation and two flips on the main bar (owner, 2026-12-06). */
+const TURNS: Transform[] = ['rotateCW', 'flipH', 'flipV'];
+
 /**
- * Insert → Chart (CMP-01 to CMP-05, owner's layout): add a chart, pick the
- * inserted chart to work on from a list of names, and nudge it. Dragging on the
- * chart moves it.
+ * Insert → Chart (CMP-01 to CMP-08, CMP-12; owner's layout 2026-12-06): the
+ * inserted-chart tools live on the main screen —
+ *   row 1: Add chart…, the chosen chart (dropdown), Layers;
+ *   row 2: move ← ↑ ↓ →, rotate, flip ↔, flip ↕;
+ *   row 3: Modify (the palette appears; one finger paints the chosen chart), Merge into chart.
+ * Without Modify, dragging on the chart moves the chosen chart.
  */
 export function ObjectOptions({ chart }: { chart: Chart }) {
   const { t } = useTranslation('design');
   const toast = useToast((s) => s.show);
   const activeId = useTools((s) => s.activeObjectId);
   const setActive = useTools((s) => s.setActiveObject);
+  const modify = useTools((s) => s.editObject);
+  const setModify = useTools((s) => s.setEditObject);
   const [picking, setPicking] = useState(false);
   const [layers, setLayers] = useState(false);
-  const editObject = useTools((s) => s.editObject);
-  const setEditObject = useTools((s) => s.setEditObject);
+  const [merging, setMerging] = useState(false);
   const active = chart.objects.find((o) => o.id === activeId) ?? null;
-  // Newest (topmost) first, like a layer list.
+  // Newest (topmost) first, like the layer list.
   const list = [...chart.objects].reverse();
-  const nudge = (dx: number, dy: number) => () => {
-    const err = nudgeActive(dx, dy);
-    if (err) toast(t(`palette.errors.${err}`), 'error');
-  };
+  const report = (err: OpError | null) => { if (err) toast(t(`palette.errors.${err}`), 'error'); };
+  const nudge = (dx: number, dy: number) => () => report(nudgeActive(dx, dy));
   const locked = !active || active.locked;
+
+  const merge = () => {
+    setMerging(false);
+    if (!active) return;
+    const err = applyNow((c) => mergeObject(c, active.id));
+    report(err);
+    if (!err) { setActive(null); toast(t('objects.merged')); }
+  };
 
   return (
     <>
-      <div className="kg-tool-options">
+      <div className="kg-tool-options kg-object-row">
         <button type="button" className="kg-btn kg-btn--small" onClick={() => setPicking(true)}>{t('objects.add')}</button>
         {list.length > 0 ? (
           <select className="kg-input kg-select kg-object-select" aria-label={t('objects.pick')} value={active?.id ?? ''}
             onChange={(e) => setActive(e.target.value || null)}>
             <option value="">{t('objects.choose')}</option>
-            {list.map((o) => <option key={o.id} value={o.id}>{o.locked ? `🔒 ${o.name}` : o.name}</option>)}
+            {list.map((o) => <option key={o.id} value={o.id}>{o.visible ? o.name : t('objects.hiddenName', { name: o.name })}</option>)}
           </select>
         ) : (
           <span className="kg-tool-options__hint">{t('objects.none')}</span>
@@ -86,15 +112,36 @@ export function ObjectOptions({ chart }: { chart: Chart }) {
         )}
       </div>
       {active && (
-        <div className="kg-tool-options">
-          <RepeatButton label={t('objects.left')} disabled={locked} onStep={nudge(-1, 0)}>←</RepeatButton>
-          <RepeatButton label={t('objects.up')} disabled={locked} onStep={nudge(0, -1)}>↑</RepeatButton>
-          <RepeatButton label={t('objects.down')} disabled={locked} onStep={nudge(0, 1)}>↓</RepeatButton>
-          <RepeatButton label={t('objects.right')} disabled={locked} onStep={nudge(1, 0)}>→</RepeatButton>
-          <button type="button" className="kg-btn kg-btn--small kg-btn--toggle" aria-pressed={editObject} disabled={active.locked}
-            onClick={() => setEditObject(!editObject)}>{t('objects.draw')}</button>
-          {active.locked && <span className="kg-tool-options__hint">{t('palette.errors.objectLocked')}</span>}
-        </div>
+        <>
+          <div className="kg-tool-options kg-object-row">
+            <RepeatButton label={t('objects.left')} disabled={locked} onStep={nudge(-1, 0)}>←</RepeatButton>
+            <RepeatButton label={t('objects.up')} disabled={locked} onStep={nudge(0, -1)}>↑</RepeatButton>
+            <RepeatButton label={t('objects.down')} disabled={locked} onStep={nudge(0, 1)}>↓</RepeatButton>
+            <RepeatButton label={t('objects.right')} disabled={locked} onStep={nudge(1, 0)}>→</RepeatButton>
+            <span className="kg-object-row__gap" />
+            {TURNS.map((tr) => {
+              const Icon = TRANSFORM_ICONS[tr];
+              return (
+                <button key={tr} type="button" className="kg-icon-btn kg-icon-btn--framed" disabled={locked}
+                  aria-label={t(`edit.${tr}`)} title={t(`edit.${tr}`)}
+                  onClick={() => report(applyNow((c) => transformObjectIn(c, active.id, tr)))}>
+                  <Icon />
+                </button>
+              );
+            })}
+          </div>
+          <div className="kg-tool-options kg-object-row">
+            <button type="button" className="kg-btn kg-btn--small kg-btn--toggle" aria-pressed={modify} disabled={locked}
+              onClick={() => setModify(!modify)}>{modify ? t('objects.modifyDone') : t('objects.modify')}</button>
+            <button type="button" className="kg-btn kg-btn--small" onClick={() => setMerging(true)}>{t('objects.merge')}</button>
+          </div>
+        </>
+      )}
+      {merging && active && (
+        <ConfirmDialog open title={t('objects.mergeOneTitle', { name: active.name })}
+          confirmLabel={t('objects.mergeConfirm')} onCancel={() => setMerging(false)} onConfirm={merge}>
+          <p>{t('objects.mergeOneText')}</p>
+        </ConfirmDialog>
       )}
       {layers && <LayerSheet chart={chart} onClose={() => setLayers(false)} />}
       {picking && (
@@ -108,4 +155,3 @@ export function ObjectOptions({ chart }: { chart: Chart }) {
     </>
   );
 }
-

@@ -184,7 +184,8 @@ export function createCellTool(
         return;
       }
       tgt = target(c);
-      if (t.tool === 'pen') {
+      // Insert → Chart → Modify: one finger paints the chosen inserted chart (owner).
+      if (t.tool === 'pen' || (t.tool === 'insert' && t.insert === 'chart' && tgt?.object)) {
         if (!tgt || tgt.value === null) return;
         stroke = new StrokeBuilder(tgt.size, tgt.cells, tgt.value, t.brush, tgt.expand);
         showTarget(c, tgt, stroke.cells, stroke.moveTo(local(tgt, cell)));

@@ -18,7 +18,7 @@ interface ToolState {
   lastShape: ShapeKind;
   /** The inserted chart being worked on (Insert → Chart dropdown, owner), or null. */
   activeObjectId: string | null;
-  /** CMP-08 edit target: true = painting tools act on the chosen inserted chart, not the base. */
+  /** CMP-08 "Modify" (owner): in Insert → Chart, one finger paints the chosen inserted chart instead of moving it. */
   editObject: boolean;
   /** Mirror drawing axes (ED-08); both null = off. Stays on when another tool is chosen. */
   mirror: MirrorAxes;
@@ -41,15 +41,18 @@ export const useTools = create<ToolState>()((set) => ({
   editObject: false,
   mirror: NO_MIRROR,
   setMirror: (mirror) => set({ mirror }),
-  setTool: (tool) => set({ tool }),
+  setTool: (tool) => set({ tool, editObject: false }),
   setPen: (pen) => set({ pen }),
   setBrush: (n) => set({ brush: clampBrush(n) }),
-  setInsert: (insert) => set(insert === 'image' || insert === 'chart' ? { insert } : { insert, lastShape: insert }),
+  setInsert: (insert) => set(insert === 'image' || insert === 'chart' ? { insert, editObject: false } : { insert, lastShape: insert, editObject: false }),
   setActiveObject: (activeObjectId) => set(activeObjectId ? { activeObjectId } : { activeObjectId, editObject: false }),
   setEditObject: (editObject) => set({ editObject }),
 }));
 
-/** CMP-08: the inserted chart that painting tools act on, or null for the chart's own cells. */
-export function editTargetObject<O extends { id: string }>(objects: readonly O[], s: Pick<ToolState, 'editObject' | 'activeObjectId'>): O | null {
-  return s.editObject && s.activeObjectId ? objects.find((o) => o.id === s.activeObjectId) ?? null : null;
+/** CMP-08: the inserted chart being modified (Insert → Chart → Modify), or null. */
+export function editTargetObject<O extends { id: string }>(
+  objects: readonly O[], s: Pick<ToolState, 'editObject' | 'activeObjectId' | 'tool' | 'insert'>,
+): O | null {
+  if (s.tool !== 'insert' || s.insert !== 'chart' || !s.editObject || !s.activeObjectId) return null;
+  return objects.find((o) => o.id === s.activeObjectId) ?? null;
 }

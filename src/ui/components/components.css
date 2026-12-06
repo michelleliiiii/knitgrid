@@ -326,7 +326,7 @@
 
 /* Insert → Chart (CMP-01 to CMP-05) */
 .kg-object-select { flex: 1 1 8em; min-width: 0; width: auto; min-height: 36px; padding-block: 4px; }
-.kg-nudge { min-width: 52px; min-height: 44px; font-size: 20px; padding: 0 var(--kg-space-2); touch-action: none; user-select: none; -webkit-user-select: none; }
+.kg-nudge { min-width: 44px; min-height: 44px; font-size: 20px; padding: 0 var(--kg-space-2); touch-action: none; user-select: none; -webkit-user-select: none; }
 .kg-warning { padding: var(--kg-space-2) var(--kg-space-3); border-left: 4px solid var(--kg-danger); background: var(--kg-surface); margin: 0 0 var(--kg-space-3); }
 .kg-swatch-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--kg-space-2); }
 .kg-swatch-list > li { display: flex; align-items: center; gap: var(--kg-space-2); flex-wrap: wrap; }
@@ -335,19 +335,22 @@
 .kg-row:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* Layer list and edit target (CMP-07, CMP-08) */
-.kg-layer { display: flex; align-items: center; gap: var(--kg-space-2); padding: var(--kg-space-1) 0; border-bottom: 1px solid var(--kg-border); }
-.kg-layer--active { background: var(--kg-accent-soft); box-shadow: inset 4px 0 0 var(--kg-accent); }
-.kg-layer__pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--kg-space-2); padding: var(--kg-space-1) var(--kg-space-2); border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; min-height: 48px; }
-.kg-object-thumb { flex: none; image-rendering: pixelated; background: repeating-conic-gradient(var(--kg-border) 0 25%, transparent 0 50%) 0 0 / 8px 8px; }
-.kg-layer-actions { margin-top: var(--kg-space-4); }
 .kg-actions.kg-actions--wrap { flex-direction: row; flex-wrap: wrap; align-items: center; }
 .kg-actions.kg-actions--wrap > * { width: auto; flex: none; }
-.kg-inline-form { display: flex; align-items: flex-end; gap: var(--kg-space-2); }
-.kg-inline-form > .kg-field { flex: 1; margin: 0; }
-.kg-tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--kg-space-2); margin-bottom: var(--kg-space-2); }
-.kg-edit-target { display: flex; align-items: center; gap: var(--kg-space-2); padding: 4px var(--kg-space-2); border-radius: 8px; background: var(--kg-accent); color: var(--kg-accent-contrast); }
 .kg-edit-target__text { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Conflicts (CMP-10) */
-.kg-conflicts { display: flex; align-items: center; gap: var(--kg-space-2); padding: 4px var(--kg-space-2); border-radius: 8px; border: 1px solid var(--kg-danger); }
-.kg-conflicts__text { flex: 1; min-width: 0; font-size: 14px; }
+/* Layers (owner's layout 2026-12-06) and the Insert → Chart bar */
+.kg-layer { display: flex; align-items: center; gap: 2px; padding: 2px 0; border-bottom: 1px solid var(--kg-border); background: var(--kg-surface); position: relative; transition: transform 120ms ease; }
+.kg-layer--active { background: var(--kg-accent-soft); box-shadow: inset 4px 0 0 var(--kg-accent); }
+.kg-layer--dragging { transition: none; z-index: 2; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
+.kg-layer__grip { flex: none; display: grid; place-items: center; width: 36px; min-height: 48px; color: var(--kg-text-muted); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.kg-layer__pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--kg-space-2); padding: 4px; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; min-height: 48px; }
+.kg-layer__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kg-layer__name--hidden { color: var(--kg-text-muted); text-decoration: line-through; }
+.kg-object-thumb { flex: none; image-rendering: pixelated; background: repeating-conic-gradient(var(--kg-border) 0 25%, transparent 0 50%) 0 0 / 8px 8px; }
+.kg-icon-btn--danger { color: var(--kg-danger); }
+.kg-layer-actions { margin-top: var(--kg-space-4); }
+.kg-inline-form { display: flex; align-items: flex-end; gap: var(--kg-space-2); }
+.kg-inline-form > .kg-field { flex: 1; margin: 0; }
+.kg-object-row { flex-wrap: nowrap; gap: 6px; }
+.kg-object-row__gap { flex: 1 1 4px; }
