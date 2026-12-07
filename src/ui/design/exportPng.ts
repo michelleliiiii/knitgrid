@@ -3,6 +3,7 @@
 // row/column numbers (knitting numbers) and a color key with stitch counts.
 
 import { chartStats, roundedPercents } from '../../core/chart/stats';
+import { downloadFile, shareOrDownload as saveFile } from '../backup/share';
 import { flatten } from '../../core/compose/flatten';
 import { cellAspect } from '../../core/gauge/aspect';
 import { guideLines } from '../../core/knit/guides';
@@ -127,28 +128,11 @@ export function renderChartPng(
   return cv;
 }
 
-/** iPhone: the Share sheet when it can take files; otherwise a download. */
+/** Phones and tablets: the Share sheet; a computer: a normal download (owner 2026-12-06). */
 export async function shareOrDownload(canvas: HTMLCanvasElement, fileName: string): Promise<'shared' | 'downloaded' | 'cancelled'> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('PNG encoding failed');
-  const file = new File([blob], fileName, { type: 'image/png' });
-  const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-  if (nav.share && nav.canShare?.({ files: [file] })) {
-    try {
-      await nav.share({ files: [file] });
-      return 'shared';
-    } catch (e) {
-      if (e instanceof DOMException && e.name === 'AbortError') return 'cancelled';
-      // Fall through to a download.
-    }
-  }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  return 'downloaded';
+  const result = await saveFile(fileName, blob, 'image/png');
+  if (result === 'blocked') { downloadFile(blob, fileName); return 'downloaded'; }
+  return result;
 }

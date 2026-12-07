@@ -30,7 +30,7 @@
     "updated": "图表已更新",
     "delete": "删除",
     "deleteTitle": "删除“{{name}}”？",
-    "deleteText": "项目和进度都会被删除。“设计”中的图表不受影响。",
+    "deleteText": "“设计”中的图表不受影响。它会在“设置 → 最近删除”中保留 7 天，可以在那里恢复。",
     "flat": "片织",
     "loop": "圈织",
     "row": "第 {{row}} / {{total}} 行",
@@ -115,7 +115,7 @@
     "finishedToast": "项目已完成",
     "restartHint": "回到第 1 行，所有完成标记都会清除。",
     "deleteProject": "删除项目",
-    "deleteHint": "项目和进度都会被删除。“设计”中的图表不受影响。",
+    "deleteHint": "把项目移到“设置 → 最近删除”（保留 7 天）。",
     "restartedToast": "进度已重新开始",
     "stitchLabel": "针数"
   },

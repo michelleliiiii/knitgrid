@@ -14,7 +14,8 @@ import {
 import { requestPersistentStorage } from '../storage/persistence';
 import type { Chart, Folder, FolderScope, Gauge, KnitProject, SkeinLengthUnit, StitchType, UUID, Yarn } from '../core/model/types';
 import { deleteEntity, listEntities, putEntities, putEntity } from '../storage/repositories';
-import { deleteChart, deleteGaugeAndUnlink, deleteYarnAndUnlink, saveYarnAndUnlink } from '../storage/library';
+import { saveYarnAndUnlink } from '../storage/library';
+import { trashCharts, trashGauge, trashProjects, trashYarn } from '../storage/trash';
 import { validateYarn } from '../core/model/validate';
 import { getDb } from './db';
 import { newId, nowIso } from './ids';
@@ -145,7 +146,7 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
   },
 
   async deleteYarn(id) {
-    await deleteYarnAndUnlink(getDb(), id, nowIso());
+    await trashYarn(getDb(), id, nowIso()); // to the Recently deleted bin (owner 2026-12-06)
     await changed();
     await get().load(); // gauges, charts and projects may have changed
   },
@@ -171,7 +172,7 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
   },
 
   async deleteGauge(id) {
-    await deleteGaugeAndUnlink(getDb(), id, nowIso());
+    await trashGauge(getDb(), id, nowIso());
     await changed();
     await get().load();
   },
@@ -243,7 +244,7 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
   },
 
   async deleteProject(id) {
-    await deleteEntity(getDb(), 'project', id);
+    await trashProjects(getDb(), [id], nowIso());
     set({ projects: get().projects.filter((p) => p.id !== id) });
     await changed();
   },
@@ -253,7 +254,7 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
   },
 
   async deleteChart(id) {
-    await deleteChart(getDb(), id);
+    await trashCharts(getDb(), [id], nowIso());
     set({ charts: get().charts.filter((c) => c.id !== id) });
     await changed();
   },
@@ -340,14 +341,13 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
   },
 
   async deleteCharts(ids) {
-    for (const id of ids) await deleteChart(getDb(), id);
+    await trashCharts(getDb(), ids, nowIso());
     set({ charts: get().charts.filter((c) => !ids.includes(c.id)) });
     await changed();
   },
 
   async deleteProjects(ids) {
-    const db = getDb();
-    await db.transaction('rw', db.projects, async () => { for (const id of ids) await deleteEntity(db, 'project', id); });
+    await trashProjects(getDb(), ids, nowIso());
     set({ projects: get().projects.filter((p) => !ids.includes(p.id)) });
     await changed();
   },

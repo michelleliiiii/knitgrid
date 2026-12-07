@@ -411,3 +411,14 @@ Fourth review (folders in folders, selection, delete, notes)
     has no "Go to the next row" switch.
 31. Import pixel art → after the crop step: width, height and "Colors at most" are empty
     and Next is off until all three are filled in (colors 2 to 64).
+Fifth review (bin, default gauge, saving on a computer)
+32. Library: a yarn with one gauge (e.g. DK, 3.5 mm). New chart → pick two colors of that
+    yarn → the Gauge step shows that gauge chosen, with a line saying why; change it to
+    Stitches & rows and the line goes. A yarn with two different gauges: nothing chosen.
+33. On the PC: Settings → Back up everything → the zip lands in Downloads (no dialog).
+    Editor gear → Export PNG → Export → the picture lands in Downloads.
+34. On the iPhone the Share sheet still opens for both.
+35. Delete a chart, a project, a yarn used by a chart, and a gauge: each confirmation says
+    it goes to Recently deleted. Settings → Recently deleted → Open: all four, "Removed
+    for good in 7 days". Restore the yarn: the chart's color shows the yarn again.
+    Delete now / Empty Recently deleted ask first, then remove for good.

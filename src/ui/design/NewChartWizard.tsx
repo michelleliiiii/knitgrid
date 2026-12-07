@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cellsForLength, physicalSizeCm, unitToCm } from '../../core/gauge/aspect';
-import { hasPhysicalSize } from '../../core/gauge/choice';
+import { hasPhysicalSize, suggestGauge } from '../../core/gauge/choice';
 import { parseLimitedDecimal, sanitizeDecimal } from '../../core/library/gaugeInput';
 import { isHexColor, normalizeHex, sameHex } from '../../core/model/color';
 import { DK_PALETTE_SIZE, MAX_CHART_HEIGHT, MAX_CHART_WIDTH, MAX_PALETTE_SIZE, MIN_PALETTE_SIZE } from '../../core/model/constants';
@@ -45,6 +45,9 @@ export function NewChartWizard({ onClose }: { onClose: () => void }) {
   const [customHex, setCustomHex] = useState('#2F8FD8');
   const [bgHex, setBgHex] = useState<string | null>(null);
   const [gauge, setGauge] = useState<GaugeDraft>(emptyGaugeDraft(gauges.length > 0));
+  /** The gauge was chosen for the user from the yarns (owner 2026-12-06), until they change it. */
+  const [gaugeAuto, setGaugeAuto] = useState(false);
+  const [gaugeTouched, setGaugeTouched] = useState(false);
   const [sizeMode, setSizeMode] = useState<'cells' | 'physical'>('cells');
   const [cellsW, setCellsW] = useState('15');
   const [cellsH, setCellsH] = useState('15');
@@ -133,8 +136,15 @@ export function NewChartWizard({ onClose }: { onClose: () => void }) {
 
   const next = () => {
     if (problem[step]) return;
-    if (last) void create();
-    else setStep(STEPS[index + 1]!);
+    if (last) { void create(); return; }
+    const to = STEPS[index + 1]!;
+    if (to === 'gauge' && !gaugeTouched) {
+      // Every chosen yarn has the same gauge: pre-select it (the user can still change it).
+      const g = suggestGauge(colors.flatMap((c) => (c.yarnId ? [c.yarnId] : [])), gauges, type);
+      setGauge(g ? { ...emptyGaugeDraft(true), mode: 'saved', gaugeId: g.id } : emptyGaugeDraft(gauges.length > 0));
+      setGaugeAuto(!!g);
+    }
+    setStep(to);
   };
 
   const physicalOfCells = snap && physicalOk && size.w > 0 && size.h > 0
@@ -233,7 +243,13 @@ export function NewChartWizard({ onClose }: { onClose: () => void }) {
         </>
       )}
 
-      {step === 'gauge' && <GaugePicker draft={gauge} onChange={setGauge} chartType={type} />}
+      {step === 'gauge' && (
+        <>
+          <GaugePicker draft={gauge} chartType={type}
+            onChange={(d) => { setGauge(d); setGaugeTouched(true); setGaugeAuto(false); }} />
+          {gaugeAuto && <p className="kg-note">{t('wizard.gauge.fromYarns')}</p>}
+        </>
+      )}
 
       {step === 'size' && (
         <>

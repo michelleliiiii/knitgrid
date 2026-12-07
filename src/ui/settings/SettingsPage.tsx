@@ -12,6 +12,7 @@ import { Page } from '../components/Page';
 import { Segmented, SelectField, Toggle } from '../components/fields';
 import { useToast } from '../components/Toast';
 import { formatNumber } from '../format';
+import { TrashSection } from './TrashSection';
 
 const THICKNESS = ['1', '2', '3', '4', '6'] as const;
 
@@ -99,6 +100,8 @@ export function SettingsPage() {
           <h2 className="kg-card__title">{t('backup.title')}</h2>
           <BackupView />
         </section>
+
+        <TrashSection />
 
         {!installed && (
           <section className="kg-card">

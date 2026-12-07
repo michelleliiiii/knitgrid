@@ -4,7 +4,7 @@
 import { Dexie, type EntityTable, type Table, type Transaction } from 'dexie';
 import { migrateEntity, type RawEntity } from '../core/model/migrations';
 import type {
-  AppSettings, Asset, Chart, EntityByKind, EntityKind, Folder, Gauge, KnitProject, PreviousVersion, Yarn,
+  AppSettings, Asset, Chart, EntityByKind, EntityKind, Folder, Gauge, KnitProject, PreviousVersion, TrashEntry, TrashKind, Yarn,
 } from '../core/model/types';
 
 export const DB_NAME = 'knitgrid';
@@ -23,6 +23,8 @@ export class KnitGridDb extends Dexie {
   settings!: EntityTable<SettingsRecord, 'id'>;
   /** One slot per entity: primary key [kind+entityId] (plan §5.6, BKP-03). */
   previousVersions!: Table<PreviousVersion, [EntityKind, string]>;
+  /** Recently deleted bin (owner 2026-12-06): primary key [kind+entityId]. Not in backups. */
+  trash!: Table<TrashEntry, [TrashKind, string]>;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -30,11 +32,13 @@ export class KnitGridDb extends Dexie {
     // Only indexed fields are listed; all other fields are stored as well.
     this.version(1).stores(STORES);
     // Data shape 1 -> 2 (yarns with several colors, owner 2026-12-06): migrate what is stored.
-    this.version(2).stores(STORES).upgrade((tx) => upgradeData(tx, 1));
+    this.version(2).stores(STORES_V2).upgrade((tx) => upgradeData(tx, 1));
+    // The Recently deleted bin (owner 2026-12-06): a new table, no data change.
+    this.version(3).stores(STORES);
   }
 }
 
-const STORES = {
+const STORES_V2 = {
   yarns: 'id, name',
   gauges: 'id, yarnId',
   folders: 'id, name',
@@ -44,6 +48,8 @@ const STORES = {
   settings: 'id',
   previousVersions: '[kind+entityId], kind',
 };
+
+const STORES = { ...STORES_V2, trash: '[kind+entityId], kind, deletedAt' };
 
 /** Runs the core migrations (core/model/migrations) over every stored entity and previous version. */
 async function upgradeData(tx: Transaction, from: number): Promise<void> {
@@ -55,9 +61,13 @@ async function upgradeData(tx: Transaction, from: number): Promise<void> {
   for (const [table, kind] of tables) {
     await tx.table(table).toCollection().modify((value: RawEntity, ref: { value: RawEntity }) => { ref.value = step(kind, value); });
   }
-  await tx.table('previousVersions').toCollection().modify((v: { kind: EntityKind; data: RawEntity }) => {
-    v.data = step(v.kind, v.data);
-  });
+  // Previous versions and (from Dexie version 3) the bin hold entities too.
+  for (const table of ['previousVersions', 'trash']) {
+    if (!tx.storeNames.includes(table)) continue;
+    await tx.table(table).toCollection().modify((v: { kind: EntityKind; data: RawEntity }) => {
+      v.data = step(v.kind, v.data);
+    });
+  }
 }
 
 /** Table holding each entity kind. */
@@ -70,5 +80,5 @@ export function tableFor<K extends EntityKind>(db: KnitGridDb, kind: K) {
 
 /** Every table, for transactions that touch all data (import, delete all). */
 export function allTables(db: KnitGridDb) {
-  return [db.yarns, db.gauges, db.folders, db.charts, db.assets, db.projects, db.settings, db.previousVersions];
+  return [db.yarns, db.gauges, db.folders, db.charts, db.assets, db.projects, db.settings, db.previousVersions, db.trash];
 }

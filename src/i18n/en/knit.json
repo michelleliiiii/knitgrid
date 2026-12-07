@@ -30,7 +30,7 @@
     "updated": "Chart updated",
     "delete": "Delete",
     "deleteTitle": "Delete “{{name}}”?",
-    "deleteText": "The project and its progress are deleted. The chart in Design is not affected.",
+    "deleteText": "The chart in Design is not affected. It stays in Settings → Recently deleted for 7 days, where you can restore it.",
     "flat": "Flat",
     "loop": "Loop",
     "row": "Row {{row}} / {{total}}",
@@ -117,7 +117,7 @@
     "finishedToast": "Project finished",
     "restartHint": "Back to row 1; all done marks are cleared.",
     "deleteProject": "Delete project",
-    "deleteHint": "The project and its progress are deleted. The chart in Design is not affected.",
+    "deleteHint": "Moves the project to Settings → Recently deleted (kept 7 days).",
     "restartedToast": "Progress restarted",
     "stitchLabel": "Stitches"
   },

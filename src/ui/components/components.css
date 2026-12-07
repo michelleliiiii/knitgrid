@@ -561,3 +561,8 @@
 .kg-list-tools > .kg-muted { margin: 0; }
 .kg-choice:disabled { cursor: default; opacity: 0.55; }
 .kg-choice__why { margin-inline-start: auto; font-size: 13px; }
+
+/* Recently deleted (owner 2026-12-06). */
+.kg-trash__row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--kg-space-2); padding: var(--kg-space-2) var(--kg-space-3); }
+.kg-trash__row .kg-row__main { flex: 1; min-width: 160px; }
+.kg-trash__actions { display: flex; gap: var(--kg-space-1); }

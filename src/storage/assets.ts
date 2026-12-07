@@ -18,17 +18,18 @@ export function getAsset(db: KnitGridDb, id: string): Promise<Asset | undefined>
 
 /**
  * Deletes assets that no chart uses, counting saved previous versions of charts
- * too (they could be restored). Removing an image is an undoable edit, so this
+ * and charts in the Recently deleted bin too (they could be restored). Removing an image is an undoable edit, so this
  * runs when the editor closes rather than at once (REF-04).
  * Returns the ids deleted.
  */
 export async function deleteUnusedAssets(db: KnitGridDb): Promise<string[]> {
-  return db.transaction('rw', [db.assets, db.charts, db.previousVersions], async () => {
+  return db.transaction('rw', [db.assets, db.charts, db.previousVersions, db.trash], async () => {
     const ids = (await db.assets.toCollection().primaryKeys()) as string[];
     if (ids.length === 0) return [];
     const charts = await db.charts.toArray();
     const previous = (await db.previousVersions.where('kind').equals('chart').toArray()).map((p) => p.data as Chart);
-    const unused = unusedAssetIds(ids, [...charts, ...previous]);
+    const binned = (await db.trash.where('kind').equals('chart').toArray()).map((e) => e.data as Chart);
+    const unused = unusedAssetIds(ids, [...charts, ...previous, ...binned]);
     await db.assets.bulkDelete(unused);
     return unused;
   });

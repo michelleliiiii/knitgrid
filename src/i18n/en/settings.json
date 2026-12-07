@@ -65,5 +65,31 @@
     "step2Title": "Delete everything?",
     "step2Text": "All charts, yarns, gauges, folders and projects on this device will be deleted for good.",
     "done": "All data was deleted."
+  },
+  "trash": {
+    "title": "Recently deleted",
+    "text": "Deleted charts, projects, yarns and gauges are kept here for {{days}} days, then removed for good. Restoring a yarn or gauge links it again to the charts and projects that used it.",
+    "open_one": "Open ({{count}} item)",
+    "open_other": "Open ({{count}} items)",
+    "empty": "Nothing has been deleted in the last 7 days.",
+    "kinds": {
+      "chart": "Chart",
+      "project": "Project",
+      "yarn": "Yarn",
+      "gauge": "Gauge"
+    },
+    "deleted": "Deleted {{date}}",
+    "daysLeft_one": "Removed for good in {{count}} day",
+    "daysLeft_other": "Removed for good in {{count}} days",
+    "restore": "Restore",
+    "deleteNow": "Delete now",
+    "deleteNowLabel": "Delete {{name}} now",
+    "emptyAll": "Empty Recently deleted",
+    "emptyTitle_one": "Delete {{count}} item for good?",
+    "emptyTitle_other": "Delete {{count}} items for good?",
+    "deleteTitle": "Delete “{{name}}” for good?",
+    "forGood": "This cannot be undone.",
+    "restored": "“{{name}}” restored",
+    "exists": "“{{name}}” is already back (for example from a backup), so it stays here."
   }
 }

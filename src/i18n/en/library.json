@@ -32,9 +32,9 @@
     "optional": "Optional",
     "delete": "Delete yarn",
     "deleteTitle": "Delete “{{name}}”?",
-    "notUsed": "This yarn is not used anywhere.",
+    "notUsed": "This yarn is not used anywhere. It stays in Settings → Recently deleted for 7 days, where you can restore it.",
     "inUse": "This yarn is linked to: gauges {{gauges}} · charts {{charts}} · projects {{projects}}.",
-    "inUseKeep": "They keep their colors and numbers; only the link to this yarn is removed.",
+    "inUseKeep": "They keep their colors and numbers; only the link to this yarn is removed. It stays in Settings → Recently deleted for 7 days, where you can restore it.",
     "errors": {
       "nameRequired": "Enter a name.",
       "hex": "Enter a color as #RRGGBB, for example #2F8FD8.",
@@ -92,7 +92,7 @@
     "summaryPairs": "{{stitches}} pairs × {{rows}} rows / 10 cm",
     "delete": "Delete gauge",
     "deleteTitle": "Delete this gauge?",
-    "deleteText": "Charts and projects that use it keep their numbers; only the link is removed.",
+    "deleteText": "Charts and projects that use it keep their numbers; only the link is removed. It stays in Settings → Recently deleted for 7 days, where you can restore it.",
     "errors": {
       "count": "Enter a number greater than 0, with at most 1 decimal (e.g. 21.5).",
       "needle": "Enter the size in millimetres, with at most 2 decimals (e.g. 3.25)."
@@ -120,7 +120,7 @@
     "copyName": "{{name}} copy",
     "delete": "Delete",
     "deleteTitle": "Delete “{{name}}”?",
-    "deleteText": "This cannot be undone. Copies placed in other charts and knitting projects made from it are not affected.",
+    "deleteText": "Copies placed in other charts and knitting projects made from it are not affected. It stays in Settings → Recently deleted for 7 days, where you can restore it.",
     "restore": "Restore previous version",
     "restored": "The previous version is back. Restoring again switches back.",
     "more": "More for {{name}}",

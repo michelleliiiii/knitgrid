@@ -77,7 +77,8 @@
     },
     "gauge": {
       "title": "Gauge",
-      "incomplete": "Complete the gauge, or choose Skip."
+      "incomplete": "Complete the gauge, or choose Skip.",
+      "fromYarns": "Chosen because it is the gauge of the yarns you picked. You can change it."
     },
     "size": {
       "title": "Size",
@@ -126,7 +127,7 @@
     "startKnitting": "Start knitting with this chart",
     "delete": "Delete chart",
     "deleteTitle": "Delete “{{name}}”?",
-    "deleteText": "This cannot be undone. Copies placed in other charts and knitting projects made from it are not affected.",
+    "deleteText": "Copies placed in other charts and knitting projects made from it are not affected. It stays in Settings → Recently deleted for 7 days, where you can restore it.",
     "share": "Statistics and export"
   },
   "tools": {

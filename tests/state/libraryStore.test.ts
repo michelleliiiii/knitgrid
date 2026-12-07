@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { deleteUnusedAssets } from '../../src/storage/assets';
 import { setDbForTests } from '../../src/state/db';
 import { useLibrary, type GaugeDraft, type YarnDraft } from '../../src/state/libraryStore';
 import { useSettings } from '../../src/state/settingsStore';
@@ -64,12 +65,14 @@ describe('library store', () => {
     const copy = await useLibrary.getState().duplicateChart(uid(30), 'Example motif copy');
     expect(copy.derivedFromId).toBe(uid(30));
     expect(await db.charts.count()).toBe(3);
-    // The copy shares the reference image, so deleting the original keeps it.
+    // Deleted charts go to the Recently deleted bin (owner 2026-12-06); their image stays while they are there.
     await useLibrary.getState().deleteChart(uid(30));
-    expect(await db.assets.count()).toBe(1);
     await useLibrary.getState().deleteChart(copy.id);
-    expect(await db.assets.count()).toBe(0);
     expect(useLibrary.getState().charts.map((c) => c.id)).toEqual([uid(31)]);
+    expect(await db.trash.count()).toBe(2);
+    expect(await deleteUnusedAssets(db)).toEqual([]);
+    await db.trash.clear();
+    expect(await deleteUnusedAssets(db)).toHaveLength(1);
   });
 });
 

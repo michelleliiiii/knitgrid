@@ -2,6 +2,24 @@
 
 ## Phase 5: extras (in progress)
 
+### Owner's fifth review (2026-12-06)
+
+- **Recently deleted** (Settings): deleted charts, projects, yarns and gauges go to a bin
+  for 7 days (Dexie version 3 adds the `trash` table; no data-shape change, not in
+  backups, cleared by Delete all data). Restore, Delete now, Empty. Restoring a yarn or
+  gauge links it again to the chart colors, gauges and projects that used it, where the
+  color or numbers are unchanged; links to folders, yarns or gauges deleted since are
+  dropped. Expired entries are purged at start-up; their images then go with the unused
+  image clean-up. Delete still asks first; the text names the bin.
+- **Default gauge in New chart and Import pixel art:** when every yarn chosen for the
+  colors leads to the same gauge (same stitches, rows, needle; gauges of the chart's kind
+  preferred), the Gauge step starts with it selected and says why; the user can change it
+  (`suggestGauge` in core/gauge/choice.ts).
+- **Saving files on a computer:** backups and PNG pictures download straight away; the
+  Share sheet is used only on iPhone, iPad and Android. Desktop browsers that support
+  sharing (e.g. Edge/Chrome on Windows) showed nothing and the backup was never saved.
+  523 tests.
+
 ### Owner's fourth review (2026-12-06)
 
 - **Folders inside folders** (LIB-05), up to 10 levels, in Design and in Knit.

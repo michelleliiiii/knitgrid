@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { placeNewImage } from '../../core/chart/referenceImage';
 import { cellAspect } from '../../core/gauge/aspect';
+import { suggestGauge } from '../../core/gauge/choice';
 import {
   clampRegion, hexToRgb, mergeColors, nearestIndex, reduceColors, rgbToHex, sampleBlocks, suggestSize,
   type Reduced, type Region, type SampleMode,
@@ -81,6 +82,8 @@ export function PixelImportWizard({ onClose }: { onClose: () => void }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [background, setBackground] = useState(0);
   const [gauge, setGauge] = useState<GaugeDraft>(emptyGaugeDraft(gauges.length > 0));
+  const [gaugeAuto, setGaugeAuto] = useState(false);
+  const [gaugeTouched, setGaugeTouched] = useState(false);
   const [name, setName] = useState('');
   const [keepImage, setKeepImage] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -204,6 +207,13 @@ export function PixelImportWizard({ onClose }: { onClose: () => void }) {
     if (last) { void create(); return; }
     const to = STEPS[index + 1]!;
     if (to === 'colors') compute();
+    if (to === 'gauge' && !gaugeTouched && colors) {
+      // Every chosen yarn has the same gauge: pre-select it (owner 2026-12-06).
+      const yarns = colors.yarnIds.flatMap((k) => { const y = k ? findChoice(choices, k) : undefined; return y ? [y.yarn.id] : []; });
+      const g = suggestGauge(yarns, gauges, type);
+      setGauge(g ? { ...emptyGaugeDraft(true), mode: 'saved', gaugeId: g.id } : emptyGaugeDraft(gauges.length > 0));
+      setGaugeAuto(!!g);
+    }
     setStep(to);
   };
 
@@ -307,7 +317,13 @@ export function PixelImportWizard({ onClose }: { onClose: () => void }) {
         </>
       )}
 
-      {step === 'gauge' && <GaugePicker draft={gauge} onChange={setGauge} chartType={type} />}
+      {step === 'gauge' && (
+        <>
+          <GaugePicker draft={gauge} chartType={type}
+            onChange={(d) => { setGauge(d); setGaugeTouched(true); setGaugeAuto(false); }} />
+          {gaugeAuto && <p className="kg-note">{t('wizard.gauge.fromYarns')}</p>}
+        </>
+      )}
 
       {step === 'finish' && (
         <>

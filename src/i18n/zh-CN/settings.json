@@ -64,5 +64,28 @@
     "step2Title": "删除全部内容？",
     "step2Text": "本设备上的所有图解、毛线、密度、文件夹和项目都将被永久删除。",
     "done": "所有数据已删除。"
+  },
+  "trash": {
+    "title": "最近删除",
+    "text": "删除的图表、项目、毛线和密度会在这里保留 {{days}} 天，然后永久删除。恢复毛线或密度时，会重新关联到用过它的图表和项目。",
+    "open_other": "打开（{{count}} 项）",
+    "empty": "最近 7 天没有删除任何内容。",
+    "kinds": {
+      "chart": "图表",
+      "project": "项目",
+      "yarn": "毛线",
+      "gauge": "密度"
+    },
+    "deleted": "删除于 {{date}}",
+    "daysLeft_other": "{{count}} 天后永久删除",
+    "restore": "恢复",
+    "deleteNow": "立即删除",
+    "deleteNowLabel": "立即删除 {{name}}",
+    "emptyAll": "清空最近删除",
+    "emptyTitle_other": "永久删除 {{count}} 项？",
+    "deleteTitle": "永久删除“{{name}}”？",
+    "forGood": "此操作无法撤销。",
+    "restored": "已恢复“{{name}}”",
+    "exists": "“{{name}}”已经存在（例如从备份导入），所以仍留在这里。"
   }
 }

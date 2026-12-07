@@ -41,3 +41,25 @@ export function hasPhysicalSize(g: GaugeSnapshot): boolean {
 export function isEstimate(g: GaugeSnapshot): boolean {
   return g.label === ESTIMATE_LABEL;
 }
+
+/**
+ * The gauge to pre-select for a new chart (owner 2026-12-06): when every yarn
+ * chosen for its colors leads to the same gauge — same stitches, rows and
+ * needle — that gauge (from the first yarn); otherwise null and the user picks.
+ * A yarn's gauges of the chart's kind are preferred (double knitting for DK
+ * charts, the others for Simple charts). The user can still change it.
+ */
+export function suggestGauge(yarnIds: readonly string[], gauges: readonly Gauge[], chartType: 'simple' | 'double-knitting'): Gauge | null {
+  const ids = [...new Set(yarnIds)];
+  if (ids.length === 0) return null;
+  const key = (g: Gauge) => `${g.stitchesPer10cm}|${g.rowsPer10cm}|${g.needleSize.trim()}`;
+  const perYarn = ids.map((id) => {
+    const own = gauges.filter((g) => g.yarnId === id);
+    const kind = own.filter((g) => (g.stitchType === 'double-knitting') === (chartType === 'double-knitting'));
+    return kind.length ? kind : own;
+  });
+  if (perYarn.some((list) => list.length === 0)) return null;
+  const keys = [...new Set(perYarn[0]!.map(key))].filter((k) => perYarn.every((list) => list.some((g) => key(g) === k)));
+  if (keys.length !== 1) return null;
+  return perYarn[0]!.find((g) => key(g) === keys[0]) ?? null;
+}

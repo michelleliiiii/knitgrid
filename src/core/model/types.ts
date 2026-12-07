@@ -254,6 +254,34 @@ export interface EntityByKind {
   project: KnitProject;
 }
 
+/** What can go to the Recently deleted bin (owner 2026-12-06). Folders are not kept: their contents move up. */
+export const TRASH_KINDS = ['chart', 'project', 'yarn', 'gauge'] as const;
+export type TrashKind = (typeof TRASH_KINDS)[number];
+
+/** A chart (or project snapshot) palette color that was linked to a deleted yarn. */
+export interface TrashColorLink { paletteId: number; hex: string; yarnColorId?: UUID }
+
+/** What pointed to a deleted yarn or gauge, so Restore can link it again (owner 2026-12-06). */
+export interface TrashLinks {
+  /** Yarn: chart palette colors linked to it. */
+  charts?: { id: UUID; colors: TrashColorLink[] }[];
+  /** Yarn: gauges made with it. */
+  gauges?: UUID[];
+  /** Yarn: projects that listed it, their snapshot colors and chosen colors. Gauge: projects using it. */
+  projects?: { id: UUID; yarn?: boolean; colors?: TrashColorLink[]; yarnColorIds?: UUID[]; gaugeId?: boolean; snapshot?: boolean }[];
+  /** Gauge: charts whose gauge numbers came from it. */
+  gaugeCharts?: UUID[];
+}
+
+/** An item in the bin; removed for good TRASH_DAYS after deletedAt. Not part of backups. */
+export interface TrashEntry<K extends TrashKind = TrashKind> {
+  kind: K;
+  entityId: UUID;
+  deletedAt: IsoDate;
+  data: EntityByKind[K];
+  links?: TrashLinks;
+}
+
 /** One slot per entity id, overwritten each time (plan §5.6, BKP-03). */
 export interface PreviousVersion<K extends EntityKind = EntityKind> {
   kind: K;
