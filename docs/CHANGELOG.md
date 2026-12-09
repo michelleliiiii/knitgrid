@@ -2,6 +2,25 @@
 
 ## Phase 5: extras (in progress)
 
+### Owner's sixth review (2026-12-09)
+
+- **Reverse colors** for double knitting (ED-09 "swap", core already had it): Transform
+  tool, one undo step; every stitch takes the other color.
+- **Clear chart** (ED-13) moved from Transform to the Pen options (still asks first).
+- **Messages inside dialogs:** a color that is already in the palette (Add/Edit color, and
+  the New chart colors step) is now said inside the open sheet, and Save is disabled.
+  Every toast shown while a dialog is open is put inside that dialog, so it is no longer
+  hidden behind it.
+- **Insert → Chart:** "Add chart…" has a search by name; the banner has **Delete** for the
+  chosen inserted chart (one undo step).
+- **New chart everywhere:** the New chart button is also inside folders, and the chart is
+  made in the open folder. New chart first asks: **Blank chart** or **From a pixel-art
+  picture** (the separate Import pixel art button is gone).
+- **Closing the browser page** with changes made after the last backup asks first
+  (BKP-04, `hasUnbackedChanges`). Browsers show their own "Leave site?" text; iPhone
+  Safari and Home Screen apps never ask (the reminder banner still works there).
+  527 tests.
+
 ### Owner's fifth review (2026-12-06)
 
 - **Recently deleted** (Settings): deleted charts, projects, yarns and gauges go to a bin

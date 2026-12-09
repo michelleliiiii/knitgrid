@@ -9,7 +9,10 @@
   },
   "home": {
     "newChart": "新建图解",
-    "importPixelArt": "导入像素图"
+    "importPixelArt": "从像素画图片导入",
+    "blank": "空白图表",
+    "blankHint": "选择尺寸、颜色和密度，然后绘制。",
+    "pixelHint": "把图片变成图表，然后再编辑。"
   },
   "editor": {
     "back": "返回",
@@ -240,7 +243,9 @@
     "rightToLeft": "右 → 左",
     "topToBottom": "上 → 下",
     "bottomToTop": "下 → 上",
-    "copy": "复制"
+    "copy": "复制",
+    "reverseColors": "颜色反转",
+    "reverseColorsHint": "每一针换成另一种颜色（正反两面互换）。"
   },
   "resize": {
     "width": "宽（格）",
@@ -343,7 +348,9 @@
     "mergeOneText": "它会被画进图解并从列表中移除。它覆盖的无针格保持不变。可以撤销。",
     "mergeAll": "全部合并",
     "mergeAllTitle": "合并所有显示的插入图解？",
-    "mergeAllText": "它们会被画进图解并从列表中移除；隐藏的会保留。重叠处以图层中更靠上的为准。无针格保持不变。可以撤销。"
+    "mergeAllText": "它们会被画进图解并从列表中移除；隐藏的会保留。重叠处以图层中更靠上的为准。无针格保持不变。可以撤销。",
+    "search": "按名称搜索",
+    "noMatch": "没有这个名称的图表。"
   },
   "preview": {
     "open": "平针效果预览",

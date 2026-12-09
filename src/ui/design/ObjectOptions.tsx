@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { stateEdit } from '../../core/chart/edits';
 import type { OpError, OpResult } from '../../core/chart/result';
 import type { Transform } from '../../core/chart/transform';
-import { nudgeObject, transformObjectIn } from '../../core/compose/arrange';
+import { deleteObject, nudgeObject, transformObjectIn } from '../../core/compose/arrange';
 import { mergeDown, mergeObject } from '../../core/compose/flatten';
 import type { Chart } from '../../core/model/types';
 import { useEditor } from '../../state/editorStore';
@@ -66,7 +66,7 @@ const TURNS: Transform[] = ['rotateCW', 'flipH', 'flipV'];
  * inserted-chart tools live on the main screen —
  *   row 1: Add chart…, the chosen chart (dropdown), Layers;
  *   row 2: move ← ↑ ↓ →, rotate, flip ↔, flip ↕;
- *   row 3: Modify (the palette appears; one finger paints the chosen chart), Merge into chart, Merge all.
+ *   row 3: Modify (the palette appears; one finger paints the chosen chart), Merge into chart, Delete, Merge all.
  * On wide screens rows 2 and 3 share one line (owner, 2026-12-06).
  * Without Modify, dragging on the chart moves the chosen chart.
  */
@@ -145,6 +145,12 @@ export function ObjectOptions({ chart }: { chart: Chart }) {
                 <button type="button" className="kg-btn kg-btn--small kg-btn--toggle" aria-pressed={modify} disabled={locked}
                   onClick={() => setModify(!modify)}>{modify ? t('objects.modifyDone') : t('objects.modify')}</button>
                 <button type="button" className="kg-btn kg-btn--small" onClick={() => setMerging('one')}>{t('objects.merge')}</button>
+                {/* Delete the chosen inserted chart from the main bar (owner 2026-12-09); one undo step. */}
+                <button type="button" className="kg-btn kg-btn--small kg-btn--danger-plain" onClick={() => {
+                  const err = applyNow((c) => deleteObject(c, active.id));
+                  report(err);
+                  if (!err) { setModify(false); setActive(null); }
+                }}>{t('objects.delete')}</button>
               </>
             )}
             <button type="button" className="kg-btn kg-btn--small" disabled={!anyVisible} onClick={() => setMerging('all')}>{t('objects.mergeAll')}</button>

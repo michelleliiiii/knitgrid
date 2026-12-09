@@ -5,7 +5,7 @@ import { hasPhysicalSize, suggestGauge } from '../../core/gauge/choice';
 import { parseLimitedDecimal, sanitizeDecimal } from '../../core/library/gaugeInput';
 import { isHexColor, normalizeHex, sameHex } from '../../core/model/color';
 import { DK_PALETTE_SIZE, MAX_CHART_HEIGHT, MAX_CHART_WIDTH, MAX_PALETTE_SIZE, MIN_PALETTE_SIZE } from '../../core/model/constants';
-import type { ChartType, PaletteColor } from '../../core/model/types';
+import type { ChartType, PaletteColor, UUID } from '../../core/model/types';
 import { useLibrary } from '../../state/libraryStore';
 import { useSettings } from '../../state/settingsStore';
 import { ColorField, Segmented, TextField } from '../components/fields';
@@ -30,7 +30,7 @@ function brightness(hex: string): number {
 }
 
 /** New chart in six short steps (CR-01 to CR-05). */
-export function NewChartWizard({ onClose }: { onClose: () => void }) {
+export function NewChartWizard({ onClose, folderId = null }: { onClose: () => void; /** The folder the list was showing (owner 2026-12-09). */ folderId?: UUID | null }) {
   const { t, i18n } = useTranslation('design');
   const { t: tc } = useTranslation('common');
   const { gauges, createChart } = useLibrary();
@@ -44,6 +44,8 @@ export function NewChartWizard({ onClose }: { onClose: () => void }) {
   const [colors, setColors] = useState<ColorDraft[]>([]);
   const [customHex, setCustomHex] = useState('#2F8FD8');
   const [bgHex, setBgHex] = useState<string | null>(null);
+  /** "Already in the list", shown in the colors step itself (owner 2026-12-09). */
+  const [colorError, setColorError] = useState(false);
   const [gauge, setGauge] = useState<GaugeDraft>(emptyGaugeDraft(gauges.length > 0));
   /** The gauge was chosen for the user from the yarns (owner 2026-12-06), until they change it. */
   const [gaugeAuto, setGaugeAuto] = useState(false);
@@ -97,15 +99,17 @@ export function NewChartWizard({ onClose }: { onClose: () => void }) {
   /** Each color of each yarn is its own choice, shown with the yarn name (owner 2026-12-06). */
   const toggleYarn = (y: YarnColorChoice) => {
     const key = choiceKey(y.yarn.id, y.color.id);
+    setColorError(false);
     if (colors.some((c) => paletteChoiceKey(c) === key)) { setColors(colors.filter((c) => paletteChoiceKey(c) !== key)); return; }
-    if (colors.some((c) => sameHex(c.hex, y.color.hex))) { toast(t('wizard.colors.duplicate'), 'error'); return; }
+    if (colors.some((c) => sameHex(c.hex, y.color.hex))) { setColorError(true); return; }
     setColors([...colors, { hex: y.color.hex.toUpperCase(), ...paletteLink(y) }]);
   };
 
   const addCustom = () => {
     if (!isHexColor(customHex)) return;
     const hex = normalizeHex(customHex);
-    if (colors.some((c) => sameHex(c.hex, hex))) { toast(t('wizard.colors.duplicate'), 'error'); return; }
+    setColorError(false);
+    if (colors.some((c) => sameHex(c.hex, hex))) { setColorError(true); return; }
     setColors([...colors, { hex }]);
   };
 
@@ -122,7 +126,7 @@ export function NewChartWizard({ onClose }: { onClose: () => void }) {
       }));
       const chart = await createChart({
         name: name.trim(), type, width: size.w, height: size.h, gauge: snap, palette,
-        backgroundColorId: colors.indexOf(background),
+        backgroundColorId: colors.indexOf(background), folderId,
       });
       onClose();
       openChart(chart.id);
@@ -219,11 +223,12 @@ export function NewChartWizard({ onClose }: { onClose: () => void }) {
             </fieldset>
           )}
           <div className="kg-custom-color">
-            <ColorField label={t('wizard.colors.custom')} value={customHex} onChange={setCustomHex} pickLabel={t('wizard.colors.pick')} />
+            <ColorField label={t('wizard.colors.custom')} value={customHex} onChange={(v) => { setCustomHex(v); setColorError(false); }} pickLabel={t('wizard.colors.pick')} />
             <button type="button" className="kg-btn" disabled={full || !isHexColor(customHex)} onClick={addCustom}>
               {t('wizard.colors.add')}
             </button>
           </div>
+          {colorError && <p className="kg-field__error" role="alert">{t('wizard.colors.duplicate')}</p>}
           {colorsProblem && colors.length > 0 && <p className="kg-field__hint">{colorsProblem}</p>}
         </>
       )}

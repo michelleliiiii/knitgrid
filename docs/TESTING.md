@@ -422,3 +422,19 @@ Fifth review (bin, default gauge, saving on a computer)
     it goes to Recently deleted. Settings → Recently deleted → Open: all four, "Removed
     for good in 7 days". Restore the yarn: the chart's color shows the yarn again.
     Delete now / Empty Recently deleted ask first, then remove for good.
+
+Owner's sixth review (2026-12-09):
+
+36. Double-knitting chart → Transform → **Reverse colors**: every stitch swaps color;
+    Undo brings it back. Simple charts do not show the button.
+37. Pen → **Clear chart** (right end of the options row) asks, then clears. Transform no
+    longer has Clear.
+38. Palette → Edit a color → type a color already in the palette: the message appears
+    inside the sheet, Save is grey. New chart → Colors → add the same color twice: the
+    message appears in that step.
+39. Insert → Chart → Add chart…: type part of a name, the list narrows; a name that no
+    chart has says so. Choose an inserted chart → **Delete** removes it; Undo restores it.
+40. Open a folder in Design → **New chart** → choose Blank chart or From a pixel-art
+    picture; the new chart is in that folder.
+41. PC browser: make a change, then close the tab → the browser asks "Leave site?".
+    After Settings → Back up everything, closing does not ask. (iPhone: never asks.)

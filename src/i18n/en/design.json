@@ -9,7 +9,10 @@
   },
   "home": {
     "newChart": "New chart",
-    "importPixelArt": "Import pixel art"
+    "importPixelArt": "From a pixel-art picture",
+    "blank": "Blank chart",
+    "blankHint": "Choose the size, colors and gauge, then draw.",
+    "pixelHint": "Turn a picture into a chart, then edit it."
   },
   "editor": {
     "back": "Back",
@@ -240,7 +243,9 @@
     "rightToLeft": "Right → left",
     "topToBottom": "Top → bottom",
     "bottomToTop": "Bottom → top",
-    "copy": "Copy"
+    "copy": "Copy",
+    "reverseColors": "Reverse colors",
+    "reverseColorsHint": "Every stitch takes the other color (the two sides swap)."
   },
   "resize": {
     "width": "Width (cells)",
@@ -344,7 +349,9 @@
     "mergeOneText": "It is painted into the chart and removed from the list. Where it covers missing stitches, they stay missing. You can undo this.",
     "mergeAll": "Merge all",
     "mergeAllTitle": "Merge all shown inserted charts?",
-    "mergeAllText": "They are painted into the chart and removed from the list; hidden ones stay. Where they overlap, the one higher in Layers wins. Missing stitches stay missing. You can undo this."
+    "mergeAllText": "They are painted into the chart and removed from the list; hidden ones stay. Where they overlap, the one higher in Layers wins. Missing stitches stay missing. You can undo this.",
+    "search": "Search by name",
+    "noMatch": "No chart has that name."
   },
   "preview": {
     "open": "Stockinette preview",

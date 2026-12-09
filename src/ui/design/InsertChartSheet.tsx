@@ -4,10 +4,12 @@ import { contentOf, type ChartContent } from '../../core/chart/edits';
 import {
   addSourceColors, gaugeDifference, insertBlocker, insertChart, matchColors, needsGaugeWarning, type ColorMatch,
 } from '../../core/compose/insert';
+import { filterAndSortCharts } from '../../core/library/charts';
 import type { Chart } from '../../core/model/types';
 import { useEditor } from '../../state/editorStore';
 import { newId } from '../../state/ids';
 import { useLibrary } from '../../state/libraryStore';
+import { TextField } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
 import { editorCanvas } from './cellTool';
@@ -31,8 +33,9 @@ export function InsertChartSheet({ host, onClose, onInserted }: Props) {
   const toast = useToast((s) => s.show);
   const charts = useLibrary((s) => s.charts);
   const [pending, setPending] = useState<Pending | null>(null);
-  // The open chart can be inserted into itself: use its current content.
-  const sources = [...charts].map((c) => (c.id === host.id ? host : c)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const [query, setQuery] = useState('');
+  // The open chart can be inserted into itself: use its current content. Search by name (owner 2026-12-09).
+  const sources = filterAndSortCharts(charts.map((c) => (c.id === host.id ? host : c)), query, 'date');
 
   const insert = (source: Chart, match: ColorMatch, dk: Map<number, number>) => {
     const c = useEditor.getState().chart;
@@ -107,7 +110,8 @@ export function InsertChartSheet({ host, onClose, onInserted }: Props) {
 
   return (
     <Sheet open title={t('objects.pickTitle')} onClose={onClose}>
-      {sources.length === 0 ? <p className="kg-empty">{t('objects.noCharts')}</p> : (
+      {charts.length > 0 && <TextField label={t('objects.search')} value={query} onChange={setQuery} maxLength={100} />}
+      {sources.length === 0 ? <p className="kg-empty">{query.trim() ? t('objects.noMatch') : t('objects.noCharts')}</p> : (
         <ul className="kg-list">
           {sources.map((c) => {
             const blocker = insertBlocker(host, c);

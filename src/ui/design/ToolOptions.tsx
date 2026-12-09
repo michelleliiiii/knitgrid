@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isEmptyDiff } from '../../core/chart/edits';
 import { copyAcross, type CopyDirection } from '../../core/chart/mirror';
-import { missingToBackgroundDiff } from '../../core/chart/palette';
+import { missingToBackgroundDiff, swapDoubleKnittingColors } from '../../core/chart/palette';
 import { hasMissingStitches } from '../../core/chart/stitches';
 import { clearChart } from '../../core/chart/structure';
 import { transformChart, type Transform } from '../../core/chart/transform';
@@ -25,7 +25,7 @@ import { useApply } from './useApply';
 export function ToolOptions({ chart }: { chart: Chart }) {
   const tool = useTools((s) => s.tool);
   switch (tool) {
-    case 'pen': return <BrushOptions />;
+    case 'pen': return <BrushOptions chart={chart} />;
     case 'fill':
     case 'eyedropper': return <FillPickOptions />;
     case 'insert': return <InsertOptions chart={chart} />;
@@ -35,10 +35,12 @@ export function ToolOptions({ chart }: { chart: Chart }) {
   }
 }
 
-/** Brush size (ED-01). */
-function BrushOptions() {
+/** Brush size (ED-01) and Clear (ED-13; with the Pen since the owner's review 2026-12-09). */
+function BrushOptions({ chart }: { chart: Chart }) {
   const { t } = useTranslation('design');
   const { brush, setBrush } = useTools();
+  const apply = useApply(chart);
+  const [confirmClear, setConfirmClear] = useState(false);
   return (
     <div className="kg-tool-options">
       <span className="kg-tool-options__label">{t('tools.brush')}</span>
@@ -47,6 +49,13 @@ function BrushOptions() {
       <span className="kg-tool-options__value" aria-live="polite">{t('tools.brushSize', { n: brush })}</span>
       <button type="button" className="kg-btn kg-btn--small" disabled={brush >= MAX_BRUSH_SIZE}
         onClick={() => setBrush(brush + 1)} aria-label={t('tools.brushLarger')}>+</button>
+      <button type="button" className="kg-btn kg-btn--small kg-btn--danger-plain kg-tool-options__end" onClick={() => setConfirmClear(true)}>{t('edit.clear')}</button>
+      {confirmClear && (
+        <ConfirmDialog open danger title={t('edit.clearTitle')} confirmLabel={t('edit.clear')}
+          onCancel={() => setConfirmClear(false)} onConfirm={() => { apply(clearChart(chart)); setConfirmClear(false); }}>
+          <p>{t('edit.clearText')}</p>
+        </ConfirmDialog>
+      )}
     </div>
   );
 }
@@ -132,11 +141,10 @@ function MirrorOptions({ chart }: { chart: Chart }) {
 
 const TRANSFORMS: Transform[] = ['rotateCW', 'rotateCCW', 'rotate180', 'flipH', 'flipV'];
 
-/** Whole chart (ED-10, ED-13, NS-04): rotate, flip, clear, missing → background. */
+/** Whole chart (ED-10, NS-04, ED-09): rotate, flip, missing → background, reverse the two DK colors. */
 function TransformOptions({ chart }: { chart: Chart }) {
   const { t } = useTranslation('design');
   const apply = useApply(chart);
-  const [confirmClear, setConfirmClear] = useState(false);
   const missing = chart.type === 'simple' && hasMissingStitches(chart.cells);
   return (
     <div className="kg-tool-options kg-tool-options--scroll">
@@ -153,12 +161,10 @@ function TransformOptions({ chart }: { chart: Chart }) {
           if (!isEmptyDiff(diff)) useEditor.getState().perform({ kind: 'cells', diff });
         }}>{t('edit.missingToBackground')}</button>
       )}
-      <button type="button" className="kg-btn kg-btn--small kg-btn--danger-plain" onClick={() => setConfirmClear(true)}>{t('edit.clear')}</button>
-      {confirmClear && (
-        <ConfirmDialog open danger title={t('edit.clearTitle')} confirmLabel={t('edit.clear')}
-          onCancel={() => setConfirmClear(false)} onConfirm={() => { apply(clearChart(chart)); setConfirmClear(false); }}>
-          <p>{t('edit.clearText')}</p>
-        </ConfirmDialog>
+      {chart.type === 'double-knitting' && (
+        // ED-09 "Swap colors" (owner 2026-12-09: "color reverse"): every cell takes the other color.
+        <button type="button" className="kg-btn kg-btn--small" onClick={() => apply(swapDoubleKnittingColors(chart))}
+          title={t('edit.reverseColorsHint')}>{t('edit.reverseColors')}</button>
       )}
     </div>
   );

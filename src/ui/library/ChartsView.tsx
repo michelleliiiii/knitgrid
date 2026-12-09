@@ -35,7 +35,7 @@ let lastFolderId: UUID | null = null;
  * it, "‹ Charts" goes back. Searching from the main list finds charts in every
  * folder. Chart actions (LIB-04) by holding a row or its ⋯ button.
  */
-export function ChartsView({ actions }: { /** Shown above the main list only, not inside a folder (owner 2026-12-06). */ actions?: ReactNode }) {
+export function ChartsView({ actions }: { /** Shown above the list, also inside a folder (owner 2026-12-09); gets the open folder. */ actions?: (folderId: UUID | null) => ReactNode }) {
   const { t, i18n } = useTranslation('library');
   const { t: tc } = useTranslation('common');
   const {
@@ -119,11 +119,11 @@ export function ChartsView({ actions }: { /** Shown above the main list only, no
 
   return (
     <section aria-label={t('page.charts')}>
-      {!current && actions}
       {current && (
         <FolderHead folder={current} folders={folders} backText={t('folders.back')} backLabel={t('folders.backLabel')}
           onBack={openFolder} onActions={() => setFolderDialog({ kind: 'actions', folder: current })} />
       )}
+      {actions?.(current?.id ?? null)}
       {(charts.length > 0 || folders.length > 0) && (
         <div className="kg-filters">
           <TextField label={t('charts.search')} value={query} onChange={setQuery} maxLength={100} />

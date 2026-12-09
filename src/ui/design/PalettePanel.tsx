@@ -27,6 +27,8 @@ export function PalettePanel({ chart, onClose }: { chart: Chart; onClose: () => 
   const [hex, setHex] = useState('#2F8FD8');
   const [yarnId, setYarnId] = useState(NO_YARN);
   const [replacement, setReplacement] = useState('');
+  /** A refusal shown inside the open sheet, where the user is looking (owner 2026-12-09), not behind it. */
+  const [sheetError, setSheetError] = useState<string | null>(null);
   const dk = chart.type === 'double-knitting';
 
   const apply = (r: OpResult) => {
@@ -44,15 +46,24 @@ export function PalettePanel({ chart, onClose }: { chart: Chart; onClose: () => 
 
   if (mode.kind === 'edit' || mode.kind === 'add') {
     const editing = mode.kind === 'edit';
+    const editId = editing ? mode.color.id : null;
+    // A color already in the palette is refused (plan §5.4); say so right here, in the sheet.
+    const duplicate = (yarn || isHexColor(hex))
+      && chart.palette.some((p) => p.id !== editId && p.hex.toUpperCase() === chosenHex.toUpperCase());
+    const shownError = duplicate ? t('palette.errors.duplicateHex') : sheetError;
+    const close = () => { setSheetError(null); setMode({ kind: 'list' }); };
     return (
-      <Sheet open title={editing ? t('palette.editTitle') : t('palette.addTitle')} onClose={() => setMode({ kind: 'list' })}
-        submitDisabled={!yarn && !isHexColor(hex)}
+      <Sheet open title={editing ? t('palette.editTitle') : t('palette.addTitle')} onClose={close}
+        submitDisabled={(!yarn && !isHexColor(hex)) || duplicate}
         onSubmit={() => {
-          const ok = editing ? apply(editColor(chart, mode.color.id, chosenHex, link)) : apply(addColor(chart, chosenHex, link));
-          if (ok) setMode({ kind: 'list' });
+          const r = editing ? editColor(chart, mode.color.id, chosenHex, link) : addColor(chart, chosenHex, link);
+          if (!r.ok) { setSheetError(t(`palette.errors.${r.error}`)); return; }
+          useEditor.getState().perform(stateEdit(chart, r.content));
+          close();
         }}>
-        <SelectField label={t('palette.fromYarn')} value={yarnId} onChange={setYarnId} options={yarnOptions} />
-        {!yarn && <ColorField label={t('palette.hex')} value={hex} onChange={setHex} pickLabel={t('palette.pick')} />}
+        <SelectField label={t('palette.fromYarn')} value={yarnId} onChange={(v) => { setYarnId(v); setSheetError(null); }} options={yarnOptions} />
+        {!yarn && <ColorField label={t('palette.hex')} value={hex} onChange={(v) => { setHex(v); setSheetError(null); }} pickLabel={t('palette.pick')} />}
+        {shownError && <p className="kg-field__error" role="alert">{shownError}</p>}
         {editing && <p className="kg-note">{t('palette.editNote')}</p>}
       </Sheet>
     );
@@ -65,9 +76,14 @@ export function PalettePanel({ chart, onClose }: { chart: Chart; onClose: () => 
       <Sheet open title={t('palette.removeTitle')} onClose={() => setMode({ kind: 'list' })}
         submitLabel={t('palette.remove')} submitDisabled={used && replacement === ''}
         onSubmit={() => {
-          if (apply(removeColor(chart, mode.color.id, used ? Number(replacement) : undefined))) setMode({ kind: 'list' });
+          const r = removeColor(chart, mode.color.id, used ? Number(replacement) : undefined);
+          if (!r.ok) { setSheetError(t(`palette.errors.${r.error}`)); return; }
+          useEditor.getState().perform(stateEdit(chart, r.content));
+          setSheetError(null);
+          setMode({ kind: 'list' });
         }}>
         <p>{used ? t('palette.removeUsed') : t('palette.removeUnused')}</p>
+        {sheetError && <p className="kg-field__error" role="alert">{sheetError}</p>}
         {used && (
           <SelectField label={t('palette.replaceWith')} value={replacement} onChange={setReplacement}
             options={[{ value: '', label: t('palette.choose') }, ...others.map((p) => ({ value: String(p.id), label: p.name ?? p.hex }))]} />

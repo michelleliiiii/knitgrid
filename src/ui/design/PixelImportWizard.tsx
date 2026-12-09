@@ -9,7 +9,7 @@ import {
 } from '../../core/importexport/pixelArt';
 import { DK_PALETTE_SIZE, MAX_CHART_HEIGHT, MAX_CHART_WIDTH, MAX_PALETTE_SIZE, MIN_PALETTE_SIZE } from '../../core/model/constants';
 import { createChart } from '../../core/model/factories';
-import type { ChartType, PaletteColor } from '../../core/model/types';
+import type { ChartType, PaletteColor, UUID } from '../../core/model/types';
 import { addImageAsset } from '../../state/assets';
 import { newId, nowIso } from '../../state/ids';
 import { useLibrary } from '../../state/libraryStore';
@@ -62,7 +62,7 @@ function RegionThumb({ image, region, size }: { image: DecodedImage; region: Reg
  * a normal chart (full cells only, IMP-07) and opens it in the editor; the
  * picture can be kept as the reference image (IMP-06).
  */
-export function PixelImportWizard({ onClose }: { onClose: () => void }) {
+export function PixelImportWizard({ onClose, folderId = null }: { onClose: () => void; /** The folder the list was showing (owner 2026-12-09). */ folderId?: UUID | null }) {
   const { t } = useTranslation('design');
   const { t: tc } = useTranslation('common');
   const { gauges, addChart } = useLibrary();
@@ -173,7 +173,7 @@ export function PixelImportWizard({ onClose }: { onClose: () => void }) {
         return { id: i, hex: rgbToHex(rgb), ...(y ? paletteLink(y) : {}) };
       });
       const base = createChart({ id: newId(), now: nowIso() }, {
-        name: name.trim(), type, width: w, height: h, gauge: snap, palette, backgroundColorId: background,
+        name: name.trim(), type, width: w, height: h, gauge: snap, palette, backgroundColorId: background, folderId,
       });
       let chart = { ...base, cells: Uint8Array.from(colors.indexes) };
       if (keepImage && canKeepImage && file) {
