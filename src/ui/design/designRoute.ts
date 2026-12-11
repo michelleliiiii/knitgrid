@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { parseSub } from '../app/routes';
+import { rememberedFolder } from '../app/folderRoute';
+import { folderHash, parseSub } from '../app/routes';
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
@@ -16,6 +17,7 @@ export function openChart(id: string) {
   window.location.hash = `#/design/${id}`;
 }
 
+/** Back to the list, in the folder it was opened from. */
 export function closeChartRoute() {
-  window.location.hash = '#/design';
+  window.location.hash = folderHash('design', rememberedFolder('design'));
 }

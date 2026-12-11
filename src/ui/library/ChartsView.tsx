@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { chartsInFolder, filterAndSortCharts, folderEntries, type ChartSort } from '../../core/library/charts';
-import { childFolders, foldersOfScope } from '../../core/model/folders';
+import { childFolders, folderPath, foldersOfScope } from '../../core/model/folders';
 import type { Chart, UUID } from '../../core/model/types';
 import { hasPrevious, restorePrevious } from '../../state/backupActions';
 import { useLibrary } from '../../state/libraryStore';
@@ -9,7 +9,9 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SelectField, TextField } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
+import { enterFolder, leaveFolder, showFolder, useOpenFolderId } from '../app/folderRoute';
 import { tabHash } from '../app/routes';
+import { useSwipeBack } from '../components/useSwipeBack';
 import { startKnitting } from '../knit/knitRoute';
 import { ChartRow } from './ChartRow';
 import {
@@ -26,13 +28,11 @@ type Dialog =
   | { kind: 'deleteSelected' }
   | null;
 
-/** The open folder survives switching tabs (opening a chart and coming back). */
-let lastFolderId: UUID | null = null;
-
 /**
  * Chart list like a file system (LIB-03, LIB-05, owner 2026-12-06): the main
  * list shows the folders, then the charts in no folder; tapping a folder opens
- * it, "‹ Charts" goes back. Searching from the main list finds charts in every
+ * it, "‹ Charts", the path or a swipe to the right goes back. The open folder is
+ * in the URL hash (owner 2026-12-11), so the browser's back goes up too. Searching from the main list finds charts in every
  * folder. Chart actions (LIB-04) by holding a row or its ⋯ button.
  */
 export function ChartsView({ actions }: { /** Shown above the list, also inside a folder (owner 2026-12-09); gets the open folder. */ actions?: (folderId: UUID | null) => ReactNode }) {
@@ -45,7 +45,7 @@ export function ChartsView({ actions }: { /** Shown above the list, also inside 
   // Design shows chart folders only; project folders belong to Knit (owner 2026-12-06).
   const folders = useMemo(() => foldersOfScope(allFolders, undefined), [allFolders]);
   const [folderDialog, setFolderDialog] = useState<FolderDialog>(null);
-  const [openId, setOpenId] = useState<UUID | null>(lastFolderId);
+  const openId = useOpenFolderId('design');
   const toast = useToast((s) => s.show);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<ChartSort>('date');
@@ -62,11 +62,13 @@ export function ChartsView({ actions }: { /** Shown above the list, also inside 
   const current = openId ? folders.find((f) => f.id === openId) ?? null : null;
   const lang = i18n.language;
 
-  const openFolder = (id: UUID | null) => {
-    lastFolderId = id;
-    setOpenId(id);
-    setQuery('');
-  };
+  const openFolder = (id: UUID | null) => enterFolder('design', id);
+  // A new folder starts without a search.
+  const [shownFolder, setShownFolder] = useState(openId);
+  if (shownFolder !== openId) { setShownFolder(openId); setQuery(''); }
+  const swipe = useSwipeBack<HTMLElement>(current !== null, () => {
+    if (current) leaveFolder('design', folderPath(folders, current.id).at(-2)?.id ?? null);
+  });
   const toggle = (id: UUID) => setSelected((s) => {
     if (!s) return s;
     const next = new Set(s);
@@ -118,12 +120,8 @@ export function ChartsView({ actions }: { /** Shown above the list, also inside 
   };
 
   return (
-    <section aria-label={t('page.charts')}>
-      {current && (
-        <FolderHead folder={current} folders={folders} backText={t('folders.back')} backLabel={t('folders.backLabel')}
-          onBack={openFolder} onActions={() => setFolderDialog({ kind: 'actions', folder: current })} />
-      )}
-      {actions?.(current?.id ?? null)}
+    <section aria-label={t('page.charts')} ref={swipe} className="kg-folder-view">
+      {/* Owner 2026-12-11: search and order at the very top, then the folder bar, then the rest. */}
       {(charts.length > 0 || folders.length > 0) && (
         <div className="kg-filters">
           <TextField label={t('charts.search')} value={query} onChange={setQuery} maxLength={100} />
@@ -133,6 +131,12 @@ export function ChartsView({ actions }: { /** Shown above the list, also inside 
           />
         </div>
       )}
+      {current && (
+        <FolderHead folder={current} folders={folders} rootText={t('folders.back')} rootLabel={t('folders.backLabel')}
+          onBack={(parentId) => leaveFolder('design', parentId)} onGo={openFolder}
+          onActions={() => setFolderDialog({ kind: 'actions', folder: current })} />
+      )}
+      {actions?.(current?.id ?? null)}
       <div className="kg-list-tools">
         {selected ? <p className="kg-muted">{t('select.hintCharts')}</p> : (
           <>
@@ -224,7 +228,7 @@ export function ChartsView({ actions }: { /** Shown above the list, also inside 
       </ConfirmDialog>
 
       <FolderSheets dialog={folderDialog} setDialog={setFolderDialog} folders={folders} openId={current?.id ?? null}
-        onOpen={openFolder} deleteText={t('folders.deleteText')}
+        onOpen={(id) => showFolder('design', id)} deleteText={t('folders.deleteText')}
         onCreate={(name, parentId) => void run(() => createFolder(name, undefined, parentId))}
         onRename={(id, name) => void run(() => renameFolder(id, name))}
         onMove={(id, parentId) => void run(() => moveFolder(id, parentId))}

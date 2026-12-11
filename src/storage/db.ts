@@ -25,6 +25,11 @@ export class KnitGridDb extends Dexie {
   previousVersions!: Table<PreviousVersion, [EntityKind, string]>;
   /** Recently deleted bin (owner 2026-12-06): primary key [kind+entityId]. Not in backups. */
   trash!: Table<TrashEntry, [TrashKind, string]>;
+  /**
+   * What belongs to this device only (owner 2026-12-11): the backup folder chosen
+   * on a computer. Not in backups and kept by "Delete all data".
+   */
+  device!: Table<DeviceRecord, string>;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -35,6 +40,8 @@ export class KnitGridDb extends Dexie {
     this.version(2).stores(STORES_V2).upgrade((tx) => upgradeData(tx, 1));
     // The Recently deleted bin (owner 2026-12-06): a new table, no data change.
     this.version(3).stores(STORES);
+    // The backup folder of this device (owner 2026-12-11): a new table, no data change.
+    this.version(4).stores(STORES_V4);
   }
 }
 
@@ -50,6 +57,13 @@ const STORES_V2 = {
 };
 
 const STORES = { ...STORES_V2, trash: '[kind+entityId], kind, deletedAt' };
+const STORES_V4 = { ...STORES, device: 'key' };
+
+/** One device setting; `value` may hold browser objects (a folder handle). */
+export interface DeviceRecord {
+  key: string;
+  value: unknown;
+}
 
 /** Runs the core migrations (core/model/migrations) over every stored entity and previous version. */
 async function upgradeData(tx: Transaction, from: number): Promise<void> {

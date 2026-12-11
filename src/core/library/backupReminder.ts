@@ -32,11 +32,10 @@ export function daysSinceBackup(lastBackupAt: IsoDate | undefined, now: IsoDate)
 }
 
 /**
- * True when something changed after the last backup (or there never was one):
- * then closing the browser page asks first (owner 2026-12-09, BKP-04). Off when
- * the reminder is off.
+ * True when something changed after the last full backup (or there never was
+ * one). The automatic backup into a folder runs only then (owner 2026-12-11).
  */
-export function hasUnbackedChanges(s: Pick<ReminderFields, 'backupReminderDays' | 'lastBackupAt' | 'lastChangeAt'>): boolean {
-  if (s.backupReminderDays <= 0 || !s.lastChangeAt) return false;
+export function changedSinceBackup(s: Pick<ReminderFields, 'lastBackupAt' | 'lastChangeAt'>): boolean {
+  if (!s.lastChangeAt) return false;
   return !s.lastBackupAt || Date.parse(s.lastChangeAt) > Date.parse(s.lastBackupAt);
 }

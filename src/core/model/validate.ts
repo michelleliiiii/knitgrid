@@ -296,25 +296,33 @@ export function validateChart(v: unknown): ValidationIssue[] {
   return c.issues;
 }
 
+/** A frozen chart snapshot in a project (D-24). */
+function checkSnapshot(c: Checker, s: unknown, path: string) {
+  if (!c.object(s, path)) return;
+  c.uuid(s, 'originChartId', path, { optional: true });
+  c.enumValue(s, 'type', path, CHART_TYPES);
+  const type = validType(s);
+  const length = chartSize(c, s, path);
+  checkGaugeSnapshot(c, s.gauge, join(path, 'gauge'));
+  const palette = checkPalette(c, s, path, type);
+  // A snapshot is flattened: palette ids, plus NO_STITCH in Simple charts.
+  let allowed: Uint8Array | null = null;
+  if (palette) { allowed = palette.slice(); if (type === 'simple') allowed[NO_STITCH] = 1; }
+  checkCells(c, s.cells, join(path, 'cells'), length, allowed);
+}
+
 export function validateKnitProject(v: unknown): ValidationIssue[] {
   const c = new Checker();
   if (!c.object(v, '')) return c.issues;
   c.base(v, '');
   c.string(v, 'name', '');
-  if (v.chart !== null) {
-    const s = v.chart;
-    if (c.object(s, 'chart')) {
-      c.uuid(s, 'originChartId', 'chart', { optional: true });
-      c.enumValue(s, 'type', 'chart', CHART_TYPES);
-      const type = validType(s);
-      const length = chartSize(c, s, 'chart');
-      checkGaugeSnapshot(c, s.gauge, 'chart.gauge');
-      const palette = checkPalette(c, s, 'chart', type);
-      // A snapshot is flattened: palette ids, plus NO_STITCH in Simple charts.
-      let allowed: Uint8Array | null = null;
-      if (palette) { allowed = palette.slice(); if (type === 'simple') allowed[NO_STITCH] = 1; }
-      checkCells(c, s.cells, 'chart.cells', length, allowed);
-    }
+  if (v.chart !== null) checkSnapshot(c, v.chart, 'chart');
+  // Double-sided project (owner 2026-12-11): optional front and back charts.
+  if (v.sides !== undefined && c.object(v.sides, 'sides')) {
+    checkSnapshot(c, v.sides.front, 'sides.front');
+    checkSnapshot(c, v.sides.back, 'sides.back');
+    c.boolean(v.sides, 'reverseBack', 'sides');
+    if (v.chart === null) c.add('sides', 'type');
   }
   if (!Array.isArray(v.yarnIds)) c.add('yarnIds', v.yarnIds === undefined ? 'required' : 'type');
   else v.yarnIds.forEach((id, i) => { if (!isUuid(id)) c.add(join('yarnIds', i), 'uuid'); });

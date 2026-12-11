@@ -2,6 +2,39 @@
 
 ## Phase 5: extras (in progress)
 
+### Owner's seventh review (2026-12-11)
+
+- **Reverse colors** (ED-09) now also moves the background to the other color, so the
+  reversed chart looks like the back side.
+- **"Leave site?" warning removed** (it never showed for the owner; browsers cannot show
+  a custom dialog on exit). The reminder banner stays. Core `hasUnbackedChanges` became
+  `changedSinceBackup` (used by the automatic backup).
+- **Folder navigation** (LIB-05, Design and Knit): search and sort at the top, then a bar
+  that stays at the top while scrolling: large "‹ Folder above" and the folder name as a
+  big title on the phone, the clickable path "Charts › A › B" on wide screens. Each
+  folder is a browser history step (`#/design?folder=<id>`), so browser/Android/mouse
+  back and Safari's edge swipe go up one folder. Swiping the list to the right goes back
+  (`ui/components/useSwipeBack.ts`). Tapping the Design/Knit tab you are on goes to the
+  main list. Switching tabs or closing a chart/project returns to the folder. The Knit
+  list gained search and sort (last opened / name).
+- **Backup folder on a computer** (Chrome/Edge, File System Access API): Settings → Backup
+  → "Backup folder on this computer": choose a folder; Back up everything saves there.
+  **Back up automatically**: a minute after each change and when the page is hidden, a
+  full backup `knitgrid-auto-YYYYMMDD-HHMM.zip` is written (counts as a backup); the
+  newest 10 automatic files are kept, hand-made backups are never deleted. The folder
+  handle is kept in a new Dexie version 4 table `device` (this device only, not in
+  backups, kept by Delete all data). Safari, Firefox, iPhone, Android: no change.
+- **Flat double knitting:** on even (wrong-side) rows the unit strip shows the colors as
+  seen from the back (reversed), with the note "Wrong-side row…"; the chart stays as drawn.
+- **Double-sided projects:** New project → "Double-sided (two charts)": a front chart and
+  a back chart (drawn as seen from the back; same size, no missing stitches), optionally
+  **Reverse the back chart's colors** (only for a DK chart or one with exactly two
+  colors). The back is mirrored and merged column by column into a chart twice as wide
+  that is knitted as is (flat rows not reversed). Tracker: Front / Together / Back switch;
+  the unit strip shows stitch pairs as two-color swatches (AB, BA, AA, BB) with counts;
+  a unit is unitSize pairs. Update chart re-reads both charts. KnitProject optional
+  `sides` (no schema bump; in backups and the fingerprint).
+
 ### Owner's sixth review (2026-12-09)
 
 - **Reverse colors** for double knitting (ED-09 "swap", core already had it): Transform

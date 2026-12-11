@@ -233,6 +233,20 @@ export interface KnitProject extends Base {
   notes?: string;
   /** When the tracker was last opened (KNT-02). Not part of import comparisons. */
   lastOpenedAt?: IsoDate;
+  /**
+   * Double-sided project (owner 2026-12-11; optional, no schema bump): the front
+   * and back charts it was made from. `chart` is then their combined chart
+   * (core/knit/doubleSided.ts), which is what is knitted.
+   */
+  sides?: ProjectSides;
+}
+
+export interface ProjectSides {
+  front: ChartSnapshot;
+  /** As drawn (seen from the back), before reversing. */
+  back: ChartSnapshot;
+  /** The back chart's two colors were swapped (only for a two-color back chart). */
+  reverseBack: boolean;
 }
 
 /** An image used as a chart's reference layer. id = SHA-256 of the bytes (hex). */

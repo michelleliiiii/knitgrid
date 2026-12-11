@@ -128,7 +128,12 @@ describe('double knitting switch (D-06, ED-15, NS-05)', () => {
 
   it('swap colors inverts a double-knitting chart', () => {
     const dk = { ...simple(['01', '10']), type: 'double-knitting' as const, palette: [{ id: 0, hex: '#FFFFFF' }, { id: 1, hex: '#000000' }] };
-    expect(rows(ok(swapDoubleKnittingColors(dk)))).toEqual(['10', '01']);
+    const swapped = ok(swapDoubleKnittingColors(dk));
+    expect(rows(swapped)).toEqual(['10', '01']);
+    // The background moves to the other color as well (owner 2026-12-11).
+    expect(dk.backgroundColorId).toBe(0);
+    expect(swapped.backgroundColorId).toBe(1);
+    expect(ok(swapDoubleKnittingColors(swapped)).backgroundColorId).toBe(0);
     expect(swapDoubleKnittingColors(c)).toEqual({ ok: false, error: 'notAllowed' });
   });
 });

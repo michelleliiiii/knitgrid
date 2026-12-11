@@ -438,3 +438,54 @@ Owner's sixth review (2026-12-09):
     picture; the new chart is in that folder.
 41. PC browser: make a change, then close the tab → the browser asks "Leave site?".
     After Settings → Back up everything, closing does not ask. (iPhone: never asks.)
+
+## Owner's seventh review check (2026-12-11; iPhone unless noted)
+
+Reverse colors
+1. Open a double-knitting chart → Transform → **Reverse colors**: the stitches swap and the
+   palette's locked **Background** swatch is now the other color. Undo brings both back.
+
+Folders (Design and Knit)
+2. Design: search and "Sort by" are at the very top. Make a folder with a folder inside it;
+   open both. Under the search there is a bar with a large "‹ <folder above>" and ⋯; the
+   folder name is a big title below it. The bar stays at the top when the list scrolls.
+3. Slide the list from left to right with one finger: it follows the finger and goes up one
+   folder; a short or mostly up-down slide does nothing. In Safari (not the Home Screen app)
+   the swipe from the very left edge is Safari's own back, which also goes up one folder.
+4. Open a chart inside a folder, go Back: you are in the same folder. Switch to Knit and
+   back to Design: same folder. Tap **Design** in the tab bar while on Design: main list.
+5. Knit: the same bar, swipe and search/sort (Last opened / Name); searching from the main
+   list finds projects in every folder ("In …" under each).
+6. **PC (Chrome or Edge, window wider than 720 px):** the bar shows ‹ and the path
+   "Charts › A › B"; click "Charts" or "A" to jump there. The browser's back button and the
+   mouse back button go up one folder.
+
+Backup folder (PC only: Chrome or Edge)
+7. Settings → Backup → "Backup folder on this computer" → **Choose folder…** → pick a folder,
+   allow editing. Back up everything: the toast says "Saved … in “<folder>”" and the zip is
+   in that folder (no download).
+8. Tick **Back up automatically**. Change something in a chart, wait about a minute (or
+   switch to another tab): a `knitgrid-auto-…zip` appears; "Last automatic backup" shows the
+   time. Only the newest 10 automatic files stay.
+9. Close the browser, open KnitGrid again: the folder is still named. If the browser asks
+   again, the card shows **Allow**; choose "Allow on every visit" when the browser offers it.
+10. On the iPhone this card is not shown (Safari cannot save into folders); backups still go
+    to the Share sheet.
+
+Flat double knitting
+11. Knit → New project from a double-knitting chart, Flat. Row 1: the strip shows the chart's
+    colors. Next → row 2: "Wrong-side row: colors as you see them from the back" and every
+    color in the strip is the other one; the chart itself is unchanged. Loop projects never
+    show this.
+
+Double-sided projects
+12. Knit → New project → pick the front chart → Project: **Double-sided (two charts)** → Back
+    chart. With a DK or two-color back chart, "Reverse the back chart's colors" is offered
+    (on by default); with a 3-color chart a line says it cannot be reversed. A chart of
+    another size or with missing stitches shows the reason and Start stays off.
+13. Start: the chart is twice as wide (each front stitch next to its back stitch). The strip
+    shows stitch pairs as two-color swatches with counts, e.g. [white|pink] 4 ← [white|white] 1;
+    a unit of 5 covers 10 stitches; "16 stitches" counts real stitches.
+14. **Front / Together / Back** under the strip: Front shows the front chart, Back the back
+    chart as drawn (reversed if chosen), each with the current row and unit marked.
+15. Gear → Update chart after editing the front or back chart in Design: both are read again.

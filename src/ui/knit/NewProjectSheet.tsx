@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { defaultUnitSize } from '../../core/knit/tracker';
+import { canReverseColors, checkSides, reverseColors } from '../../core/knit/doubleSided';
+import { chartSnapshot, defaultUnitSize } from '../../core/knit/tracker';
 import { MAX_UNIT_SIZE, MIN_UNIT_SIZE } from '../../core/model/constants';
 import type { Chart, Construction, GaugeSnapshot, StartSide, UUID } from '../../core/model/types';
 import { useLibrary } from '../../state/libraryStore';
@@ -20,10 +21,14 @@ function suggestedYarns(chart: Chart | undefined): string[] {
   return chart ? [...new Set(chart.palette.map(paletteChoiceKey).filter((k) => k !== ''))] : [];
 }
 
+type Kind = 'single' | 'doubleSided';
+
 /**
  * New project (KNT-01): name, chart (or none = row counter, D-23), Flat/Loop,
  * start side, yarns, gauge and unit size. The chart is copied into the project
- * (D-24). Opens the tracker when done.
+ * (D-24). Opens the tracker when done. Double-sided (owner 2026-12-11): a
+ * second chart for the back, optionally with its two colors reversed; the
+ * project knits the two merged column by column (core/knit/doubleSided).
  */
 export function NewProjectSheet({ initialChartId, onClose }: { initialChartId: string | null; onClose: () => void }) {
   const { t } = useTranslation('knit');
@@ -48,6 +53,19 @@ export function NewProjectSheet({ initialChartId, onClose }: { initialChartId: s
   const [totalRows, setTotalRows] = useState('');
   const [addingYarn, setAddingYarn] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [kind, setKind] = useState<Kind>('single');
+  const [backId, setBackId] = useState('');
+  const [reverseBack, setReverseBack] = useState(true);
+  const backChart = kind === 'doubleSided' && chart ? charts.find((c) => c.id === backId) : undefined;
+  const sides = useMemo(() => {
+    if (!chart || !backChart) return null;
+    const front = chartSnapshot(chart), back = chartSnapshot(backChart);
+    const reversible = canReverseColors(back);
+    return { reversible, problem: checkSides(front, reversible && reverseBack ? reverseColors(back) : back) };
+  }, [chart, backChart, reverseBack]);
+  const doubleSided = kind === 'doubleSided' && !!chart;
+  const backMissing = doubleSided && !backChart;
+  const sidesError = sides?.problem ? t(`create.sides.${sides.problem}`) : null;
 
   // Choosing a chart fills in its name (when the name was not typed), start side, yarns and unit size.
   const chooseChart = (id: string) => {
@@ -76,7 +94,7 @@ export function NewProjectSheet({ initialChartId, onClose }: { initialChartId: s
   const gaugeId = chartGauge ? chart.gauge.sourceGaugeId ?? null : ownGauge && gauge.mode === 'saved' && gauge.gaugeId ? gauge.gaugeId : null;
 
   const submit = async () => {
-    if (nameError || unitError || totalError || gaugeMissing || busy) return;
+    if (nameError || unitError || totalError || gaugeMissing || backMissing || sidesError || busy) return;
     setBusy(true);
     try {
       const p = await createProject({
@@ -84,6 +102,7 @@ export function NewProjectSheet({ initialChartId, onClose }: { initialChartId: s
         ...chosenYarns(),
         ...(pickedGauge ? { gauge: pickedGauge } : {}),
         ...(!chart && total !== undefined ? { totalRows: total } : {}),
+        ...(doubleSided && backChart ? { back: { chart: backChart, reverse: reverseBack } } : {}),
       });
       onClose();
       openProject(p.id);
@@ -104,9 +123,31 @@ export function NewProjectSheet({ initialChartId, onClose }: { initialChartId: s
   return (
     <>
       <Sheet open title={t('create.title')} onClose={onClose} onSubmit={() => void submit()} submitLabel={t('create.start')}
-        submitDisabled={!!nameError || !!unitError || !!totalError || gaugeMissing || busy}>
+        submitDisabled={!!nameError || !!unitError || !!totalError || gaugeMissing || backMissing || !!sidesError || busy}>
         <SelectField label={t('create.chart')} hint={t('create.chartHint')} value={chartId} onChange={chooseChart}
           options={[{ value: '', label: t('create.noChart') }, ...sortedCharts.map((c) => ({ value: c.id, label: `${c.name} · ${c.width} × ${c.height}` }))]} />
+        {chart && (
+          <Segmented label={t('create.kind')} value={kind} onChange={setKind}
+            options={[{ value: 'single', label: t('create.kindSingle') }, { value: 'doubleSided', label: t('create.kindDoubleSided') }]} />
+        )}
+        {doubleSided && (
+          <fieldset className="kg-fieldset">
+            <legend className="kg-field__label">{t('create.sides.title')}</legend>
+            <p className="kg-muted">{t('create.sides.help')}</p>
+            <SelectField label={t('create.sides.back')} value={backId} onChange={(id) => {
+              setBackId(id);
+              const next = charts.find((c) => c.id === id);
+              if (next) setYarnIds((ids) => [...new Set([...ids, ...suggestedYarns(next)])]);
+            }}
+              options={[{ value: '', label: t('create.sides.chooseBack') }, ...sortedCharts.map((c) => ({ value: c.id, label: `${c.name} · ${c.width} × ${c.height}` }))]} />
+            {sides?.reversible && (
+              <Toggle label={t('create.sides.reverse')} checked={reverseBack} onChange={setReverseBack} />
+            )}
+            {backChart && !sides?.reversible && <p className="kg-muted">{t('create.sides.cannotReverse')}</p>}
+            <p className="kg-muted">{t('create.sides.tip')}</p>
+            {sidesError && <p className="kg-field__error" role="alert">{sidesError}</p>}
+          </fieldset>
+        )}
         <TextField label={t('create.name')} value={name} onChange={setName} maxLength={100} error={nameError} />
         <Segmented label={t('create.construction')} value={construction} onChange={setConstruction}
           options={[{ value: 'flat', label: t('create.flat') }, { value: 'loop', label: t('create.loop') }]} />
@@ -145,7 +186,8 @@ export function NewProjectSheet({ initialChartId, onClose }: { initialChartId: s
         </fieldset>
 
         {chart ? (
-          <TextField label={t('create.unitSize')} hint={t('create.unitSizeHint')} value={unitSize} inputMode="decimal" maxLength={2}
+          <TextField label={t(doubleSided ? 'create.unitSizePairs' : 'create.unitSize')}
+            hint={t(doubleSided ? 'create.unitSizePairsHint' : 'create.unitSizeHint')} value={unitSize} inputMode="decimal" maxLength={2}
             normalize={digits(2)} onChange={setUnitSize} error={unitError} />
         ) : (
           <TextField label={t('create.totalRows')} value={totalRows} inputMode="decimal" maxLength={5}

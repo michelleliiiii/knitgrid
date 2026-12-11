@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTab, tabHash, TABS } from '../../src/ui/app/routes';
+import { folderHash, parseFolder, parseSub, parseTab, tabHash, TABS } from '../../src/ui/app/routes';
 
 describe('tab routes', () => {
   it.each([
@@ -22,5 +22,22 @@ describe('tab routes', () => {
 
   it('round-trips every tab', () => {
     for (const tab of TABS) expect(parseTab(tabHash(tab))).toBe(tab);
+  });
+});
+
+describe('folder routes (owner 2026-12-11)', () => {
+  it('keeps the open folder in the query part', () => {
+    const h = folderHash('design', 'f-1');
+    expect(h).toBe('#/design?folder=f-1');
+    expect(parseTab(h)).toBe('design');
+    expect(parseSub(h)).toBe('');
+    expect(parseFolder(h)).toBe('f-1');
+  });
+
+  it('has no folder on the main list or an open chart', () => {
+    expect(folderHash('knit', null)).toBe('#/knit');
+    expect(parseFolder('#/knit')).toBeNull();
+    expect(parseFolder('#/design/abc')).toBeNull();
+    expect(parseFolder('#/design?folder=')).toBeNull();
   });
 });

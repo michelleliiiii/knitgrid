@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { checkSides, combineSides, reverseColors } from '../../core/knit/doubleSided';
 import {
-  chartSnapshot, finishProject, goToRow, isFinished, replaceSnapshot, restartProgress, setConstruction, setTotalRows, setUnitSize, setUnitsOff,
+  chartSnapshot, finishProject, goToRow, isFinished, replaceSides, replaceSnapshot, restartProgress, setConstruction, setTotalRows, setUnitSize, setUnitsOff,
   snapshotSizeChanged, totalRows,
 } from '../../core/knit/tracker';
 import { MAX_PROJECT_NOTES, setProjectNotes } from '../../core/knit/rowNotes';
@@ -49,6 +50,11 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
   // KNT-03: only when the chart the project came from is still in the Library.
   const originId = project.chart?.originChartId;
   const origin = useLibrary((s) => (originId ? s.charts.find((c) => c.id === originId) : undefined));
+  // Double-sided (owner 2026-12-11): the back chart must still be there too.
+  const sides = project.sides;
+  const backOriginId = sides?.back.originChartId;
+  const backOrigin = useLibrary((s) => (backOriginId ? s.charts.find((c) => c.id === backOriginId) : undefined));
+  const updatable = !!origin && (!sides || !!backOrigin);
   const [construction, setConstructionValue] = useState<Construction>(project.construction);
   const [unitsOn, setUnitsOn] = useState(!project.unitsOff);
   const [unitSize, setUnitSizeText] = useState(String(project.unitSize));
@@ -67,7 +73,18 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
   const maxRow = total ?? 99999;
   const rowNumber = Number(row);
   const rowError = row !== '' && (rowNumber < 1 || rowNumber > maxRow) ? t('tracker.jumpError', { max: maxRow }) : null;
-  const fresh = confirm === 'update' && origin ? chartSnapshot(origin) : null;
+  const readUpdate = () => {
+    if (!updatable || !origin) return null;
+    const front = chartSnapshot(origin);
+    if (!sides || !backOrigin) return { front, back: null, chart: front, problem: null };
+    const back = chartSnapshot(backOrigin);
+    const shownBack = sides.reverseBack ? reverseColors(back) : back;
+    const problem = checkSides(front, shownBack);
+    return { front, back, problem, chart: problem ? null : combineSides(front, shownBack, project.startSide, false) };
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- read again each time the dialog opens
+  const next = useMemo(() => (confirm === 'update' ? readUpdate() : null), [confirm]);
+  const fresh = next?.chart ?? null;
 
   const save = () => {
     if (sizeError || totalError) return;
@@ -107,7 +124,8 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
           <>
             <Toggle label={t('tracker.unitsOn')} hint={t('tracker.unitsOnHint')} checked={unitsOn} onChange={setUnitsOn} />
             {unitsOn && (
-              <TextField label={t('create.unitSize')} hint={t('create.unitSizeHint')} value={unitSize} inputMode="decimal" maxLength={2}
+              <TextField label={t(sides ? 'create.unitSizePairs' : 'create.unitSize')}
+                hint={t(sides ? 'create.unitSizePairsHint' : 'create.unitSizeHint')} value={unitSize} inputMode="decimal" maxLength={2}
                 normalize={digits(2)} onChange={setUnitSizeText} error={sizeError} />
             )}
           </>
@@ -133,8 +151,13 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
         <fieldset className="kg-fieldset kg-project-actions">
           <legend className="kg-field__label">{t('tracker.projectActions')}</legend>
           {hasChart && (
-            <ProjectAction label={t('list.updateChart')} disabled={!origin} onClick={() => setConfirm('update')}
-              hint={origin ? t('tracker.updateHint', { chart: origin.name }) : t('tracker.updateGone')} />
+            <ProjectAction label={t('list.updateChart')} disabled={!updatable} onClick={() => {
+              const problem = readUpdate()?.problem;
+              if (problem) toast(t(`create.sides.${problem}`), 'error'); else setConfirm('update');
+            }}
+              hint={!updatable ? t('tracker.updateGone')
+                : sides && backOrigin ? t('tracker.updateHintSides', { front: origin!.name, back: backOrigin.name })
+                : t('tracker.updateHint', { chart: origin!.name })} />
           )}
           <ProjectAction label={t('tracker.finish')} disabled={finished} onClick={() => setConfirm('finish')}
             hint={finished ? t('tracker.finishDone') : t(hasChart ? 'tracker.finishHint' : 'tracker.finishHintCounter')} />
@@ -162,13 +185,17 @@ export function ProjectSettingsSheet({ project, update, onClose }: Props) {
 
       <ConfirmDialog open={!!fresh} title={t('list.updateTitle', { name: project.name })} confirmLabel={t('list.updateConfirm')}
         onCancel={() => setConfirm(null)}
-        onConfirm={() => { if (fresh) update((p) => replaceSnapshot(p, fresh)); setConfirm(null); onClose(); toast(t('list.updated')); }}>
+        onConfirm={() => {
+          if (next?.chart) update((p) => (next.back ? replaceSides(p, next.front, next.back) : replaceSnapshot(p, next.chart!)));
+          setConfirm(null); onClose(); toast(t('list.updated'));
+        }}>
         <p>
           {project.chart && fresh && snapshotSizeChanged(project, fresh)
             ? t('list.updateSizeText', { width: fresh.width, height: fresh.height, oldWidth: project.chart.width, oldHeight: project.chart.height })
             : t('list.updateText', { chart: origin?.name ?? '' })}
         </p>
       </ConfirmDialog>
+
     </>
   );
 }

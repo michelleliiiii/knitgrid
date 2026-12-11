@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { rowStartSide, yForRow } from '../../core/knit/coords';
+import { oppositeSide, rowStartSide, yForRow } from '../../core/knit/coords';
+import { reverseColors } from '../../core/knit/doubleSided';
 import {
-  allUnitsDone, firstOpenUnit, isFinished, progress, nextRow, previousRow, rowStitchChange, rowStitchCount, rowUnits,
+  allUnitsDone, firstOpenUnit, isFinished, isReversedRow, progress, nextRow, previousRow, rowStitchChange, rowStitchCount, rowUnits,
   setStitchCounter, stepStitchCounter, stitchCounterMax, toggleUnit, totalRows,
 } from '../../core/knit/tracker';
 import { cellAspect } from '../../core/gauge/aspect';
@@ -15,7 +16,7 @@ import { useTracker } from '../../state/trackerStore';
 import type { RenderChart, TrackerMarks } from '../canvas/renderer';
 import { Page } from '../components/Page';
 import { Sheet } from '../components/Sheet';
-import { TextField } from '../components/fields';
+import { Segmented, TextField } from '../components/fields';
 import { EyeIcon, EyeOffIcon, GearIcon, TagIcon } from '../design/toolIcons';
 import { CounterPanel } from './CounterPanel';
 import { closeProjectRoute } from './knitRoute';
@@ -25,20 +26,32 @@ import { TrackerCanvas } from './TrackerCanvas';
 import { UnitStrip } from './UnitStrip';
 import { useWakeLock } from './useWakeLock';
 
-/** What the canvas marks for the current row (KNT-04, KNT-07, KNT-08). */
-function trackerMarks(p: KnitProject): TrackerMarks {
+/** Double-sided projects (owner 2026-12-11): the knitted chart, or one of the two charts it was made from. */
+type SideView = 'both' | 'front' | 'back';
+
+/**
+ * What the canvas marks for the current row (KNT-04, KNT-07, KNT-08). On the
+ * front or back chart of a double-sided project the stitches of the knitted
+ * chart are shown on their column (pair i = front column i = back column w-1-i).
+ */
+function trackerMarks(p: KnitProject, side: SideView): TrackerMarks {
   const s = p.chart!;
   const finished = isFinished(p);
   const units = p.unitsOff ? [] : rowUnits(p);
   const done = new Set(p.completedUnits);
   const open = p.unitsOff ? null : firstOpenUnit(p);
+  const half = s.width / 2;
+  const onSide = (xs: number[]) => (side === 'both' ? xs
+    : [...new Set(xs.map((x) => (side === 'front' ? Math.floor(x / 2) : half - 1 - Math.floor(x / 2))))]);
+  const startsAt = rowStartSide(p.currentRow, p.construction, p.startSide);
   return {
     row: finished ? null : yForRow(p.currentRow, s.height),
     dimFinished: true,
     hideOthers: p.viewMode === 'working',
-    done: units.filter((u) => done.has(u.index)).flatMap((u) => u.xs),
-    current: open === null ? [] : units[open]?.xs ?? [],
-    startsAt: rowStartSide(p.currentRow, p.construction, p.startSide),
+    done: onSide(units.filter((u) => done.has(u.index)).flatMap((u) => u.xs)),
+    current: onSide(open === null ? [] : units[open]?.xs ?? []),
+    // Seen from the back, the row starts on the other side.
+    startsAt: side === 'back' ? oppositeSide(startsAt) : startsAt,
     // KNT-14: tags as bars at the chart sides (storage rows; row 1 is the bottom row).
     tags: p.tags.filter((tag) => tag.fromRow <= s.height).map((tag) => ({
       y0: yForRow(Math.min(tagEnd(tag, p.currentRow), s.height), s.height), y1: yForRow(tag.fromRow, s.height), color: tag.colorHex ?? null,
@@ -95,10 +108,21 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
   const snapshot = project?.chart ?? null;
   const startSide = project?.startSide ?? 'right';
   const unitSize = project?.unitSize ?? 5;
+  const sides = project?.sides ?? null;
+  const [sideView, setSideView] = useState<SideView>('both');
+  const side: SideView = sides ? sideView : 'both';
   // The snapshot drawn with the project's start side and unit size (guide lines, KNT-06).
-  const renderChart = useMemo<RenderChart | null>(
-    () => (snapshot ? { ...snapshot, startSide, guideInterval: unitSize } : null), [snapshot, startSide, unitSize]);
-  const marks = useMemo(() => (project?.chart ? trackerMarks(project) : null), [project]);
+  // Double-sided (owner 2026-12-11): units are pairs, so the knitted chart's guides are 2 × unitSize apart;
+  // the back chart is shown as drawn (reversed when chosen), seen from the back.
+  const renderChart = useMemo<RenderChart | null>(() => {
+    if (!snapshot) return null;
+    if (sides && side === 'front') return { ...sides.front, startSide, guideInterval: unitSize };
+    if (sides && side === 'back') {
+      return { ...(sides.reverseBack ? reverseColors(sides.back) : sides.back), startSide: oppositeSide(startSide), guideInterval: unitSize };
+    }
+    return { ...snapshot, startSide, guideInterval: sides ? unitSize * 2 : unitSize };
+  }, [snapshot, sides, side, startSide, unitSize]);
+  const marks = useMemo(() => (project?.chart ? trackerMarks(project, side) : null), [project, side]);
 
   useEffect(() => {
     if (!project) return;
@@ -121,8 +145,9 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
 
   const total = totalRows(project);
   const finished = isFinished(project);
-  const gauge = project.gauge ?? project.chart?.gauge;
-  const aspect = gauge ? cellAspect(gauge) : 1;
+  const gauge = project.gauge ?? project.sides?.front.gauge ?? project.chart?.gauge;
+  // The knitted chart of a double-sided project has two stitches per pair: half as wide.
+  const aspect = gauge ? cellAspect(project.sides && side === 'both' ? { ...gauge, stitchesPer10cm: gauge.stitchesPer10cm * 2 } : gauge) : 1;
   const rowOnly = project.viewMode === 'working';
   const ready = project.chart && !project.unitsOff ? allUnitsDone(project) : true;
   const counting = project.stitchInRow !== null;
@@ -156,7 +181,14 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
 
       {!finished && project.chart && (
         <div className="kg-tracker__top">
+          {isReversedRow(project) && <p className="kg-tracker__badge" role="note">{t('tracker.reversedRow')}</p>}
           <UnitStrip project={project} onToggle={(i) => update((p) => toggleUnit(p, i))} />
+        </div>
+      )}
+      {sides && (
+        <div className="kg-tracker__sides">
+          <Segmented label={t('tracker.sideView')} hideLabel value={side} onChange={setSideView}
+            options={[{ value: 'front', label: t('tracker.sideFront') }, { value: 'both', label: t('tracker.sideBoth') }, { value: 'back', label: t('tracker.sideBack') }]} />
         </div>
       )}
 
@@ -216,7 +248,10 @@ export function TrackerScreen({ projectId }: { projectId: string }) {
             <dt>{t('tracker.infoKnitting')}</dt>
             <dd>{t(project.construction === 'loop' ? 'list.loop' : 'list.flat')} · {t(project.startSide === 'right' ? 'tracker.infoStartsRight' : 'tracker.infoStartsLeft')}</dd>
             {pctDone !== null && <><dt>{t('tracker.infoProgress')}</dt><dd>{t('list.percent', { percent: pctDone })}</dd></>}
-            {project.chart && !project.unitsOff && <><dt>{t('tracker.infoUnits')}</dt><dd>{t('tracker.infoUnitSize', { count: project.unitSize })}</dd></>}
+            {sides && <><dt>{t('tracker.infoType')}</dt><dd>{t('tracker.infoDoubleSided')}</dd></>}
+            {project.chart && !project.unitsOff && (
+              <><dt>{t('tracker.infoUnits')}</dt><dd>{t(sides ? 'tracker.infoUnitPairs' : 'tracker.infoUnitSize', { count: project.unitSize })}</dd></>
+            )}
           </dl>
           {project.chart && <nav className="kg-tracker__bar">
             <button type="button" className="kg-btn kg-tracker__prev" disabled={project.currentRow <= 1} onClick={() => update(previousRow)}

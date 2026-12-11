@@ -17,3 +17,18 @@ export function tabHash(tab: Tab): string {
 export function parseSub(hash: string): string {
   return hash.replace(/^#\/?/, '').split(/[?]/)[0]?.split('/')[1] ?? '';
 }
+
+/**
+ * Open folder in the hash: "#/design?folder=<id>" (owner 2026-12-11). Each folder
+ * is its own history step, so the browser back button, Android back, the mouse
+ * back button and Safari's edge swipe go up one folder.
+ */
+export function parseFolder(hash: string): string | null {
+  const query = hash.split('?')[1];
+  if (!query) return null;
+  return new URLSearchParams(query).get('folder') || null;
+}
+
+export function folderHash(tab: Tab, folderId: string | null): string {
+  return folderId ? `${tabHash(tab)}?folder=${encodeURIComponent(folderId)}` : tabHash(tab);
+}

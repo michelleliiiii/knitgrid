@@ -21,9 +21,13 @@ export function makeBackup(selection?: ExportSelection): Promise<ExportedBackup>
   });
 }
 
-/** Call after the backup file was shared or downloaded. Only full backups count for the reminder. */
-export async function markBackedUp(): Promise<void> {
-  await useSettings.getState().update({ lastBackupAt: nowIso() });
+/**
+ * Call after the backup file was shared, downloaded or saved into the backup
+ * folder. Only full backups count for the reminder. `at`: when the backup was
+ * read (default now).
+ */
+export async function markBackedUp(at: string = nowIso()): Promise<void> {
+  await useSettings.getState().update({ lastBackupAt: at });
 }
 
 export async function importFile(fileName: string, bytes: Uint8Array): Promise<ImportReport> {

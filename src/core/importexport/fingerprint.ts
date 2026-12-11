@@ -133,6 +133,10 @@ function projectFields(p: KnitProject) {
     currentRow: p.currentRow,
     completedUnits: [...p.completedUnits].sort((a, b) => a - b),
     stitchInRow: p.stitchInRow,
+    // Double-sided projects (owner 2026-12-11); absent for others, so their fingerprints stay the same.
+    ...(p.sides ? {
+      sides: { front: snapshotFingerprint(p.sides.front), back: snapshotFingerprint(p.sides.back), reverseBack: p.sides.reverseBack },
+    } : {}),
   };
 }
 

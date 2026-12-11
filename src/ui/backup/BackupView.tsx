@@ -4,6 +4,7 @@ import { BackupError } from '../../core/importexport/backupFormat';
 import type { ImportReport } from '../../core/importexport/mergeImport';
 import { importFile } from '../../state/backupActions';
 import { useLibrary } from '../../state/libraryStore';
+import { BackupFolderSection } from './BackupFolderSection';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
 import { ImportReportSheet } from './ImportReportSheet';
@@ -61,6 +62,8 @@ export function BackupView() {
           </button>
         </div>
       </div>
+
+      <BackupFolderSection />
 
       <div className="kg-subsection">
         <h3 className="kg-subsection__title">{t('backup.importTitle')}</h3>

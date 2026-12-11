@@ -3,18 +3,20 @@ import { useTranslation } from 'react-i18next';
 import { cellAspect } from '../../core/gauge/aspect';
 import { isFinished, progress, totalRows } from '../../core/knit/tracker';
 import { folderEntries } from '../../core/library/charts';
-import { childFolders, foldersOfScope } from '../../core/model/folders';
+import { childFolders, folderPath, foldersOfScope } from '../../core/model/folders';
 import type { KnitProject, UUID } from '../../core/model/types';
 import { useLibrary } from '../../state/libraryStore';
 import { CellsThumb } from '../components/CellsThumb';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { TextField } from '../components/fields';
+import { SelectField, TextField } from '../components/fields';
+import { useSwipeBack } from '../components/useSwipeBack';
+import { enterFolder, leaveFolder, showFolder, useOpenFolderId } from '../app/folderRoute';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
 import { useLongPress } from '../components/useLongPress';
 import { formatDateTime } from '../format';
 import {
-  FolderHead, FolderRow, FolderSheets, MoveToFolderSheet, NewFolderButton, useFolderCount, type FolderDialog,
+  FolderHead, folderPathText, FolderRow, FolderSheets, MoveToFolderSheet, NewFolderButton, useFolderCount, type FolderDialog,
 } from '../library/FoldersSheet';
 import { SelectBar, SelectMark } from '../library/SelectBar';
 import { openProject } from './knitRoute';
@@ -46,15 +48,18 @@ function useProgressText() {
  * One project: a tap opens it; holding it (or ⋯) shows the actions (same as the chart list).
  * In select mode (owner 2026-12-06) the row is a checkbox and a tap calls onToggle.
  */
-function ProjectRow({ project, onActions, selected, onToggle }: {
+function ProjectRow({ project, onActions, selected, onToggle, note }: {
   project: KnitProject; onActions: () => void; selected?: boolean | undefined; onToggle?: () => void;
+  /** Where a search result lives ("In Scarves"). */
+  note?: string | undefined;
 }) {
   const { t, i18n } = useTranslation('knit');
   const progressText = useProgressText();
   const selecting = selected !== undefined;
   const tap = selecting && onToggle ? onToggle : () => openProject(project.id);
   const press = useLongPress(tap, selecting ? tap : onActions);
-  const s = project.chart;
+  // A double-sided project shows its front chart (owner 2026-12-11).
+  const s = project.sides?.front ?? project.chart;
   return (
     <li className="kg-row-wrap">
       <button type="button" className="kg-row kg-row--press kg-project-row" {...press}
@@ -69,6 +74,7 @@ function ProjectRow({ project, onActions, selected, onToggle }: {
           <span className="kg-row__sub">
             {project.lastOpenedAt ? t('list.opened', { date: formatDateTime(project.lastOpenedAt, i18n.language) }) : t('list.notOpened')}
           </span>
+          {note && <span className="kg-row__sub">{note}</span>}
         </span>
       </button>
       {!selecting && (
@@ -79,9 +85,6 @@ function ProjectRow({ project, onActions, selected, onToggle }: {
   );
 }
 
-/** The open project folder survives switching tabs (opening a project and coming back). */
-let lastFolderId: UUID | null = null;
-
 /**
  * Project list (KNT-02), with project folders like the chart list in Design
  * (owner 2026-12-06): the main list shows the folders, then the projects in no
@@ -91,7 +94,7 @@ let lastFolderId: UUID | null = null;
  * update chart live in the tracker settings.
  */
 export function ProjectsView({ actions }: { /** Shown above the main list only, not inside a folder. */ actions?: ReactNode }) {
-  const { t } = useTranslation('knit');
+  const { t, i18n } = useTranslation('knit');
   const { t: tl } = useTranslation('library');
   const { t: tc } = useTranslation('common');
   const toast = useToast((s) => s.show);
@@ -103,11 +106,19 @@ export function ProjectsView({ actions }: { /** Shown above the main list only, 
   const [dialog, setDialog] = useState<Dialog>(null);
   const [folderDialog, setFolderDialog] = useState<FolderDialog>(null);
   const [newName, setNewName] = useState('');
-  const [openId, setOpenId] = useState<UUID | null>(lastFolderId);
+  const openId = useOpenFolderId('knit');
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<'date' | 'name'>('date');
   /** Select mode (owner 2026-12-06): the ticked projects, or null when not selecting. */
   const [selected, setSelected] = useState<Set<UUID> | null>(null);
   const current = openId ? folders.find((f) => f.id === openId) ?? null : null;
-  const openFolder = (id: UUID | null) => { lastFolderId = id; setOpenId(id); setSelected(null); };
+  const openFolder = (id: UUID | null) => { setSelected(null); enterFolder('knit', id); };
+  // A new folder starts without a search or a selection.
+  const [shownFolder, setShownFolder] = useState(openId);
+  if (shownFolder !== openId) { setShownFolder(openId); setQuery(''); setSelected(null); }
+  const swipe = useSwipeBack<HTMLElement>(current !== null, () => {
+    if (current) leaveFolder('knit', folderPath(folders, current.id).at(-2)?.id ?? null);
+  });
   const toggle = (id: UUID) => setSelected((s) => {
     if (!s) return s;
     const next = new Set(s);
@@ -117,15 +128,29 @@ export function ProjectsView({ actions }: { /** Shown above the main list only, 
   const picked = selected ? [...selected].filter((id) => projects.some((x) => x.id === id)) : [];
   const folderCount = useFolderCount((count) => t('folders.count', { count }));
 
-  // Folder rows (folders inside folders, owner 2026-12-06): newest activity first.
-  const entries = useMemo(
-    () => folderEntries(childFolders(folders, current?.id ?? null), projects, 'date', (a, b) => a.localeCompare(b), folders),
-    [current, folders, projects]);
-  const list = useMemo(() => {
+  // Search and order (owner 2026-12-11), like the chart list: inside a folder the
+  // search looks in that folder; from the main list it finds projects in every folder.
+  const lang = i18n.language;
+  const q = query.trim().toLowerCase();
+  const searchAll = q !== '' && !current;
+  const { entries, list } = useMemo(() => {
+    const collator = new Intl.Collator(lang, { sensitivity: 'base', numeric: true });
+    // Folder rows (folders inside folders, owner 2026-12-06).
+    const entries = folderEntries(searchAll ? folders : childFolders(folders, current?.id ?? null), projects, sort, collator.compare, folders)
+      .filter((e) => !q || e.folder.name.toLowerCase().includes(q));
     const known = new Set(folders.map((f) => f.id));
-    const here = projects.filter((p) => current ? p.folderId === current.id : !p.folderId || !known.has(p.folderId));
-    return here.sort((a, b) => (b.lastOpenedAt ?? b.updatedAt).localeCompare(a.lastOpenedAt ?? a.updatedAt));
-  }, [projects, folders, current]);
+    const here = searchAll ? projects
+      : projects.filter((p) => current ? p.folderId === current.id : !p.folderId || !known.has(p.folderId));
+    const list = here.filter((p) => !q || p.name.toLowerCase().includes(q)).sort((a, b) => sort === 'name'
+      ? collator.compare(a.name, b.name) || (a.id < b.id ? -1 : 1)
+      : (b.lastOpenedAt ?? b.updatedAt).localeCompare(a.lastOpenedAt ?? a.updatedAt));
+    return { entries, list };
+  }, [projects, folders, current, q, searchAll, sort, lang]);
+  const inFolderNote = (id: UUID | null | undefined) => {
+    if (!searchAll) return undefined;
+    const where = folderPathText(folders, id);
+    return where ? tl('folders.inFolder', { name: where }) : undefined;
+  };
   const working = list.filter((x) => !isFinished(x));
   const done = list.filter((x) => isFinished(x));
 
@@ -145,10 +170,21 @@ export function ProjectsView({ actions }: { /** Shown above the main list only, 
   const nothing = list.length === 0 && entries.length === 0;
 
   return (
-    <section>
+    <section ref={swipe} className="kg-folder-view">
+      {/* Owner 2026-12-11: search and order at the very top, then the folder bar, then the rest. */}
+      {(projects.length > 0 || folders.length > 0) && (
+        <div className="kg-filters">
+          <TextField label={t('list.search')} value={query} onChange={setQuery} maxLength={100} />
+          <SelectField
+            label={t('list.sort')} value={sort} onChange={setSort}
+            options={[{ value: 'date', label: t('list.sortOpened') }, { value: 'name', label: t('list.sortName') }]}
+          />
+        </div>
+      )}
       {current ? (
-        <FolderHead folder={current} folders={folders} backText={t('folders.back')} backLabel={t('folders.backLabel')}
-          onBack={openFolder} onActions={() => setFolderDialog({ kind: 'actions', folder: current })} />
+        <FolderHead folder={current} folders={folders} rootText={t('folders.back')} rootLabel={t('folders.backLabel')}
+          onBack={(parentId) => leaveFolder('knit', parentId)} onGo={openFolder}
+          onActions={() => setFolderDialog({ kind: 'actions', folder: current })} />
       ) : actions}
       <div className="kg-list-tools">
         {selected ? <p className="kg-muted">{tl('select.hintProjects')}</p> : (
@@ -158,12 +194,12 @@ export function ProjectsView({ actions }: { /** Shown above the main list only, 
           </>
         )}
       </div>
-      {nothing ? <p className="kg-empty">{current ? t('folders.empty') : t('list.empty')}</p> : (
+      {nothing ? <p className="kg-empty">{q ? t('list.noMatch') : current ? t('folders.empty') : t('list.empty')}</p> : (
         <>
           {entries.length > 0 && (
             <ul className="kg-list" aria-label={tl('folders.listLabel')}>
               {entries.map((e) => (
-                <FolderRow key={e.folder.id} entry={e} countText={folderCount(e)}
+                <FolderRow key={e.folder.id} entry={e} countText={folderCount(e)} note={inFolderNote(e.folder.parentId)}
                   onOpen={() => openFolder(e.folder.id)} onActions={() => setFolderDialog({ kind: 'actions', folder: e.folder })} />
               ))}
             </ul>
@@ -173,7 +209,7 @@ export function ProjectsView({ actions }: { /** Shown above the main list only, 
             <ul className="kg-list" aria-label={t('page.working')}>
               {working.map((x) => (
                 <ProjectRow key={x.id} project={x} onActions={() => setDialog({ kind: 'actions', project: x })}
-                  selected={selected ? selected.has(x.id) : undefined} onToggle={() => toggle(x.id)} />
+                  selected={selected ? selected.has(x.id) : undefined} onToggle={() => toggle(x.id)} note={inFolderNote(x.folderId)} />
               ))}
             </ul>
           )}
@@ -183,7 +219,7 @@ export function ProjectsView({ actions }: { /** Shown above the main list only, 
               <ul className="kg-list">
                 {done.map((x) => (
                   <ProjectRow key={x.id} project={x} onActions={() => setDialog({ kind: 'actions', project: x })}
-                    selected={selected ? selected.has(x.id) : undefined} onToggle={() => toggle(x.id)} />
+                    selected={selected ? selected.has(x.id) : undefined} onToggle={() => toggle(x.id)} note={inFolderNote(x.folderId)} />
                 ))}
               </ul>
             </section>
@@ -240,7 +276,7 @@ export function ProjectsView({ actions }: { /** Shown above the main list only, 
       </ConfirmDialog>
 
       <FolderSheets dialog={folderDialog} setDialog={setFolderDialog} folders={folders} openId={current?.id ?? null}
-        onOpen={openFolder} deleteText={t('folders.deleteText')}
+        onOpen={(id) => showFolder('knit', id)} deleteText={t('folders.deleteText')}
         onCreate={(name, parentId) => void run(() => createFolder(name, 'project', parentId))}
         onRename={(id, name) => void run(() => renameFolder(id, name))}
         onMove={(id, parentId) => void run(() => moveFolder(id, parentId))}

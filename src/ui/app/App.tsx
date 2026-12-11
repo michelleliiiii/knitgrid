@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UpdatePrompt } from '../../pwa/UpdatePrompt';
-import { hasUnbackedChanges } from '../../core/library/backupReminder';
 import { flushOnPageHide } from '../../state/autosave';
 import { autosaver } from '../../state/editorStore';
 import { useSettings } from '../../state/settingsStore';
@@ -46,21 +45,6 @@ export function App() {
 
   // Plan §4.8: save immediately when the page is hidden (iOS may suspend the app).
   useEffect(() => flushOnPageHide(autosaver), []);
-
-  // Owner 2026-12-09 (BKP-04): closing or leaving the page with changes made after
-  // the last backup asks first. Browsers show their own fixed "Leave site?" text;
-  // iPhone Safari and Home Screen apps do not ask at all (the banner still reminds).
-  useEffect(() => {
-    const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      const s = useSettings.getState().settings;
-      if (!s || !hasUnbackedChanges(s)) return;
-      void autosaver.flush();
-      e.preventDefault();
-      e.returnValue = '';
-    };
-    window.addEventListener('beforeunload', onBeforeUnload);
-    return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, []);
 
   // SET-01: the saved language wins over the browser language after start-up.
   useEffect(() => {

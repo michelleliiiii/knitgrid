@@ -531,9 +531,6 @@
 .kg-yarn-color__remove { min-width: var(--kg-touch); margin-top: 22px; font-size: 22px; }
 @media (max-width: 480px) { .kg-yarn-color { grid-template-columns: 1fr auto; } .kg-yarn-color > .kg-field:nth-child(2) { grid-column: 1; } }
 .kg-design-actions { margin-bottom: var(--kg-space-3); }
-.kg-folder-head { display: flex; align-items: center; gap: var(--kg-space-2); margin-bottom: var(--kg-space-3); }
-.kg-folder-head__name { flex: 1; min-width: 0; margin: 0; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kg-folder-head .kg-btn--plain { padding-left: 0; }
 .kg-projects-finished { margin-top: var(--kg-space-5); }
 .kg-folder-new { margin-bottom: var(--kg-space-3); }
 .kg-folder-edit { padding: var(--kg-space-2) 0; }
@@ -567,3 +564,51 @@
 .kg-trash__row .kg-row__main { flex: 1; min-width: 160px; }
 .kg-trash__actions { display: flex; gap: var(--kg-space-1); }
 .kg-tool-options__end { margin-inline-start: auto; }
+
+/* Folder navigation (owner 2026-12-11): search and order on top, then a bar that
+   stays at the top while the list scrolls; ‹ back is large; wide screens show
+   the whole path. Swiping the list to the right goes back (useSwipeBack). */
+.kg-folder-view > .kg-filters { margin-bottom: var(--kg-space-3); }
+.kg-folder-bar {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; gap: var(--kg-space-2);
+  margin: 0 calc(-1 * var(--kg-space-2)); padding: var(--kg-space-1) var(--kg-space-2);
+  background: var(--kg-bg); border-bottom: 1px solid var(--kg-border);
+}
+.kg-folder-bar__back {
+  display: inline-flex; align-items: center; gap: 2px; min-height: var(--kg-touch); min-width: var(--kg-touch);
+  max-width: 70%; padding: 0 var(--kg-space-2) 0 0; border: 0; background: none; color: var(--kg-accent);
+  font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;
+}
+.kg-folder-bar__back svg { flex: none; }
+.kg-folder-bar__back-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kg-folder-bar__more { margin-inline-start: auto; min-height: var(--kg-touch); }
+.kg-crumbs { display: none; }
+.kg-folder-title { margin: var(--kg-space-3) 0; font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }
+@media (min-width: 720px) {
+  .kg-folder-bar__back { max-width: none; padding: 0; justify-content: center; }
+  .kg-folder-bar__back-text { display: none; }
+  .kg-folder-title { display: none; }
+  .kg-folder-bar { margin-bottom: var(--kg-space-3); }
+  .kg-crumbs {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 2px; min-width: 0; margin: 0; padding: 0; list-style: none; font-size: 16px;
+  }
+  .kg-crumbs li { display: inline-flex; align-items: center; gap: 2px; min-width: 0; }
+  .kg-crumbs__sep { color: var(--kg-text-muted); padding: 0 4px; }
+  .kg-crumbs__link {
+    border: 0; background: none; color: var(--kg-accent); font: inherit; padding: 6px 4px; border-radius: 6px; cursor: pointer;
+  }
+  .kg-crumbs__link:hover { background: var(--kg-accent-soft); }
+  .kg-crumbs__here { font-weight: 700; padding: 6px 4px; }
+}
+
+/* Double-sided projects (owner 2026-12-11): a stitch pair as one two-color swatch. */
+.kg-runs__pair { display: inline-flex; width: 24px; height: 16px; border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--kg-border); }
+.kg-runs__pair > span { flex: 1; box-shadow: inset 0 0 0 0.5px var(--kg-border); }
+/* Flat double knitting, even rows (owner 2026-12-11): the strip shows the side the knitter faces. */
+.kg-tracker__badge {
+  display: flex; justify-content: center; margin: 0; padding: var(--kg-space-2) var(--kg-space-3) 0;
+  font-size: 13px; font-weight: 600; color: var(--kg-accent);
+}
+.kg-tracker__sides { display: flex; justify-content: center; padding: var(--kg-space-2) var(--kg-space-3); }
+.kg-tracker__sides .kg-field { margin: 0; }

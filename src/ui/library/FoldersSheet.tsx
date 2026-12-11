@@ -136,21 +136,49 @@ export function FolderRow({ entry, countText, note, onOpen, onActions }: {
   );
 }
 
-/** "‹ Charts  Name  ⋯" above an open folder; inside a folder the back button names the folder above. */
-export function FolderHead({ folder, folders, backText, backLabel, onBack, onActions }: {
-  folder: Folder; folders: Folder[]; backText: string; backLabel: string; onBack: (parentId: UUID | null) => void; onActions: () => void;
+/**
+ * Bar above an open folder (owner 2026-12-11). It stays at the top while the list
+ * scrolls. Phone: a large "‹ Folder above" button and ⋯, then the folder name as a
+ * big title. Wide screens (≥ 720 px): ‹ and the whole path "Charts › A › B", every
+ * part clickable. Swiping the list to the right also goes back (useSwipeBack).
+ */
+export function FolderHead({ folder, folders, rootText, rootLabel, onBack, onGo, onActions }: {
+  folder: Folder; folders: Folder[]; rootText: string; rootLabel: string;
+  /** Up one level (the folder above, or null for the main list). */
+  onBack: (parentId: UUID | null) => void;
+  /** Jump to a folder further up the path. */
+  onGo: (id: UUID | null) => void;
+  onActions: () => void;
 }) {
   const { t } = useTranslation('library');
   const path = folderPath(folders, folder.id);
   const parent = path.length > 1 ? path[path.length - 2]! : null;
+  const backLabel = parent ? t('folders.backTo', { name: parent.name }) : rootLabel;
   return (
-    <div className="kg-folder-head">
-      <button type="button" className="kg-btn kg-btn--plain" onClick={() => onBack(parent?.id ?? null)}
-        aria-label={parent ? t('folders.backTo', { name: parent.name }) : backLabel}>‹ {parent?.name ?? backText}</button>
-      <h2 className="kg-folder-head__name">{folder.name}</h2>
-      <button type="button" className="kg-row__more-btn" onClick={onActions}
-        aria-label={t('folders.more', { name: folder.name })} title={t('folders.more', { name: folder.name })}>⋯</button>
-    </div>
+    <>
+      <nav className="kg-folder-bar" aria-label={t('folders.pathLabel')}>
+        <button type="button" className="kg-folder-bar__back" onClick={() => onBack(parent?.id ?? null)}
+          aria-label={backLabel} title={backLabel}>
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4"
+            strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+          <span className="kg-folder-bar__back-text">{parent?.name ?? rootText}</span>
+        </button>
+        <ol className="kg-crumbs">
+          <li><button type="button" className="kg-crumbs__link" onClick={() => onGo(null)}>{rootText}</button></li>
+          {path.map((f) => (
+            <li key={f.id}>
+              <span className="kg-crumbs__sep" aria-hidden="true">›</span>
+              {f.id === folder.id
+                ? <span className="kg-crumbs__here" aria-current="page">{f.name}</span>
+                : <button type="button" className="kg-crumbs__link" onClick={() => onGo(f.id)}>{f.name}</button>}
+            </li>
+          ))}
+        </ol>
+        <button type="button" className="kg-row__more-btn kg-folder-bar__more" onClick={onActions}
+          aria-label={t('folders.more', { name: folder.name })} title={t('folders.more', { name: folder.name })}>⋯</button>
+      </nav>
+      <h2 className="kg-folder-title">{folder.name}</h2>
+    </>
   );
 }
 

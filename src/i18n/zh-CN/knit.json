@@ -35,7 +35,12 @@
     "loop": "圈织",
     "row": "第 {{row}} / {{total}} 行",
     "rowNoTotal": "第 {{row}} 行",
-    "percent": "{{percent}}%"
+    "percent": "{{percent}}%",
+    "search": "按名称搜索",
+    "sort": "排序方式",
+    "sortOpened": "最近打开",
+    "sortName": "名称",
+    "noMatch": "没有符合的项目或文件夹。"
   },
   "create": {
     "title": "新建项目",
@@ -62,7 +67,24 @@
     "totalRows": "总行数（可选）",
     "totalRowsError": "请输入整数行数，或留空。",
     "start": "开始",
-    "addGauge": "添加密度"
+    "addGauge": "添加密度",
+    "kind": "项目类型",
+    "kindSingle": "一张图",
+    "kindDoubleSided": "双面图案（两张图）",
+    "sides": {
+      "title": "反面",
+      "help": "上面的图是正面。请选择反面的图，按从反面看到的样子绘制。KnitGrid 会把它左右翻转，再与正面逐列合并：一针正面、一针反面。",
+      "back": "反面图",
+      "chooseBack": "选择图表…",
+      "reverse": "反转反面图的颜色",
+      "cannotReverse": "只有双面编织图或恰好两种颜色的图才能反转颜色。",
+      "tip": "提示：两面最好大致是颜色相反的，只有部分图案不同，这样松紧更均匀。",
+      "sizeDiffers": "两张图的尺寸必须相同。",
+      "missingStitches": "有缺针的图不能用于双面图案项目。",
+      "tooManyColors": "两张图合起来超过 64 种颜色。"
+    },
+    "unitSizePairs": "单元大小（针对数）",
+    "unitSizePairsHint": "每行按这么多对正反针分成一组。"
   },
   "tracker": {
     "back": "返回项目列表",
@@ -117,7 +139,16 @@
     "deleteProject": "删除项目",
     "deleteHint": "把项目移到“设置 → 最近删除”（保留 7 天）。",
     "restartedToast": "进度已重新开始",
-    "stitchLabel": "针数"
+    "stitchLabel": "针数",
+    "reversedRow": "反面行：颜色按你从反面看到的显示",
+    "sideView": "显示的图表",
+    "sideFront": "正面",
+    "sideBoth": "合并",
+    "sideBack": "反面",
+    "infoType": "类型",
+    "infoDoubleSided": "双面图案（正面和反面两张图）",
+    "infoUnitPairs_other": "{{count}} 对针",
+    "updateHintSides": "从“设计”中取“{{front}}”（正面）和“{{back}}”（反面）的当前版本。"
   },
   "tags": {
     "label": "名称",

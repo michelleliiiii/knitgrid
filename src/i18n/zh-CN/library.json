@@ -174,6 +174,24 @@
       "mergedDone": "已合并",
       "unreadable_other": "{{count}} 项无法读取",
       "unreadableReason": "“{{field}}”有问题（{{code}}）"
+    },
+    "folder": {
+      "title": "这台电脑上的备份文件夹",
+      "intro": "Chrome 和 Edge 可以把备份直接保存到你选择的文件夹，例如云盘同步的文件夹。",
+      "choose": "选择文件夹…",
+      "current": "文件夹：{{name}}",
+      "remember": "“备份全部”会保存到这个文件夹。浏览器会记住它；若不想每次打开都被询问，请在浏览器询问时选择“每次访问时都允许”。",
+      "needsOk": "浏览器需要你再次允许使用这个文件夹。",
+      "allow": "允许",
+      "auto": "自动备份",
+      "autoHelp": "每次更改一分钟后（以及离开页面时），KnitGrid 会把备份保存到这个文件夹。保留最新的 {{count}} 个自动备份（knitgrid-auto-….zip）；你自己保存的备份不会被删除。",
+      "lastAuto": "上次自动备份：{{date}}",
+      "autoFailed": "上次自动备份未能保存。文件夹是否被移动或删除了？请重新选择。",
+      "change": "更换文件夹…",
+      "forget": "不再使用这个文件夹",
+      "saved": "已将 {{file}} 保存到“{{folder}}”",
+      "writeFailed": "备份未能保存到文件夹，改为下载。",
+      "failed": "操作未成功，请重试。"
     }
   },
   "folders": {
@@ -203,7 +221,8 @@
     "moveSelf": "不能移到自身里面",
     "moveTooDeep": "会超过 {{max}} 层",
     "moveTaken": "那里已有同名文件夹",
-    "maxDepth": "文件夹最多 {{max}} 层，这里已是最后一层。"
+    "maxDepth": "文件夹最多 {{max}} 层，这里已是最后一层。",
+    "pathLabel": "文件夹路径"
   },
   "select": {
     "start": "选择",

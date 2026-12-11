@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
-import { parseSub } from '../app/routes';
+import { rememberedFolder } from '../app/folderRoute';
+import { folderHash, parseSub } from '../app/routes';
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
@@ -17,8 +18,9 @@ export function openProject(id: string) {
   window.location.hash = `#/knit/${id}`;
 }
 
+/** Back to the list, in the folder it was opened from. */
 export function closeProjectRoute() {
-  window.location.hash = '#/knit';
+  window.location.hash = folderHash('knit', rememberedFolder('knit'));
 }
 
 /** A chart waiting to become a new project ("Start knitting" in the Library or the editor). */

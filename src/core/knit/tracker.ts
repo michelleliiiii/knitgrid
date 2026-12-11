@@ -11,6 +11,7 @@ import type {
   Chart, ChartSnapshot, Construction, GaugeSnapshot, IsoDate, KnitProject, StartSide, UUID,
 } from '../model/types';
 import { knittingOrderX, yForRow } from './coords';
+import { chartSnapshotSides, combineSides } from './doubleSided';
 
 // ---------------------------------------------------------------- creating
 
@@ -49,6 +50,11 @@ export interface NewProjectParams {
   unitSize?: number;
   /** Counter-only projects: optional total. */
   totalRows?: number;
+  /**
+   * Double-sided project (owner 2026-12-11): `chart` is the front, this the back
+   * (as drawn). The project knits the combined chart; call checkSides first.
+   */
+  back?: { chart: Chart; reverse: boolean };
 }
 
 /**
@@ -73,6 +79,11 @@ export function createProject({ id, now }: { id: UUID; now: IsoDate }, p: NewPro
     viewMode: 'whole',
     tags: [],
   };
+  if (p.chart && p.back) {
+    const sides = chartSnapshotSides(chartSnapshot(p.chart), chartSnapshot(p.back.chart), p.back.reverse);
+    project.sides = sides;
+    project.chart = combineSides(sides.front, sides.back, p.startSide, sides.reverseBack);
+  }
   if (p.yarnColorIds) project.yarnColorIds = [...p.yarnColorIds];
   const gauge = p.gauge ?? p.chart?.gauge;
   if (gauge) project.gauge = { ...gauge };
@@ -158,8 +169,16 @@ export interface Unit {
 }
 
 /**
+ * Stitches in one unit: unitSize, or for a double-sided project unitSize stitch
+ * pairs, i.e. twice as many stitches (owner 2026-12-11).
+ */
+export function unitStitches(p: KnitProject): number {
+  return p.sides ? p.unitSize * 2 : p.unitSize;
+}
+
+/**
  * D-18, D-34, NS-09: the real stitches of the current row in knitting order
- * (from where this row starts), split into units of unitSize; the last unit may
+ * (from where this row starts), split into units of unitStitches; the last unit may
  * be shorter. Missing cells are skipped. Empty for counter-only projects and
  * in the Finished state.
  */
@@ -168,11 +187,12 @@ export function rowUnits(p: KnitProject): Unit[] {
   if (!s || isFinished(p)) return [];
   const y = yForRow(p.currentRow, s.height);
   const units: Unit[] = [];
+  const size = unitStitches(p);
   let cur: Unit | null = null;
   for (const x of knittingOrderX(p.currentRow, s.width, p.construction, p.startSide)) {
     const v = s.cells[y * s.width + x]!;
     if (v === NO_STITCH) continue;
-    if (!cur || cur.xs.length === p.unitSize) {
+    if (!cur || cur.xs.length === size) {
       cur = { index: units.length, xs: [], colors: [] };
       units.push(cur);
     }
@@ -199,7 +219,7 @@ export function rowStitchChange(p: KnitProject, row = p.currentRow): number | nu
 }
 
 function unitCount(p: KnitProject): number {
-  return Math.ceil(rowStitchCount(p) / p.unitSize);
+  return Math.ceil(rowStitchCount(p) / unitStitches(p));
 }
 
 const sorted = (xs: Iterable<number>) => [...xs].sort((a, b) => a - b);
@@ -256,9 +276,30 @@ export function colorRuns(colors: readonly number[]): ColorRun[] {
   return runs;
 }
 
-/** The whole current row as color runs in knitting order (units off). Missing cells are skipped. */
+/**
+ * Flat double knitting (owner 2026-12-11): on even rows the knitter faces the
+ * back, where every pair shows the other color. Not for double-sided projects:
+ * their chart already gives every real stitch.
+ */
+export function isReversedRow(p: KnitProject, row = p.currentRow): boolean {
+  return !p.sides && p.chart?.type === 'double-knitting' && p.chart.palette.length === 2
+    && p.construction === 'flat' && row % 2 === 0;
+}
+
+/**
+ * The units as the strip shows them: on a reversed row (isReversedRow) each
+ * color is the other double-knitting color; otherwise as in the chart.
+ */
+export function stripUnits(p: KnitProject): Unit[] {
+  const units = rowUnits(p);
+  if (!isReversedRow(p)) return units;
+  const [a, b] = [p.chart!.palette[0]!.id, p.chart!.palette[1]!.id];
+  return units.map((u) => ({ ...u, colors: u.colors.map((c) => (c === a ? b : c === b ? a : c)) }));
+}
+
+/** The whole current row as color runs in knitting order (units off), as the strip shows it. Missing cells are skipped. */
 export function rowRuns(p: KnitProject): ColorRun[] {
-  return colorRuns(rowUnits(p).flatMap((u) => u.colors));
+  return colorRuns(stripUnits(p).flatMap((u) => u.colors));
 }
 
 /** KNT-09: every unit of the row is done (Next is emphasised; auto-advance may follow). */
@@ -312,6 +353,16 @@ export function replaceSnapshot(p: KnitProject, next: ChartSnapshot): KnitProjec
   delete q.totalRows;
   if (q.stitchInRow !== null) q.stitchInRow = Math.min(q.stitchInRow, rowStitchCount(q));
   return q;
+}
+
+/**
+ * KNT-03 for a double-sided project (owner 2026-12-11): new front and back
+ * charts, the same reverse choice; the combined chart replaces the old one like
+ * replaceSnapshot. Call checkSides first.
+ */
+export function replaceSides(p: KnitProject, front: ChartSnapshot, back: ChartSnapshot): KnitProject {
+  const sides = chartSnapshotSides(front, back, p.sides?.reverseBack ?? false);
+  return { ...replaceSnapshot(p, combineSides(sides.front, sides.back, p.startSide, sides.reverseBack)), sides };
 }
 
 /**

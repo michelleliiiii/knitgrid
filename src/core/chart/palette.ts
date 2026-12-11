@@ -133,13 +133,16 @@ export function missingToBackgroundDiff(c: ChartContent): CellDiff {
 }
 
 /**
- * Double knitting "Swap colors" (ED-09): the two colors trade places in every
- * cell, inverting the chart. The background stays the background id.
+ * Double knitting "Reverse colors" (ED-09): the two colors trade places in every
+ * cell (base and objects), showing the other side of the fabric. The background
+ * moves to the other color too (owner 2026-12-11), so the reversed chart looks
+ * like the back side, background included.
  */
 export function swapDoubleKnittingColors(c: ChartContent): OpResult {
   if (c.type !== 'double-knitting' || c.palette.length !== DK_PALETTE_SIZE) return fail('notAllowed');
   const [a, b] = [c.palette[0]!.id, c.palette[1]!.id];
-  return ok(mapCells(c, new Map([[a, b], [b, a]])));
+  const background = c.backgroundColorId === a ? b : c.backgroundColorId === b ? a : c.backgroundColorId;
+  return ok({ ...mapCells(c, new Map([[a, b], [b, a]])), backgroundColorId: background });
 }
 
 export { mapCells as mapChartCells };

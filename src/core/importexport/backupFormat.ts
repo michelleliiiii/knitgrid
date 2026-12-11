@@ -8,7 +8,7 @@
 //   folders.json           [Folder, ...]
 //   charts/<id>.json       Chart, cells as base64 in "cellsBase64" (objects likewise)
 //   assets/<hash>.png|jpg  reference images (file name = SHA-256 of the bytes)
-//   projects/<id>.json     KnitProject, snapshot cells as "cellsBase64"
+//   projects/<id>.json     KnitProject, snapshot cells as "cellsBase64" (also in sides.front/back)
 //
 // A single chart file (charts/<id>.json) can also be imported on its own.
 
@@ -16,7 +16,7 @@ import { base64ToBytes, bytesToBase64 } from '../model/base64';
 import { folderPath } from '../model/folders';
 import { SCHEMA_VERSION } from '../model/constants';
 import { checkSchemaVersion, migrateEntity, type RawEntity } from '../model/migrations';
-import type { Asset, Chart, EntityKind, Folder, Gauge, IsoDate, KnitProject, UUID, Yarn } from '../model/types';
+import type { Asset, Chart, ChartSnapshot, EntityKind, Folder, Gauge, IsoDate, KnitProject, UUID, Yarn } from '../model/types';
 import type { IncomingData, UnreadableItem } from './mergeImport';
 
 export const BACKUP_APP_ID = 'knitgrid';
@@ -58,8 +58,20 @@ const MIME: Record<string, Asset['mimeType']> = { png: 'image/png', jpg: 'image/
 
 /** "knitgrid-backup-20261205-0907.zip", in the device's local time. */
 export function backupFileName(date: Date): string {
+  return `knitgrid-backup-${stamp(date)}.zip`;
+}
+
+/**
+ * Automatic backups into a folder (owner 2026-12-11) get their own name, so only
+ * they are ever deleted: "knitgrid-auto-20261205-0907.zip".
+ */
+export function autoBackupFileName(date: Date): string {
+  return `knitgrid-auto-${stamp(date)}.zip`;
+}
+
+function stamp(date: Date): string {
   const p = (n: number) => String(n).padStart(2, '0');
-  return `knitgrid-backup-${date.getFullYear()}${p(date.getMonth() + 1)}${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}.zip`;
+  return `${date.getFullYear()}${p(date.getMonth() + 1)}${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}`;
 }
 
 // ---------------------------------------------------------------- selection
@@ -129,9 +141,11 @@ export function chartToJson(c: Chart): RawEntity {
 }
 
 export function projectToJson(p: KnitProject): RawEntity {
-  if (p.chart === null) return { ...p };
-  const { cells, ...snap } = p.chart;
-  return { ...p, chart: { ...snap, cellsBase64: bytesToBase64(cells) } };
+  const snapshot = ({ cells, ...snap }: ChartSnapshot) => ({ ...snap, cellsBase64: bytesToBase64(cells) });
+  const out: RawEntity = { ...p, chart: p.chart === null ? null : snapshot(p.chart) };
+  // Double-sided projects (owner 2026-12-11) keep their front and back charts too.
+  if (p.sides) out.sides = { ...p.sides, front: snapshot(p.sides.front), back: snapshot(p.sides.back) };
+  return out;
 }
 
 export function buildBackupFiles(
@@ -189,8 +203,16 @@ export function chartFromJson(raw: RawEntity, issues: UnreadableItem['issues'] =
 }
 
 export function projectFromJson(raw: RawEntity, issues: UnreadableItem['issues'] = []): RawEntity {
-  if (!isRecord(raw.chart)) return raw;
-  return { ...raw, chart: decodeCells(raw.chart, issues, 'chart.cellsBase64') };
+  const out: RawEntity = isRecord(raw.chart) ? { ...raw, chart: decodeCells(raw.chart, issues, 'chart.cellsBase64') } : { ...raw };
+  const sides = raw.sides;
+  if (isRecord(sides)) {
+    out.sides = {
+      ...sides,
+      front: isRecord(sides.front) ? decodeCells(sides.front, issues, 'sides.front.cellsBase64') : sides.front,
+      back: isRecord(sides.back) ? decodeCells(sides.back, issues, 'sides.back.cellsBase64') : sides.back,
+    };
+  }
+  return out;
 }
 
 export interface ParsedBackup {

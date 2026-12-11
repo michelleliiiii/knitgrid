@@ -35,7 +35,12 @@
     "loop": "Loop",
     "row": "Row {{row}} / {{total}}",
     "rowNoTotal": "Row {{row}}",
-    "percent": "{{percent}} %"
+    "percent": "{{percent}} %",
+    "search": "Search by name",
+    "sort": "Sort by",
+    "sortOpened": "Last opened",
+    "sortName": "Name",
+    "noMatch": "No projects or folders match."
   },
   "create": {
     "title": "New project",
@@ -62,7 +67,24 @@
     "totalRows": "Total rows (optional)",
     "totalRowsError": "Enter a whole number of rows, or leave it empty.",
     "start": "Start",
-    "addGauge": "Add a gauge"
+    "addGauge": "Add a gauge",
+    "kind": "Project",
+    "kindSingle": "One chart",
+    "kindDoubleSided": "Double-sided (two charts)",
+    "sides": {
+      "title": "Back side",
+      "help": "The chart above is the front. Choose the chart for the back, drawn as you see it from the back. KnitGrid mirrors it and merges the two column by column: one front stitch, one back stitch.",
+      "back": "Back chart",
+      "chooseBack": "Choose a chart…",
+      "reverse": "Reverse the back chart’s colors",
+      "cannotReverse": "Colors can be reversed only for a double-knitting chart or a chart with exactly two colors.",
+      "tip": "Tip: keep the two sides mostly in reversed colors, with only some pattern differences. That keeps the tension even.",
+      "sizeDiffers": "The two charts must be the same size.",
+      "missingStitches": "Charts with missing stitches cannot be used for a double-sided project.",
+      "tooManyColors": "Together the two charts have more than 64 colors."
+    },
+    "unitSizePairs": "Unit size (stitch pairs)",
+    "unitSizePairsHint": "Each row is split into groups of this many front-and-back stitch pairs."
   },
   "tracker": {
     "back": "Back to projects",
@@ -119,7 +141,17 @@
     "deleteProject": "Delete project",
     "deleteHint": "Moves the project to Settings → Recently deleted (kept 7 days).",
     "restartedToast": "Progress restarted",
-    "stitchLabel": "Stitches"
+    "stitchLabel": "Stitches",
+    "reversedRow": "Wrong-side row: colors as you see them from the back",
+    "sideView": "Chart shown",
+    "sideFront": "Front",
+    "sideBoth": "Together",
+    "sideBack": "Back",
+    "infoType": "Type",
+    "infoDoubleSided": "Double-sided (front and back charts)",
+    "infoUnitPairs_one": "{{count}} stitch pair",
+    "infoUnitPairs_other": "{{count}} stitch pairs",
+    "updateHintSides": "Takes the current versions of “{{front}}” (front) and “{{back}}” (back) from Design."
   },
   "tags": {
     "label": "Name",

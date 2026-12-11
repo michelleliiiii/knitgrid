@@ -183,6 +183,24 @@
       "unreadable_one": "{{count}} item could not be read",
       "unreadable_other": "{{count}} items could not be read",
       "unreadableReason": "problem in “{{field}}” ({{code}})"
+    },
+    "folder": {
+      "title": "Backup folder on this computer",
+      "intro": "Chrome and Edge can save backups straight into a folder you choose, for example one that your cloud drive keeps in sync.",
+      "choose": "Choose folder…",
+      "current": "Folder: {{name}}",
+      "remember": "Back up everything saves into this folder. The browser remembers it; to skip its question on every visit, choose “Allow on every visit” when it asks.",
+      "needsOk": "The browser needs your OK to use this folder again.",
+      "allow": "Allow",
+      "auto": "Back up automatically",
+      "autoHelp": "A minute after each change (and when you leave the page) KnitGrid saves a backup into this folder. The newest {{count}} automatic backups (knitgrid-auto-….zip) are kept; backups you save yourself are never deleted.",
+      "lastAuto": "Last automatic backup: {{date}}",
+      "autoFailed": "The last automatic backup could not be saved. Was the folder moved or deleted? Choose it again.",
+      "change": "Change folder…",
+      "forget": "Stop using this folder",
+      "saved": "Saved {{file}} in “{{folder}}”",
+      "writeFailed": "The backup could not be saved in the folder; it is offered as a download instead.",
+      "failed": "That did not work. Please try again."
     }
   },
   "folders": {
@@ -214,7 +232,8 @@
     "moveSelf": "Not into itself",
     "moveTooDeep": "More than {{max}} levels",
     "moveTaken": "Name already used there",
-    "maxDepth": "Folders can go {{max}} levels deep; this is the last level."
+    "maxDepth": "Folders can go {{max}} levels deep; this is the last level.",
+    "pathLabel": "Folder path"
   },
   "select": {
     "start": "Select",
